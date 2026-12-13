@@ -336,3 +336,52 @@ test('공공데이터 인증키: 인코딩 키를 넣어도 한 번만 인코딩
   const u = new URL('https://x.kr/a'); u.searchParams.set('serviceKey', decodedKey('ab%2Fc%2Bd%3D%3D'));
   assert.match(u.toString(), /serviceKey=ab%2Fc%2Bd%3D%3D/);
 });
+
+test('LH 실제 응답(11쪽): 경기만, 사업명 정리, 기존 사업 연결', async () => {
+  const { toInboxRows } = await import('../scripts/collect/lib/candidates.mjs');
+  const cfg = { id: 'lh-comp', listUrl: 'https://www.lh.or.kr/board.es?mid=a10403170500&bid=0060&nPage={page}', linkBase: 'https://www.lh.or.kr/',
+    cols: { no: 0, cat: 1, title: 2, date: 3 }, allRows: true, regionFrom: 'gyeonggi', operator: '한국토지주택공사' };
+  const stats = {};
+  const c = boardRowsToCandidates(fx('lh-comp-p11.html'), cfg, stats);
+  assert.equal(c.length + stats.dropped, 10);
+  assert.deepEqual(c.map((x) => x.title), [
+    '광명시흥일반산단 조성사업 기본조사 공시송달 공고',
+    '하남광암지구 물건(영업권) 보상계획공고',
+    '경기 부천 원미 도심 공공주택 복합지구 보상계획공고',
+    '군포시 대야미역 하부 차로개선 도시계획시설(도로:중1-30, 광장:광장25) 확장공사 보..',
+  ], '세종·부산·인천·양산 등은 빠진다');
+  assert.equal(c[0].projectName, '광명시흥일반산단');
+  assert.equal(c[0].stage, 'survey');
+  assert.equal(c[1].projectName, '하남광암지구');
+  assert.equal(c[1].stage, 'plan');
+  // '경기 ' 접두어가 붙어도 기존 사업에 붙는다
+  const rows = toInboxRows(c, [{ id: 'bucheon-wonmi', name: '부천 원미 도심 공공주택 복합지구' }, { id: 'gwangmyeong-siheung', name: '광명시흥 공공주택지구' }]);
+  assert.equal(rows[2].project_id, 'bucheon-wonmi');
+  assert.equal(rows[0].matched, false, '광명시흥일반산단은 광명시흥 공공주택지구와 다른 사업');
+});
+
+test('사업명: 행위·대상 말 앞에서 자르기, 대괄호 빼기', async () => {
+  const { nameBeforeAction, projectNameOf } = await import('../scripts/collect/lib/classify.mjs');
+  assert.equal(nameBeforeAction('화성어천 행정대집행 계고서 공시송달 공고'), '화성어천');
+  assert.equal(nameBeforeAction('광명시흥일반산단 무단점유 지장물 이전·철거 요청 공시송달 공고'), '광명시흥일반산단');
+  assert.equal(nameBeforeAction('남양주왕숙 추가편입(진건) 공시송달 공고'), '남양주왕숙');
+  assert.equal(nameBeforeAction('군포도시계획시설[교통시설:도로(대로2-A호선 등 10개노선)] 조성공사 보상계획 및 열..'), '군포도시계획시설 조성공사');
+  assert.equal(projectNameOf('군포도시계획시설[교통시설:도로(대로2-A호선 등 10개노선)] 조성공사 보상계획', '도로'), null);
+});
+
+test('같은 수집의 새 사업끼리도 핵심 이름이 같으면 하나로', async () => {
+  const { toInboxRows } = await import('../scripts/collect/lib/candidates.mjs');
+  const cand = (projectName, sigungu) => ({ projectName, region: { sido: '경기도', sigungu }, date: '2026-12-01', stage: 'plan', title: projectName, source: 'lh-comp' });
+  const rows = toInboxRows([
+    cand('하남교산지구', '하남시'), cand('하남교산 공공주택지구', '하남시'), cand('하남교산', '하남시'),
+    cand('고양창릉', '고양시'), cand('고양창릉 공공주택지구', '고양시'), cand('고양창릉 기업이전단지', '고양시'),
+    cand('경기 안양 주거재생혁신지구', '안양시'), cand('안양 주거재생혁신지구', '안양시'),
+  ], []);
+  const ids = rows.map((r) => r.project_id);
+  assert.equal(new Set(ids.slice(0, 3)).size, 1);
+  assert.equal(rows[0].project_name, '하남교산 공공주택지구', '유형어가 붙은 이름을 대표로');
+  assert.equal(ids[3], ids[4]);
+  assert.notEqual(ids[5], ids[3], '기업이전단지는 따로');
+  assert.equal(ids[6], ids[7]);
+  assert.ok(rows.every((r) => r.matched === false));
+});
