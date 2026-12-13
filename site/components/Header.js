@@ -7,6 +7,7 @@ const NAV = [
   { href: '/books/', label: '가격 문의' },
   { href: '/info/', label: '보상정보' },
   { href: '/auction/', label: '보상경매', admin: true },
+  { href: '/gongmae/', label: '보상공매', admin: true },
 ];
 
 export default function Header() {

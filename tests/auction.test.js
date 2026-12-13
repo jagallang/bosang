@@ -57,3 +57,24 @@ test('화면: 매칭 순서, 지분·매칭 없음 경고, 계산 기본값', as
   assert.deepEqual(calcDefaults({ minPrice: 100, appraisal: 200, saleDate: '2026-12-01' }, { months: 6 }, '2026-12-13'),
     { bid: 100, expectedComp: 200, months: 6, otherCosts: 0, acqTaxRate: 0.046, gainTaxRate: 0.2, acquireDate: '2026-12-01', target: 0.15 });
 });
+
+test('보상공매: 통계 CSV·머리 숫자·지역 막대·기관 집계·금고 자료', async () => {
+  const { parseSimpleCsv, headline, regionBars, participantsByYear, countByOrg, minRatio, seriesBy } = await import('../site/lib/gongmaeStats.mjs');
+  const { gongmaeData } = await import('../scripts/lib/gongmaeVault.mjs');
+  const rd = (f) => parseSimpleCsv(readFileSync(new URL(`../content/onbid/${f}.csv`, import.meta.url), 'utf8'));
+  const stats = { use: rd('use'), region: rd('region'), monthly: rd('monthly') };
+  assert.equal(stats.use.length, 234); assert.equal(stats.region.length, 299); assert.equal(stats.monthly.length, 156);
+  const h = headline(stats);
+  assert.equal(h.year, '2025');
+  assert.equal(h.land, 58.72); assert.equal(h.landChange, -7.05); assert.equal(h.gg, 56.54);
+  assert.equal(h.participants, 172473); assert.equal(h.participantsChange, 7.3);
+  const r = regionBars(stats.region, '2025', '낙찰가율_감정가대비');
+  assert.ok(!r.bars.some((b) => b.name.includes('/') || b.name === '전체'));
+  assert.equal(r.nation, 59.61);
+  assert.equal(participantsByYear(stats.monthly).find((x) => x.연도 === '2013').합계, 117798);
+  assert.equal(seriesBy(stats.use, '용도', ['토지'], '경쟁률')[0].points.at(-1).y, 2.09);
+  assert.deepEqual(countByOrg([{ org: 'A' }, { org: 'B' }, { org: 'A' }, {}]), [{ org: 'A', count: 2 }, { org: 'B', count: 1 }, { org: '기관 정보 없음', count: 1 }]);
+  assert.equal(minRatio({ appraisal: 410000000, minPrice: 287000000 }), 70);
+  const d = gongmaeData(new URL('..', import.meta.url).pathname);
+  assert.ok(d.items.length > 0 && d.stats.use.length === 234);
+});

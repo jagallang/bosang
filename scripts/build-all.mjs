@@ -5,6 +5,7 @@ import { cpSync, rmSync, mkdirSync, existsSync, readFileSync, writeFileSync } fr
 import { loadWebConfig, injectAppConfig } from './lib/webConfig.mjs';
 import { assertNoAuctionItems } from './lib/distGuard.mjs';
 import { writeVault } from './lib/auctionVault.mjs';
+import { writeGongmaeVault } from './lib/gongmaeVault.mjs';
 import { loadEnvLocal } from './collect/lib/env.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,4 +49,5 @@ for (const bad of ['tools', 'content', 'demo', join('app', 'data', 'questions.js
 assertNoAuctionItems(dist);
 // 검사 뒤에 넣는다: 금고는 암호문뿐이다
 await writeVault(root, dist, process.env.AUCTION_PASSWORD);
+await writeGongmaeVault(root, dist, process.env.AUCTION_PASSWORD);
 console.log('✓ dist/ 준비 완료 — 사이트 / , 학습앱 /app/');
