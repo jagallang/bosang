@@ -280,3 +280,51 @@ test('브이월드 토지이용계획: 파싱·판정·가짜 서버', async () 
     await assert.rejects(fetchLandUse(pnu, { endpoint: `${mock.origin}/ned/data/getLandUseAttr` }), /VWORLD_KEY/);
   } finally { await mock.close(); }
 });
+
+test('LH 보상공고: 분류 칸·새글 표시·경기만·첨부 링크', async () => {
+  const { gyeonggiOf, nameBeforeAction } = await import('../scripts/collect/lib/classify.mjs');
+  const { toInboxRows } = await import('../scripts/collect/lib/candidates.mjs');
+  const row = (no, cat, title, date, list) => `<tr><td>${no}</td><td>${cat}</td><td><a href="#none">${title}</a></td><td>${date}</td><td>10</td><td><a href="/boardDownload.es?bid=0060&amp;list_no=${list}&amp;seq=1">첨부</a></td></tr>`;
+  const html = `<table><tr><th>번호</th><th>분류</th><th>제목</th><th>등록일</th><th>조회수</th><th>첨부파일</th></tr>
+    ${row(1664, '보상협의', '새글 하남교산지구 보상협의공고', '2026-12-07', 735493)}
+    ${row(1662, '보상계획', '새글 세종 스마트 국가산업단지 분묘개장공고(1차)', '2026-12-07', 735454)}
+    ${row(1660, '보상계획', '하남교산 공공주택지구 기업이전단지 이주대책 등 시행공고', '2026-11-30', 735372)}
+    ${row(1659, '보상계획', '고양창릉 공시송달 공고(생활대책 적격 및 부적격 통보)', '2026-11-30', 735338)}
+    ${row(1650, '보상계획', '광주송화8 보상계획공고', '2026-11-20', 735000)}</table>`;
+  const cfg = { id: 'lh', listUrl: 'https://www.lh.or.kr/board.es?mid=a&bid=0060&nPage={page}', linkBase: 'https://www.lh.or.kr/',
+    cols: { no: 0, cat: 1, title: 2, date: 3 }, allRows: true, regionFrom: 'gyeonggi', operator: '한국토지주택공사' };
+  const stats = {};
+  const c = boardRowsToCandidates(html, cfg, stats);
+  assert.equal(stats.dropped, 2, '세종·광주광역시는 버린다');
+  assert.deepEqual(c.map((x) => x.region.sigungu), ['하남시', '하남시', '고양시']);
+  assert.equal(c[0].title, '하남교산지구 보상협의공고');
+  assert.equal(c[0].stage, 'negotiation', '분류 칸에서');
+  assert.equal(c[0].projectName, '하남교산지구');
+  assert.equal(c[0].url, 'https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=735493&seq=1');
+  assert.equal(c[1].projectName, '하남교산 공공주택지구');
+  assert.equal(c[2].projectName, '고양창릉');
+  assert.ok(c.every((x) => x.confidence === 'high'));
+  // 이름이 조금 달라도 기존 사업에 붙는다
+  const rows = toInboxRows(c, [{ id: 'hanam-gyosan', name: '하남교산 공공주택지구' }]);
+  assert.deepEqual(rows.map((r) => r.project_id).slice(0, 2), ['hanam-gyosan', 'hanam-gyosan']);
+  assert.equal(rows[2].matched, false);
+  // 시·군 이름
+  assert.equal(gyeonggiOf('남양주왕숙 보상계획').sigungu, '남양주시');
+  assert.equal(gyeonggiOf('양주장흥 보상계획').sigungu, '양주시');
+  assert.equal(gyeonggiOf('광주송화 보상'), null);
+  assert.equal(gyeonggiOf('경기 광주 역동 보상').sigungu, '광주시');
+  assert.equal(nameBeforeAction('남양주왕숙2 공공주택지구 토지 및 지장물 보상계획 열람공고'), '남양주왕숙2 공공주택지구');
+});
+
+test('시·군 게시판: 머리행 이름으로 칸 찾기 (cols: auto)', () => {
+  const html = `<table><thead><tr><th>번호</th><th>제목</th><th>담당부서</th><th>작성일</th><th>조회</th></tr></thead>
+    <tr><td>3</td><td><a href="selectBbsNttView.do?nttNo=975531">김포 걸포4지구 도시개발사업 보상계획공고 및 열람</a></td><td>미래도시건설과</td><td>2026.05.26</td><td>9</td></tr>
+    <tr><td>2</td><td><a href="selectBbsNttView.do?nttNo=2">공무원 채용 공고</a></td><td>총무과</td><td>2026.05.25</td><td>9</td></tr></table>`;
+  const c = boardRowsToCandidates(html, { id: 'g', listUrl: 'https://www.gimpo.go.kr/portal/list.do?pageIndex={page}', linkBase: 'https://www.gimpo.go.kr/portal/', cols: 'auto', sido: '경기도', sigungu: '김포시' });
+  assert.equal(c.length, 1);
+  assert.equal(c[0].date, '2026-05-26');
+  assert.equal(c[0].projectName, '김포 걸포4지구 도시개발사업');
+  assert.equal(c[0].region.sigungu, '김포시');
+  assert.equal(c[0].url, 'https://www.gimpo.go.kr/portal/selectBbsNttView.do?nttNo=975531');
+  assert.throws(() => boardRowsToCandidates('<table><tr><td>x</td></tr></table>', { id: 'z', listUrl: 'https://z/{page}', cols: 'auto' }));
+});

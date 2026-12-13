@@ -18,3 +18,16 @@ export function tableRows(html) {
   }
   return out;
 }
+
+/** 머리행(th)의 칸 이름 → 위치. 제목·날짜 칸을 이름으로 찾는다 (시·군마다 칸 순서가 달라서) */
+export function headerCols(html) {
+  for (const tr of Array.from(String(html).matchAll(/<tr[\s>][\s\S]*?<\/tr>/gi), (m) => m[0])) {
+    const ths = [...tr.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/gi)].map((m) => textOf(m[1]).replace(/\s/g, ''));
+    if (ths.length < 2) continue;
+    const find = (re) => { const i = ths.findIndex((t) => re.test(t)); return i < 0 ? null : i; };
+    const title = find(/^(제목|공고명|고시명|게시물제목|글제목)$/) ?? find(/제목/);
+    const date = find(/^(등록일|작성일|게시일|공고일|고시일|등록일자|작성일자)$/) ?? find(/일자|일$/);
+    if (title != null && date != null) return { title, date, cat: find(/^(분류|구분)$/) };
+  }
+  return null;
+}

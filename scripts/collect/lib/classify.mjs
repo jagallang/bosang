@@ -100,3 +100,36 @@ export function classifyNotice({ title, org = '', gosiNo = '' }) {
     reason: high ? '유형·단계·사업명·지역 모두 확인' : !projectName ? '사업명을 뽑지 못함' : !region.sido ? '지역 불명' : '도로·공원 등은 사업명이 모호해 검토',
   };
 }
+
+// ── 제목에서 경기도 시·군 찾기 (LH처럼 전국 게시판에서 경기만 고를 때) ──
+// '광주'는 광주광역시와 겹쳐서 '경기 광주'·'광주시'라고 적힌 때만 경기로 본다
+export const GYEONGGI_SIGUNGU = ['수원시', '성남시', '고양시', '용인시', '부천시', '안산시', '안양시', '남양주시', '화성시', '평택시',
+  '의정부시', '시흥시', '파주시', '김포시', '광명시', '광주시', '군포시', '하남시', '오산시', '이천시', '안성시', '의왕시', '양주시',
+  '구리시', '포천시', '여주시', '동두천시', '과천시', '가평군', '양평군', '연천군'];
+
+/** 제목 맨 앞(또는 '경기' 바로 뒤)의 시·군 이름 → { sido:'경기도', sigungu } | null */
+export function gyeonggiOf(title) {
+  const t = String(title || '').replace(/^\s*(\[[^\]]*\]|새글|NEW)\s*/gi, '').trim();
+  const afterGg = t.match(/^경기(?:도)?\s*(.*)$/);
+  const s = afterGg ? afterGg[1] : t;
+  for (const full of GYEONGGI_SIGUNGU) {
+    const short = full.slice(0, -1);
+    if (!s.startsWith(short)) continue;
+    if (short === '광주' && !afterGg && !s.startsWith('광주시')) return null;
+    // '양주'는 '남양주'의 일부라서 앞에서부터 맞추면 된다. '구리'로 시작하는 다른 말은 드물다
+    return { sido: '경기도', sigungu: full };
+  }
+  return null;
+}
+
+/** 사업명 느슨한 비교용: 공백·유형어 빼기 ("하남교산지구" = "하남교산 공공주택지구") */
+const TYPE_WORDS = /(도심공공주택복합지구|공공주택복합지구|공공주택지구|택지개발예정지구|택지개발지구|택지개발사업|도시개발구역|도시개발사업|일반산업단지|국가산업단지|도시첨단산업단지|산업단지|물류단지|지구)$/;
+export const coreName = (s) => normName(s).replace(TYPE_WORDS, '');
+
+/** 보상 공고 제목에서 사업명 대신 쓸 앞부분 ("하남교산지구 보상협의공고" → "하남교산지구") */
+export function nameBeforeAction(title) {
+  const t = String(title || '').replace(/^\s*(\[[^\]]*\]|새글|NEW)\s*/gi, '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  const m = t.match(/^(.*?)\s*(?:토지\s*(?:및|등)|지장물|보상계획|보상\s*협의|손실보상|분묘개장|이주대책|생활대책|공시송달|협의양도인|대토보상|현물보상|열람|재결|감정평가|보상)/);
+  const name = (m ? m[1] : '').trim();
+  return name.length >= 2 ? name : null;
+}

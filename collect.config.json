@@ -34,6 +34,39 @@
         "_note": "1단계(지정·실시계획 고시). 토지이음 robots.txt가 허용할 때만 받는다. --since YYYY-MM-DD로 기간 지정"
       },
       {
+        "id": "lh-comp",
+        "kind": "board",
+        "enabled": true,
+        "listUrl": "https://www.lh.or.kr/board.es?mid=a10403170500&bid=0060&nPage={page}",
+        "pages": 5,
+        "cols": {
+          "no": 0,
+          "cat": 1,
+          "title": 2,
+          "date": 3
+        },
+        "linkBase": "https://www.lh.or.kr/",
+        "allRows": true,
+        "regionFrom": "gyeonggi",
+        "unknownRegion": "drop",
+        "operator": "한국토지주택공사",
+        "delayMs": 1500,
+        "_note": "LH 보상공고 게시판(전국, 2026-12 확인: 번호·분류·제목·등록일·조회수·첨부). 제목 앞 경기 시·군 이름으로 경기만 남긴다. 제목 링크가 #none이라 첨부파일 링크를 주소로 쓴다. robots.txt는 / 허용. 처음 한 번은 pages를 늘려 과거분을 받는다"
+      },
+      {
+        "id": "gg-gimpo",
+        "kind": "board",
+        "enabled": true,
+        "listUrl": "https://www.gimpo.go.kr/portal/selectBbsNttList.do?key=999&bbsNo=292&searchCnd=all&deleteAt=N&pageUnit=10&pageIndex={page}",
+        "pages": 5,
+        "cols": "auto",
+        "linkBase": "https://www.gimpo.go.kr/portal/",
+        "sido": "경기도",
+        "sigungu": "김포시",
+        "delayMs": 1500,
+        "_note": "김포시 알림사항 게시판(김포 걸포4지구 보상계획공고가 여기 올라옴, 2026-12 확인). 칸 순서는 미확인이라 auto. 다른 시·군은 이 항목을 복사해 listUrl·sigungu만 바꾼다"
+      },
+      {
         "id": "example-board",
         "kind": "board",
         "enabled": false,
