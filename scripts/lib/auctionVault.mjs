@@ -10,6 +10,9 @@ export async function writeVault(root, dist, password, { log = console.log } = {
   const file = existsSync(real) ? real : sample;
   const items = JSON.parse(readFileSync(file, 'utf8'));
   const data = { source: file === real ? '내 물건' : '예시 물건 (items.json을 만들면 그걸 씁니다)', sealedAt: new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10), items };
+  // 예시 물건일 때만: 매칭·경고를 시연할 예시 사업지구도 금고에 함께 넣는다
+  const sampleProject = join(root, 'tools', 'auction', 'data', 'projects.sample.json');
+  if (file === sample && existsSync(sampleProject)) data.projects = [JSON.parse(readFileSync(sampleProject, 'utf8'))];
   writeFileSync(join(dist, 'auction', 'vault.json'), JSON.stringify(await seal(data, password)));
   log(`✓ 보상경매 금고: ${items.length}건 암호화 (${file === real ? 'items.json' : '예시'})`);
   return data;

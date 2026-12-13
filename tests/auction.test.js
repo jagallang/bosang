@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { investmentReturn, maxBidFor } from '../tools/auction/calc.mjs';
-import { checkWarnings } from '../tools/auction/warnings.mjs';
+import { investmentReturn, maxBidFor } from '../site/lib/auctionCalc.mjs';
+import { checkWarnings } from '../site/lib/auctionWarnings.mjs';
 
 const ontology = JSON.parse(readFileSync(new URL('../content/info/ontology.json', import.meta.url)));
 
@@ -38,4 +38,22 @@ test('경고: 택지 1년·감면 2년 기준, 협의 전 시기, 공직자', ()
   assert.ok(!keys(early).includes('housing-lot') && !keys(early).includes('tax-relief') && !keys(early).includes('conflict'));
   const mid = checkWarnings({ project, ontology, acquireDate: '2024-12-01' });
   assert.ok(!keys(mid).includes('housing-lot') && keys(mid).includes('tax-relief'), '1년~2년 사이는 감면만 경고');
+});
+
+test('화면: 매칭 순서, 지분·매칭 없음 경고, 계산 기본값', async () => {
+  const { matchItems, itemWarnings, calcDefaults } = await import('../site/lib/auctionView.mjs');
+  const projects = [JSON.parse(readFileSync(new URL('../tools/auction/data/projects.sample.json', import.meta.url)))];
+  const items = [
+    { id: 'b', address: '경기도 다른시 어딘동 5', saleDate: '2026-12-01' },
+    { id: 'a', address: '예시시 예시동 1', pnu: '4199910100100010000', saleDate: '2026-12-20', share: true },
+  ];
+  const rows = matchItems(items, projects);
+  assert.equal(rows[0].key, 'a', '필지 일치가 먼저');
+  assert.equal(rows[0].hits[0].by, 'pnu');
+  const w = itemWarnings({ item: rows[0].it, hit: rows[0].hits[0], ontology, acquireDate: '2026-12-20' });
+  assert.equal(w[0].key, 'share');
+  const none = itemWarnings({ item: rows[1].it, hit: null, ontology, acquireDate: '2026-12-01', user: { publicOfficial: true } });
+  assert.deepEqual(none.map((x) => x.key), ['no-match', 'conflict']);
+  assert.deepEqual(calcDefaults({ minPrice: 100, appraisal: 200, saleDate: '2026-12-01' }, { months: 6 }, '2026-12-13'),
+    { bid: 100, expectedComp: 200, months: 6, otherCosts: 0, acqTaxRate: 0.046, gainTaxRate: 0.2, acquireDate: '2026-12-01', target: 0.15 });
 });
