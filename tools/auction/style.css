@@ -4,7 +4,6 @@
 .bar strong{font-family:var(--serif);font-size:18px;display:flex;gap:8px;align-items:center}
 .seal{display:inline-grid;place-items:center;width:24px;height:24px;background:var(--seal);border-radius:3px;font-size:13px}
 .private{font-size:12px;padding:2px 8px;border:1px solid rgba(255,255,255,.4);border-radius:3px}
-.po{margin-left:auto;font-size:13px}
 .grid{display:grid;grid-template-columns:360px 1fr;gap:20px;padding:20px;max-width:1280px;margin:0 auto}
 h2{font-family:var(--serif);font-size:18px;margin:0 0 10px}
 h3{font-family:var(--serif);font-size:16px;margin:20px 0 8px}

@@ -28,14 +28,14 @@ test('목표 수익률 최대 낙찰가: 그 값에서 목표를 넘고, 만원 
   assert.ok(investmentReturn({ ...input, bid: mb + 1_000_000 }).annual < 0.15);
 });
 
-test('경고: 택지 1년·감면 2년 기준, 협의 전 시기, 공직자', () => {
+test('경고: 택지 1년·감면 2년 기준, 협의 전 시기', () => {
   const project = { notices: [{ date: '2026-03-10', stage: 'designation', title: '지정' }, { date: '2026-11-16', stage: 'plan', title: '보상계획' }] };
   const keys = (w) => w.map((x) => x.key);
-  const late = checkWarnings({ project, ontology, acquireDate: '2026-12-10', user: { publicOfficial: true } });
-  assert.deepEqual(keys(late).sort(), ['conflict', 'housing-lot', 'non-business-land', 'tax-relief', 'timing'].sort());
+  const late = checkWarnings({ project, ontology, acquireDate: '2026-12-10' });
+  assert.deepEqual(keys(late).sort(), ['housing-lot', 'non-business-land', 'tax-relief', 'timing'].sort());
   assert.equal(late[0].level, 'high');
   const early = checkWarnings({ project, ontology, acquireDate: '2023-01-01' });
-  assert.ok(!keys(early).includes('housing-lot') && !keys(early).includes('tax-relief') && !keys(early).includes('conflict'));
+  assert.ok(!keys(early).includes('housing-lot') && !keys(early).includes('tax-relief'));
   const mid = checkWarnings({ project, ontology, acquireDate: '2024-12-01' });
   assert.ok(!keys(mid).includes('housing-lot') && keys(mid).includes('tax-relief'), '1년~2년 사이는 감면만 경고');
 });
@@ -52,8 +52,8 @@ test('화면: 매칭 순서, 지분·매칭 없음 경고, 계산 기본값', as
   assert.equal(rows[0].hits[0].by, 'pnu');
   const w = itemWarnings({ item: rows[0].it, hit: rows[0].hits[0], ontology, acquireDate: '2026-12-20' });
   assert.equal(w[0].key, 'share');
-  const none = itemWarnings({ item: rows[1].it, hit: null, ontology, acquireDate: '2026-12-01', user: { publicOfficial: true } });
-  assert.deepEqual(none.map((x) => x.key), ['no-match', 'conflict']);
+  const none = itemWarnings({ item: rows[1].it, hit: null, ontology, acquireDate: '2026-12-01' });
+  assert.deepEqual(none.map((x) => x.key), ['no-match']);
   assert.deepEqual(calcDefaults({ minPrice: 100, appraisal: 200, saleDate: '2026-12-01' }, { months: 6 }, '2026-12-13'),
     { bid: 100, expectedComp: 200, months: 6, otherCosts: 0, acqTaxRate: 0.046, gainTaxRate: 0.2, acquireDate: '2026-12-01', target: 0.15 });
 });

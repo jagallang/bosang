@@ -1,6 +1,6 @@
 /**
  * 보상경매 자동 경고 (순수 함수). 판정이 아니라 "확인하라"는 알림이다.
- * project: content/info 사업 JSON (사이트 보상경매 화면·개인용 툴이 함께 쓴다), ontology: 단계 정의, item: { acquireDate }, user: { publicOfficial }
+ * project: content/info 사업 JSON (사이트 보상경매 화면·개인용 툴이 함께 쓴다), ontology: 단계 정의, item: { acquireDate }
  */
 import { currentStage } from './infoModel.mjs';
 
@@ -37,12 +37,6 @@ export function checkWarnings({ project, ontology, acquireDate, user = {} }) {
     level: 'info', key: 'non-business-land',
     text: '보유 기간과 이용 상황에 따라 비사업용 토지로 보아 양도세가 무거워질 수 있습니다. 계산기의 양도세율 추정에 반영하세요.',
   });
-  if (user.publicOfficial) {
-    out.push({
-      level: 'high', key: 'conflict',
-      text: '공직자는 소속·관련 기관이 하는 사업지구 안의 부동산 보유·매수가 신고 대상일 수 있습니다. 이해충돌방지법과 소속 기관 기준을 먼저 확인하세요.',
-    });
-  }
   const order = { high: 0, mid: 1, info: 2 };
   return out.sort((a, b) => order[a.level] - order[b.level]);
 }

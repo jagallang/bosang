@@ -24,8 +24,6 @@ $('#dataHint').textContent = `${source} · 사업지구 ${projects.length}개`;
 
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* 저장 안 되는 환경 */ } } };
 const prefs = JSON.parse(store.get('auction:prefs') || '{}');
-$('#publicOfficial').checked = !!prefs.publicOfficial;
-$('#publicOfficial').addEventListener('change', (e) => { prefs.publicOfficial = e.target.checked; store.set('auction:prefs', JSON.stringify(prefs)); if (sel) show(sel); });
 
 const matched = items.map((it) => {
   const hits = findProjectsByParcel(projects, { pnu: it.pnu, address: it.address });
