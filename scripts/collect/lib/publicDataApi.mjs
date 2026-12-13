@@ -61,14 +61,21 @@ export function parseResponse(text) {
   return out;
 }
 
+/** 포털의 '인코딩' 키를 넣어도 두 번 인코딩되지 않게 */
+export function decodedKey(key) {
+  const k = String(key).trim();
+  if (!/%[0-9A-Fa-f]{2}/.test(k)) return k;
+  try { return decodeURIComponent(k); } catch { return k; }
+}
+
 /** 모든 페이지를 받아 item을 모은다. fetchImpl은 테스트에서 바꿔 끼운다 */
 export async function fetchAllPages({ endpoint, params, serviceKey, rows = 100, maxPages = 50, fetchImpl = fetch, onPage }) {
   if (!serviceKey) throw new Error('DATA_GO_KR_KEY 환경변수(공공데이터포털 인증키)가 없습니다');
   const all = [];
   for (let page = 1; page <= maxPages; page++) {
     const u = new URL(endpoint);
-    // 인증키는 포털에서 '디코딩' 키를 넣는다 (URLSearchParams가 한 번 인코딩)
-    u.searchParams.set('serviceKey', serviceKey);
+    // URLSearchParams가 한 번 인코딩하므로 '디코딩' 키를 쓴다. '인코딩' 키(%2F 등)를 넣었으면 풀어서 쓴다
+    u.searchParams.set('serviceKey', decodedKey(serviceKey));
     u.searchParams.set('pageNo', String(page));
     u.searchParams.set('numOfRows', String(rows));
     for (const [k, v] of Object.entries(params || {})) if (v !== undefined && v !== '') u.searchParams.set(k, String(v));

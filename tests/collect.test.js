@@ -328,3 +328,11 @@ test('시·군 게시판: 머리행 이름으로 칸 찾기 (cols: auto)', () =>
   assert.equal(c[0].url, 'https://www.gimpo.go.kr/portal/selectBbsNttView.do?nttNo=975531');
   assert.throws(() => boardRowsToCandidates('<table><tr><td>x</td></tr></table>', { id: 'z', listUrl: 'https://z/{page}', cols: 'auto' }));
 });
+
+test('공공데이터 인증키: 인코딩 키를 넣어도 한 번만 인코딩', async () => {
+  const { decodedKey } = await import('../scripts/collect/lib/publicDataApi.mjs');
+  assert.equal(decodedKey('ab%2Fc%2Bd%3D%3D'), 'ab/c+d==');
+  assert.equal(decodedKey('ab/c+d=='), 'ab/c+d==');
+  const u = new URL('https://x.kr/a'); u.searchParams.set('serviceKey', decodedKey('ab%2Fc%2Bd%3D%3D'));
+  assert.match(u.toString(), /serviceKey=ab%2Fc%2Bd%3D%3D/);
+});
