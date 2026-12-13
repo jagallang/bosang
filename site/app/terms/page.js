@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import LegalPage from '../../components/LegalPage';
 import { SITE } from '../../lib/site';
 
@@ -26,7 +27,7 @@ export default function Terms() {
       <ol>
         <li>이용권은 결제(입금) 확인 후 이용자 계정에 열리며, 표시된 기간이 지나면 자동으로 끝납니다.</li>
         <li>기관 단체 이용권은 기관과 회사가 맺은 계약에 따르며, 계약에서 정한 직원 계정에 열립니다.</li>
-        <li>청약철회와 환불은 <a href="/refund/">환불 규정</a>을 따릅니다.</li>
+        <li>청약철회와 환불은 <Link href="/refund/">환불 규정</Link>을 따릅니다.</li>
       </ol>
 
       <h2>제5조 이용자의 의무</h2>

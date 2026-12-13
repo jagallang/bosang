@@ -1,10 +1,14 @@
+// 사이트가 하위 경로에 올라갈 때의 앞부분(next.config의 basePath와 같다). Link는 자동, 일반 <a>·<link>는 withBase로
+export const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
+export const withBase = (p) => `${BASE}${p}`;
+
 // 사이트 전역 정보 — 값이 비어 있으면 화면에 표시하지 않는다.
 export const SITE = {
   name: '보상드림',
   tagline: '보상관리사 합격부터 토지보상 실무까지',
   description: '보상관리사 시험 대비 교재·학습앱과 전국 토지보상 정보를 제공하는 보상드림',
   email: 'episode0611@gmail.com',
-  appPath: '/app/',
+  appPath: withBase('/app/'),
   // 배포 주소 (sitemap·robots용). 빌드 시 SITE_URL 환경변수로 넣는다. 비어 있으면 sitemap을 만들지 않는다
   url: (process.env.SITE_URL || '').replace(/\/$/, ''),
   // 약관·개인정보처리방침이 아직 법률 검토 전이면 true → 페이지 위에 초안 표시
