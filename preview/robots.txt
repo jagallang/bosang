@@ -1,0 +1,7 @@
+User-Agent: *
+Allow: /
+Disallow: /app/data/
+Disallow: /auction/
+Disallow: /gongmae/
+
+Sitemap: https://www.cqcl.kr/bosang/preview/sitemap.xml
