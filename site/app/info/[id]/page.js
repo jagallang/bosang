@@ -54,6 +54,20 @@ export default async function ProjectPage({ params }) {
         </aside>
       ))}
 
+      {(p.dongs || p.outlook) && (
+        <section className="outlook">
+          {p.dongs && <p><strong>위치</strong> {p.dongs}</p>}
+          {p.candidate && <p><strong>후보지 발표</strong> {p.candidate.date} · {p.candidate.url ? <a href={p.candidate.url} target="_blank" rel="noopener">{p.candidate.title}</a> : p.candidate.title}. 아직 지구 지정 전이라 보상 절차는 시작되지 않았습니다.</p>}
+          {p.outlook?.text && <p><strong>보상 전망</strong> {p.outlook.text}</p>}
+          {p.outlook?.steps?.length > 0 && (
+            <ul className="plan-list">
+              {p.outlook.steps.map((x) => <li key={x.month + x.label}><span className="num">{x.month}</span> {x.label}</li>)}
+            </ul>
+          )}
+          {p.outlook && <p className="note">예정 일정은 보도·계획 기준이며 바뀔 수 있습니다.</p>}
+        </section>
+      )}
+
       <h2 className="h2">보상 단계</h2>
       <ol className="stepper">
         {ontology.stages.map((s) => {

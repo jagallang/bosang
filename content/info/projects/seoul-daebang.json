@@ -22,5 +22,10 @@
   "region": {
     "sido": "서울특별시",
     "sigungu": "동작구"
+  },
+  "dongs": "대방동",
+  "outlook": {
+    "text": "보상 일정 미확인",
+    "steps": []
   }
 }

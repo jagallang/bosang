@@ -1,0 +1,25 @@
+{
+  "id": "goyang-daegok-ext",
+  "notices": [],
+  "name": "고양대곡지식융합 확장 신규택지",
+  "type": "공공주택",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "고양시 덕양구"
+  },
+  "candidate": {
+    "date": "2026-10-29",
+    "title": "신규택지 후보지 발표(기존 지구 남측 확장)",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148974548"
+  },
+  "outlook": {
+    "text": "지구 지정 전. 2030년 내 착공 목표",
+    "steps": [
+      {
+        "month": "2030-06",
+        "label": "착공 목표(2030년 내)"
+      }
+    ]
+  },
+  "dongs": "대곡동"
+}

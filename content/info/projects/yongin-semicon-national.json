@@ -7,6 +7,13 @@
       "title": "손실보상 협의 개시(12.19 협의 통지서 발송)",
       "source": "2026-11-21-gyeonggi.csv",
       "url": "https://www.dailian.co.kr/news/view/1589118/"
+    },
+    {
+      "date": "2026-10-01",
+      "stage": "negotiation",
+      "title": "1공구 부지조성공사 착수(보상 완료 구간부터)",
+      "source": "2026-12-14-수도권표",
+      "url": "https://biz.sbs.co.kr/amp/article/20000337808"
     }
   ],
   "name": "용인 첨단시스템반도체 국가산업단지",
@@ -15,5 +22,11 @@
   "region": {
     "sido": "경기도",
     "sigungu": "용인시 처인구"
+  },
+  "dongs": "이동읍·남사읍 일원",
+  "areaM2": 7773656,
+  "outlook": {
+    "text": "보상 끝난 구간부터 시공, 2026-10 1공구 부지조성 착수",
+    "steps": []
   }
 }

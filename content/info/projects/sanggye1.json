@@ -14,5 +14,10 @@
   "region": {
     "sido": "서울특별시",
     "sigungu": "노원구"
+  },
+  "dongs": "상계동",
+  "outlook": {
+    "text": "수용재결 신청서류 열람(5차) 진행",
+    "steps": []
   }
 }
