@@ -56,7 +56,7 @@
       {
         "id": "gg-gimpo",
         "kind": "board",
-        "enabled": true,
+        "enabled": false,
         "listUrl": "https://www.gimpo.go.kr/portal/selectBbsNttList.do?key=999&bbsNo=292&searchCnd=all&deleteAt=N&pageUnit=10&pageIndex={page}",
         "pages": 5,
         "cols": "auto",
@@ -64,7 +64,7 @@
         "sido": "경기도",
         "sigungu": "김포시",
         "delayMs": 1500,
-        "_note": "김포시 알림사항 게시판(김포 걸포4지구 보상계획공고가 여기 올라옴, 2026-12 확인). 칸 순서는 미확인이라 auto. 다른 시·군은 이 항목을 복사해 listUrl·sigungu만 바꾼다"
+        "_note": "꺼 둠(2026-12-13): 김포시 robots.txt가 모든 봇에 Disallow: *Bbs*(게시판 주소)를 적고 있어 수집하지 않는다. 김포 보상공고는 GH처럼 손으로 넣는다. 칸 읽기는 실측으로 확인됨(cols auto). 다른 시·군을 넣을 때는 robots.txt부터 확인한다"
       },
       {
         "id": "example-board",

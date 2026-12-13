@@ -239,9 +239,24 @@ test('robots.txt 판정', () => {
   const g = parseRobots('User-agent: *\nDisallow: /gh/\nAllow: /gh/public\n\nUser-agent: BadBot\nDisallow: /\n');
   assert.equal(isAllowed(g, '/web/gs/gv/gvGosiList.jsp'), true);
   assert.equal(isAllowed(g, '/gh/reward-announcement.do'), false);
-  assert.equal(isAllowed(g, '/gh/public/a'), true);
+  // 보수적 판정: 주소에 맞는 Disallow가 하나라도 있으면 Allow가 더 길어도 수집하지 않는다
+  assert.equal(isAllowed(g, '/gh/public/a'), false);
   assert.equal(isAllowed(parseRobots('User-agent: *\nDisallow:\n'), '/x'), true);
   assert.equal(isAllowed(parseRobots('User-agent: *\nDisallow: /\n'), '/x'), false);
+});
+
+test('robots.txt 와일드카드: 김포시 실제 규칙(2026-12-13)', () => {
+  const gimpo = parseRobots('User-agent: Googlebot\nDisallow: *Bbs*\nAllow: /portal/\n\nUser-agent: *\nDisallow: /\nDisallow: /*downloadBbsFile\nDisallow: *Bbs*\nAllow: /portal/\n');
+  assert.equal(isAllowed(gimpo, '/portal/selectBbsNttList.do?key=999&bbsNo=292&pageIndex=1'), false, '*Bbs*가 게시판 주소를 막는다');
+  assert.equal(isAllowed(gimpo, '/portal/main.do'), false, 'Disallow: /도 맞는다');
+  const w = parseRobots('User-agent: *\nDisallow: /*.pdf$\nDisallow: /a*/edit\n');
+  assert.equal(isAllowed(w, '/doc/x.pdf'), false);
+  assert.equal(isAllowed(w, '/doc/x.pdf?v=1'), true, '$는 주소 끝');
+  assert.equal(isAllowed(w, '/abc/edit/1'), false);
+  assert.equal(isAllowed(w, '/b/edit'), true);
+  // LH 실제 규칙: 보상공고 게시판은 허용
+  const lh = parseRobots('User-agent: *\nDisallow: /user/dept/\nDisallow: /user/customerProposal/\nAllow: /\n');
+  assert.equal(isAllowed(lh, '/board.es?mid=a10403170500&bid=0060&nPage=1'), true);
 });
 
 test('게시판 수집: 보상 공고만, 열 위치 설정대로', () => {
