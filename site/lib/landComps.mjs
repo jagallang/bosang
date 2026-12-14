@@ -7,7 +7,7 @@
  *   ③ 같은 시군구 + 같은 지목 + 같은 용도지역
  *   ④ 같은 시군구 + 같은 지목
  * 모든 단계에서 빼는 거래: 해제, 지분(share 1), 면적이 물건의 1/10 미만·10배 초과, 기준일보다 months(24)개월 넘게 오래된 것.
- * 용도지역을 모르면 ①·③을 건너뛰고 '용도지역 미확인'을 남긴다. 면적을 모르면 면적 조건 없이 비교하고 남긴다.
+ * 용도지역을 모르면 ①·③을 건너뛰고 '용도지역 미확인'을 남긴다. 면적이 비어 있으면 '면적 미입력'을 남기고 면적 조건 없이 비교한다.
  */
 import { median } from './tradeStats.mjs';
 
@@ -47,7 +47,7 @@ export function compareLand(item, trades, { asOf, months = 24, min = 5 } = {}) {
   const notes = [...(item.notes || [])];
   const from = shiftMonths(asOf, -months), yearAgo = shiftMonths(asOf, -12);
   const area = +item.area > 0 ? +item.area : null;
-  if (!area) notes.push('면적 없음 — 면적 조건 없이 비교');
+  if (!area) notes.push('면적 미입력 — 면적 조건 없이 비교');
   if (!item.landUse) notes.push('용도지역 미확인');
   const codes = new Set(item.sggCodes || []);
   const local = trades.filter((t) => codes.has(t.sgg_cd));
