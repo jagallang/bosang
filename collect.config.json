@@ -110,6 +110,18 @@
       "mapping": {},
       "_mappingNote": "비워 두면 sources/onbid.mjs의 DEFAULT_MAPPING(명세의 필드 이름)을 쓴다. 바꿀 필드만 { \"우리필드\": [\"원본키\"] }로 넣는다."
     },
+    "fsc": {
+      "enabled": true,
+      "endpoint": "https://apis.data.go.kr/1160100/service/GetPublDispAsseInfoService/getPublDispAsse",
+      "_endpointNote": "금융위원회_공매자산정보조회서비스 (API-OA-50.1). 2026-12-13 실제 키로 호출 확인. 최신 기준일만 조회되고 전체 약 27만 건을 다 받아 쪽마다 거른다.",
+      "params": {},
+      "rows": 5000,
+      "maxPages": 80,
+      "delayMs": 200,
+      "filter": {},
+      "_filterNote": "비워 두면 sources/fscGongmae.mjs의 DEFAULT_FILTER(부동산 10000·토지 10100, 임대 0002 제외, 취소·낙찰·인터넷입찰마감 제외). 바꿀 칸만 넣는다. 예: { \"mcls\": [] } 는 건물까지",
+      "mapping": {}
+    },
     "vworld": {
       "enabled": true,
       "domain": "",

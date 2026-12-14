@@ -85,10 +85,10 @@ export function isLand(item, landWords) {
   return landWords.some((w) => item.landUse.includes(w));
 }
 
-/** 기존 items.json에 합치기: 온비드 것은 새로 받은 것으로 갈고, 직접 넣은 물건은 남긴다 */
-export function mergeAuctionItems(existing, fresh) {
-  const keep = (existing || []).filter((x) => x.source !== '온비드');
+/** 기존 items.json에 합치기: 그 출처(기본 온비드) 것은 새로 받은 것으로 갈고, 다른 출처·직접 넣은 물건은 남긴다 */
+export function mergeAuctionItems(existing, fresh, source = '온비드') {
+  const keep = (existing || []).filter((x) => x.source !== source);
   const seen = new Set();
-  const onbid = fresh.filter((x) => x && !seen.has(x.id) && seen.add(x.id));
-  return [...keep, ...onbid];
+  const got = fresh.filter((x) => x && !seen.has(x.id) && seen.add(x.id));
+  return [...keep, ...got];
 }

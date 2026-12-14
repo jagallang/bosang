@@ -69,10 +69,13 @@ export function decodedKey(key) {
 }
 
 /** 모든 페이지를 받아 item을 모은다. fetchImpl은 테스트에서 바꿔 끼운다 */
-export async function fetchAllPages({ endpoint, params, serviceKey, rows = 100, maxPages = 50, fetchImpl = fetch, onPage }) {
+/** keep을 주면 쪽마다 바로 걸러 남긴다 (전체가 큰 API에서 메모리를 아끼려고). delayMs는 쪽 사이 쉬는 시간 */
+export async function fetchAllPages({ endpoint, params, serviceKey, rows = 100, maxPages = 50, fetchImpl = fetch, onPage, keep, delayMs = 0 }) {
   if (!serviceKey) throw new Error('DATA_GO_KR_KEY 환경변수(공공데이터포털 인증키)가 없습니다');
   const all = [];
+  let seen = 0;
   for (let page = 1; page <= maxPages; page++) {
+    if (page > 1 && delayMs) await new Promise((r) => setTimeout(r, delayMs));
     const u = new URL(endpoint);
     // URLSearchParams가 한 번 인코딩하므로 '디코딩' 키를 쓴다. '인코딩' 키(%2F 등)를 넣었으면 풀어서 쓴다
     u.searchParams.set('serviceKey', decodedKey(serviceKey));
@@ -83,10 +86,11 @@ export async function fetchAllPages({ endpoint, params, serviceKey, rows = 100, 
     const body = await res.text();
     if (!res.ok) { parseResponse(body); throw new Error(`HTTP ${res.status} ${endpoint}`); } // 봉투에 코드가 있으면 그 설명으로
     const parsed = parseResponse(body);
-    all.push(...parsed.items);
+    seen += parsed.items.length;
+    all.push(...(keep ? parsed.items.filter(keep) : parsed.items));
     onPage?.(page, parsed);
     const total = Number.isFinite(parsed.totalCount) ? parsed.totalCount : null;
-    if (!parsed.items.length || (total !== null && all.length >= total) || parsed.items.length < rows) break;
+    if (!parsed.items.length || (total !== null && seen >= total) || parsed.items.length < rows) break;
   }
   return all;
 }

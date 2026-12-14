@@ -2,7 +2,7 @@
 /**
  * 원자료 수집기 (로컬 실행).
  *   node scripts/collect/collect.mjs info            원자료 CSV → inbox/auto-*.csv(자동) + review/*.csv(검토)
- *   node scripts/collect/collect.mjs auction         온비드 API → tools/auction/data/items.json
+ *   node scripts/collect/collect.mjs auction         온비드·금융위 공매자산 API → tools/auction/data/items.json
  *   node scripts/collect/collect.mjs auction --probe 첫 페이지 원본을 저장하고 필드 이름만 보여준다
  *   node scripts/collect/collect.mjs geo             브이월드 → content/info/geo/projects/<id>.geojson (사업지구 경계)
  * 이어서 `node scripts/collect/run.mjs`가 inbox를 사업 JSON에 합친다 (npm run collect가 둘 다 한다).
@@ -17,6 +17,7 @@ import { compPlanRowsToCandidates } from './sources/compPlanCsv.mjs';
 import { toInboxRows, rowsToCsv, splitForReview } from './lib/candidates.mjs';
 import { fetchAllPages } from './lib/publicDataApi.mjs';
 import { onbidItemToAuction, isLand, mergeAuctionItems, pnuDialectOf } from './sources/onbid.mjs';
+import { fscItemToAuction, keepRaw, SOURCE as FSC_SOURCE, DEFAULT_FILTER as FSC_FILTER, DEFAULT_MAPPING as FSC_MAPPING } from './sources/fscGongmae.mjs';
 import { infoDir } from './lib/paths.mjs';
 import { loadEnvLocal } from './lib/env.mjs';
 import { fetchEumRecent } from './sources/eumGosiWeb.mjs';
@@ -93,20 +94,39 @@ async function info() {
   }
 }
 
+/** 보상경매 물건: 켜진 출처(온비드·금융위)를 차례로 받는다. 한 출처가 실패해도 나머지는 계속 */
 async function auction() {
-  const o = cfg.auction.onbid;
-  if (!o.enabled) return console.log('온비드 수집이 꺼져 있습니다');
-  if (/확인 필요/.test(o.endpoint)) throw new Error('auction.onbid.endpoint를 채워야 합니다');
-  const serviceKey = process.env.DATA_GO_KR_KEY;
-  const sets = o.paramSets?.length ? o.paramSets : [{}];
   const outPath = join(ROOT, cfg.auction.out);
   mkdirSync(dirname(outPath), { recursive: true });
+  const serviceKey = process.env.DATA_GO_KR_KEY;
+  let merged = existsSync(outPath) ? JSON.parse(readFileSync(outPath, 'utf8')) : [];
+  let ran = 0, failed = 0;
+  for (const [name, run] of [['온비드', onbidAuction], ['금융위 공매자산', fscAuction]]) {
+    try { const r = await run(serviceKey, outPath, merged); if (r) { merged = r; ran++; } }
+    catch (e) { failed++; console.warn(`- ${name}: ${e.message}`); }
+  }
+  if (flag('--probe')) return;
+  if (!ran) throw new Error(failed ? '받은 출처가 없습니다 (위 오류 확인)' : '켜진 출처가 없습니다 (collect.config.json auction)');
+  await zoningFor(merged);
+  writeFileSync(outPath, JSON.stringify(merged, null, 2));
+  console.log(`→ ${cfg.auction.out} 저장 (전체 ${merged.length}건)`);
+}
+
+/** 첫 페이지 원본을 저장하고 필드 이름을 보여준다 */
+function saveProbe(outPath, file, raw) {
+  writeFileSync(join(dirname(outPath), file), JSON.stringify(raw, null, 2));
+  console.log(`받은 물건 ${raw.length}건. 필드 이름:\n  ${[...new Set(raw.flatMap(Object.keys))].join('\n  ')}`);
+  console.log(`원본은 ${join(dirname(cfg.auction.out), file)} — 이름이 다르면 config의 mapping에 넣는다`);
+}
+
+async function onbidAuction(serviceKey, outPath, existing) {
+  const o = cfg.auction.onbid;
+  if (!o?.enabled) return console.log('- 온비드: 꺼져 있음');
+  if (/확인 필요/.test(o.endpoint)) throw new Error('auction.onbid.endpoint를 채워야 합니다');
+  const sets = o.paramSets?.length ? o.paramSets : [{}];
   if (flag('--probe')) {
-    const raw = await fetchAllPages({ endpoint: o.endpoint, params: { ...o.params, ...sets[0] }, serviceKey, rows: 5, maxPages: 1 });
-    writeFileSync(join(dirname(outPath), 'probe.json'), JSON.stringify(raw, null, 2));
-    console.log(`받은 물건 ${raw.length}건. 필드 이름:\n  ${[...new Set(raw.flatMap(Object.keys))].join('\n  ')}`);
-    console.log(`원본은 ${join(dirname(cfg.auction.out), 'probe.json')} — 이름이 다르면 config의 mapping에 넣는다`);
-    return;
+    console.log('[온비드]');
+    return void saveProbe(outPath, 'probe.json', await fetchAllPages({ endpoint: o.endpoint, params: { ...o.params, ...sets[0] }, serviceKey, rows: 5, maxPages: 1 }));
   }
   const raw = [];
   for (const set of sets) {
@@ -117,13 +137,29 @@ async function auction() {
   const dialect = pnuDialectOf(raw);
   const fresh = raw.map((x) => onbidItemToAuction(x, o.mapping, { dialect })).filter(Boolean);
   const land = fresh.filter((x) => isLand(x, o.landWords));
-  const existing = existsSync(outPath) ? JSON.parse(readFileSync(outPath, 'utf8')) : [];
-  const merged = mergeAuctionItems(existing, land);
-  await zoningFor(merged);
-  writeFileSync(outPath, JSON.stringify(merged, null, 2));
-  console.log(`온비드 ${raw.length}건 → 물건 ${land.length}건 → ${cfg.auction.out} (전체 ${merged.length}건, PNU 표기 ${dialect === 'zero-one' ? '0/1 → 표준으로 변환' : '표준'})`);
+  console.log(`- 온비드 ${raw.length}건 → 물건 ${land.length}건 (PNU 표기 ${dialect === 'zero-one' ? '0/1 → 표준으로 변환' : '표준'})`);
   const noPnu = land.filter((x) => !x.pnu).length;
   if (noPnu) console.log(`  PNU 없는 물건 ${noPnu}건 — 주소(시군구·읍면동) 힌트로만 매칭됩니다`);
+  return mergeAuctionItems(existing, land, '온비드');
+}
+
+async function fscAuction(serviceKey, outPath, existing) {
+  const f = cfg.auction.fsc;
+  if (!f?.enabled) return console.log('- 금융위 공매자산: 꺼져 있음');
+  const params = { resultType: 'json', ...(f.params || {}) };
+  if (flag('--probe')) {
+    console.log('[금융위 공매자산]');
+    return void saveProbe(outPath, 'probe-fsc.json', await fetchAllPages({ endpoint: f.endpoint, params, serviceKey, rows: 5, maxPages: 1 }));
+  }
+  const filter = { ...FSC_FILTER, ...(f.filter || {}) };
+  const mapping = { ...FSC_MAPPING, ...(f.mapping || {}) };
+  let total = 0;
+  const raw = await fetchAllPages({ endpoint: f.endpoint, params, serviceKey, rows: f.rows, maxPages: f.maxPages, delayMs: f.delayMs,
+    keep: (x) => keepRaw(x, filter, mapping),
+    onPage: (p, r) => { total = r.totalCount; if (p % 10 === 1) console.log(`  금융위 ${p}쪽 (전체 ${r.totalCount}건)`); } });
+  const fresh = raw.map((x) => fscItemToAuction(x, mapping)).filter(Boolean);
+  console.log(`- 금융위 공매자산 전체 ${total}건 → 토지·매각·진행 중 ${fresh.length}건`);
+  return mergeAuctionItems(existing, fresh, FSC_SOURCE);
 }
 
 /** 브이월드로 물건마다 사업지구 포함 여부를 붙인다 (키가 없으면 건너뜀) */
