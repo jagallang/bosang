@@ -93,3 +93,15 @@ test('상업업무용: 건물면적으로 ㎡당, 명세의 소문자 cdealtype�
   assert.equal(rows[1].cancelled, 1);
   assert.equal(aggregateTrades(rows).count, 1);
 });
+
+test('오피스텔: 전용면적으로 ㎡당, 단지명·층은 extra에', () => {
+  const offi = readFileSync(new URL('./fixtures/rtms/offi.xml', import.meta.url), 'utf8');
+  assert.match(KINDS.offi.endpoint, /RTMSDataSvcOffiTrade\/getRTMSDataSvcOffiTrade$/);
+  const rows = toRows(parseResponse(offi).items, 'offi', '11110', '202407');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].umd_nm, '내수동');
+  assert.equal(rows[0].area_m2, 28.19);
+  assert.equal(rows[0].amount_won, 252000000);
+  assert.deepEqual(JSON.parse(rows[0].extra), { offiNm: '용비어천가', floor: '9', buildYear: '2004', slerGbn: '개인', buyerGbn: '개인' });
+  assert.equal(aggregateTrades(rows).perM2, 252000000 / 28.19);
+});

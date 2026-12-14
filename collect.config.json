@@ -152,7 +152,7 @@
       "refreshMonths": 2,
       "delayMs": 300,
       "rows": 1000,
-      "kinds": ["land", "apt", "house", "nrg"],
+      "kinds": ["land", "apt", "house", "nrg", "offi"],
       "extraRegions": [],
       "db": "data/bosang.db"
     },

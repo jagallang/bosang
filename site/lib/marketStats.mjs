@@ -181,6 +181,7 @@ export const FEEDS = [
   { id: 'apt', title: '아파트 매매 거래량', need: '공공데이터포털 — 국토교통부 아파트 매매 실거래가 (승인 후 npm run collect:rtms)' },
   { id: 'house', title: '단독·다가구 매매 거래량', need: '공공데이터포털 — 국토교통부 단독/다가구 매매 실거래가 (승인 후 npm run collect:rtms)' },
   { id: 'nrg', title: '상업업무용 매매 거래량', need: '공공데이터포털 — 국토교통부 상업업무용 부동산 매매 실거래가 (승인 후 npm run collect:rtms)' },
+  { id: 'offi', title: '오피스텔 매매 거래량', need: '공공데이터포털 — 국토교통부 오피스텔 매매 실거래가 (승인 후 npm run collect:rtms)' },
   { id: 'landprice', title: '공시지가 변동', need: '브이월드 개발키 (vworld.kr) — 개별공시지가' },
   { id: 'loan', title: '대출·금리', need: '한국은행 ECOS 인증키 (ecos.bok.or.kr) — 주택담보대출 잔액·금리' },
   { id: 'index', title: '지가변동률·토지 거래량 통계', need: '한국부동산원 R-ONE 인증키 (reb.or.kr)' },
