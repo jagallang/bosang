@@ -86,7 +86,10 @@ export function headline(stats) {
 export function countByOrg(items) {
   const m = new Map();
   for (const it of items || []) { const k = it.org || '기관 정보 없음'; m.set(k, (m.get(k) || 0) + 1); }
-  return [...m.entries()].map(([org, count]) => ({ org, count })).sort((a, b) => b.count - a.count || a.org.localeCompare(b.org));
+  // '기관 정보 없음'은 실제 기관이 아니라 늘 맨 뒤. 이름 비교는 실행 환경 언어에 따라 순서가 달라지지 않게 'ko'로 고정
+  const unknown = (o) => (o.org === '기관 정보 없음' ? 1 : 0);
+  return [...m.entries()].map(([org, count]) => ({ org, count }))
+    .sort((a, b) => unknown(a) - unknown(b) || b.count - a.count || a.org.localeCompare(b.org, 'ko'));
 }
 
 /** 최저가가 감정가의 몇 %인지 (유찰로 얼마나 내려왔는지) */
