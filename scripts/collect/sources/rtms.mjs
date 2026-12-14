@@ -2,7 +2,7 @@
  * 국토교통부 매매 실거래가 (공공데이터포털 1613000/RTMSDataSvc*).
  *   요청: LAWD_CD(법정동코드 앞 5자리), DEAL_YMD(계약년월 6자리), pageNo, numOfRows
  *   응답 금액 dealAmount는 만원 단위, 쉼표 포함("8,000").
- * 기술문서: 토지/아파트/단독다가구 매매 실거래가 기술문서(hwp, LK 제공 2026-12-14).
+ * 기술문서: 토지/아파트/단독다가구/상업업무용 매매 실거래가 기술문서(hwp, LK 제공 2026-12-14).
  * 거래 한 건씩 DB(data/bosang.db)에 넣고, 집계는 DB에서 한다(site/lib/tradeStats.mjs).
  * 공개 화면에는 집계값만 낸다(활용신청 목적: 통계로 가공, 개별 거래 재배포 안 함).
  */
@@ -16,6 +16,9 @@ export const KINDS = {
     extra: ['aptNm', 'aptDong', 'floor', 'buildYear', 'rgstDate', 'slerGbn', 'buyerGbn', 'landLeaseholdGbn'] },
   house: { title: '단독·다가구 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcSHTrade/getRTMSDataSvcSHTrade', area: 'plottageAr',
     extra: ['houseType', 'totalFloorAr', 'buildYear', 'slerGbn', 'buyerGbn'] },
+  // 상업업무용: ㎡당은 건물면적(buildingAr). 집합건물은 대지면적이 비어 온다(기술문서 예제)
+  nrg: { title: '상업업무용 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcNrgTrade/getRTMSDataSvcNrgTrade', area: 'buildingAr',
+    extra: ['buildingType', 'buildingUse', 'floor', 'buildYear', 'plottageAr', 'slerGbn', 'buyerGbn'] },
 };
 
 /**
@@ -80,7 +83,7 @@ export function toRows(items, kind, sggCd, ym) {
       area_m2: area > 0 ? area : null,
       amount_won: (amount(x.dealAmount) || 0) * 10000,
       share: /지분/.test(t(x.shareDealingType)) ? 1 : 0,
-      cancelled: t(x.cdealType) ? 1 : 0,
+      cancelled: t(x.cdealType ?? x.cdealtype) ? 1 : 0, // 상업업무용 명세는 소문자 cdealtype
       dealing: t(x.dealingGbn),
       extra: Object.keys(extra).length ? JSON.stringify(extra) : null,
       raw_hash: createHash('sha1').update(`${kind}|${sggCd}|${ym}|${fields}|${nth}`).digest('hex'),

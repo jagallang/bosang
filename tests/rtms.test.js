@@ -80,3 +80,16 @@ test('수집 범위: 수도권 + 물건 PNU 앞 5자리 + 설정의 추가 지�
   assert.ok(codes.includes('47830') && codes.includes('46910'));
   assert.equal(codes.filter((c) => c === '41111').length, 1);
 });
+
+test('상업업무용: 건물면적으로 ㎡당, 명세의 소문자 cdealtype도 해제로 읽는다', () => {
+  const nrg = readFileSync(new URL('./fixtures/rtms/nrg.xml', import.meta.url), 'utf8');
+  assert.match(KINDS.nrg.endpoint, /RTMSDataSvcNrgTrade\/getRTMSDataSvcNrgTrade$/);
+  const rows = toRows(parseResponse(nrg).items, 'nrg', '11110', '202407');
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].area_m2, 60.38);
+  assert.equal(rows[0].amount_won, 400000000);
+  assert.deepEqual(JSON.parse(rows[0].extra), { buildingType: '집합', buildingUse: '제2종근린생활', buildYear: '2007', slerGbn: '개인', buyerGbn: '개인' });
+  assert.equal(rows[0].cancelled, 0);
+  assert.equal(rows[1].cancelled, 1);
+  assert.equal(aggregateTrades(rows).count, 1);
+});

@@ -1,7 +1,7 @@
 # 국토교통부 실거래가 API 명세 요약
 
-원본: 국토교통부 실거래가 정보 오픈API 활용 가이드 4종 (한국부동산원 운영, HWP). LK가 2026-12-14에 받아 둔 문서를 옮겨 적은 것이다.
-값은 문서 그대로다. **토지 매매는 2026-12-14 실제 응답으로 확인**했다(서울 4개 구 4,879건, 칸 이름 문서와 같음). 아파트·단독·아파트 상세는 아직 오류 30이라 미확인.
+원본: 국토교통부 실거래가 정보 오픈API 활용 가이드 5종(상업업무용은 12-14 추가) (한국부동산원 운영, HWP). LK가 2026-12-14에 받아 둔 문서를 옮겨 적은 것이다.
+값은 문서 그대로다. **토지 매매는 2026-12-14 실제 응답으로 확인**했다(서울 4개 구 4,879건, 칸 이름 문서와 같음). 아파트·단독·아파트 상세·상업업무용은 아직 오류 30이라 미확인.
 
 코드: `scripts/collect/sources/rtms.mjs`(받기·변환), `scripts/lib/db.mjs`(SQLite `rtms_trade`·`rtms_fetch_log`), `site/lib/tradeStats.mjs`(집계), `npm run collect:rtms`. 아파트 상세(4번)는 아직 받지 않는다.
 
@@ -56,6 +56,14 @@
 
 - 주소: `.../1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev`
 - 3번 필드 + umdCd(법정동 읍면동코드), landCd, bonbun, bubun(본번·부번), roadNm, roadNmSggCd, roadNmCd, roadNmSeq, roadNmbCd, roadNmBonbun, roadNmBubun, aptSeq(단지 일련번호)
+
+## 5. 상업업무용 부동산 매매
+
+- 주소: `.../1613000/RTMSDataSvcNrgTrade/getRTMSDataSvcNrgTrade` (수집 종류 이름 `nrg`)
+- 필드: sggCd, sggNm, umdNm, buildingType(일반/집합), jibun, buildingUse(건물 주용도), landUse(용도지역), dealYear/Month/Day, floor, buildYear, dealAmount(만원), shareDealingType, plottageAr(대지면적), buildingAr(건물면적), cdealType, cdealDay, dealingGbn, estateAgentSggNm, slerGbn, buyerGbn
+- 명세 표에는 해제여부가 소문자 `cdealtype`, 예제 응답에는 `cdealType`으로 적혀 있다 → 둘 다 읽는다.
+- 집합건물은 대지면적이 비어 온다 → ㎡당 가격은 건물면적(buildingAr)으로 계산한다.
+- 2026-12-14 기준 오류 30(승인 반영 전). 실제 응답 미확인.
 
 ## 쓸 때 주의
 
