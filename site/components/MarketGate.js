@@ -161,13 +161,13 @@ function Dashboard({ data }) {
       <div className="gm-card">
         <div className="gm-card-head">
           <h3>투자 후보 {pick ? `— ${pick}` : ''}</h3>
-          <span className="muted">전국 점수 {g.scored}건 · 사업지구 시군구라 제외 {g.excluded}건</span>
+          <span className="muted">전국 후보 {g.scored}건 · 그중 사업지구 시군구 {g.linked}건</span>
         </div>
-        <p className="muted">점수 = (100 − 최저입찰가율) + 지목 가점(대지 20 · 공장용지/잡종지 15 · 창고/주차장 10 · 전답과수원 5) + 올해 공고 10 / 작년 5. 율 70% 이하만. 사업지구가 있는 시군구 물건은 공직자 원칙에 따라 점수에서 뺐습니다.</p>
+        <p className="muted">최저입찰가율 {g.maxRatio}% 이하 물건만. 점수(최대 100)는 가격 + 보상 연계(사업지구 필지 일치 +40, 같은 시군구 +20) + 지목 + 최근 공고. 이유를 누르면 항목별 점수가 보입니다. 경고는 점수에서 깎지 않습니다.</p>
         {cands.length === 0 ? <p>이 지역에는 후보가 없습니다.</p> : (
           <div className="table-wrap">
             <table className="table gm-table">
-              <thead><tr><th className="num">점수</th><th className="num">율</th><th>물건</th><th>지목·면적</th><th className="num">감정가 → 추정 최저가</th><th className="num">유찰</th><th>공고·상태</th><th>담당</th></tr></thead>
+              <thead><tr><th className="num">점수</th><th className="num">율</th><th>물건</th><th>지목·면적</th><th className="num">감정가 → 추정 최저가</th><th className="num">유찰</th><th>공고·상태</th><th>담당</th><th>이유·경고</th></tr></thead>
               <tbody>
                 {cands.map((c, i) => (
                   <tr key={i}>
@@ -178,6 +178,12 @@ function Dashboard({ data }) {
                     <td className="num">{c.fail}회</td>
                     <td className="mk-nowrap">{c.notice || '—'}<div className="muted">{c.status}</div></td>
                     <td>{c.org}<div className="muted">{c.contact}</div></td>
+                    <td className="mk-why">
+                      <details><summary>{c.linked ? '보상 연계' : '이유'} {c.reasons.length}{c.warnings.length ? ` · 경고 ${c.warnings.length}` : ''}</summary>
+                        <ul>{c.reasons.map((t) => <li key={t}>{t}</li>)}</ul>
+                        {c.warnings.length > 0 && <ul className="mk-warn">{c.warnings.map((t) => <li key={t}>{t}</li>)}</ul>}
+                      </details>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -191,6 +197,7 @@ function Dashboard({ data }) {
       <div className="gm-grid">
         {data.feeds.map((f) => <Feed key={f.id} f={f} scope={scope} />)}
       </div>
+      <p className="mk-foot">참고용 분석이며 투자 권유가 아닙니다. 공매는 금융위원회 공매자산정보, 실거래가는 국토교통부 공개자료입니다.</p>
     </div>
   );
 }

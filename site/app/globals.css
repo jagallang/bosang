@@ -636,3 +636,8 @@ p { margin: 0; }
 .mk-pick td { background: #f3eee2; }
 .mk-off { border-style: dashed; }
 .mk-h2 { font-size: 20px; margin: 28px 0 12px; }
+.mk-why { min-width: 200px; font-size: 13px; }
+.mk-why summary { cursor: pointer; font-weight: 600; white-space: nowrap; }
+.mk-why ul { margin: 6px 0 0; padding-left: 16px; }
+.mk-warn li { color: var(--seal); }
+.mk-foot { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }

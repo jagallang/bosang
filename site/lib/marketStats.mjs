@@ -28,7 +28,7 @@ export function regionOf(it) {
   return { sido: sido || '미상', sigungu: sigungu || '미상' };
 }
 
-/** 사업지구가 있는 '시도 시군구' 묶음 (공직자 원칙: 이 시군구 물건은 점수에서 뺀다) */
+/** 사업지구가 있는 '시도 시군구' 묶음 → 사업 이름들 (보상 연계 가점에 쓴다) */
 export function projectRegions(projects) {
   const out = new Map();
   for (const p of projects || []) {
@@ -44,6 +44,13 @@ export function projectRegions(projects) {
   return out;
 }
 
+/** 사업지구 필지 PNU → 사업 이름 (필지 일치 가점) */
+export function projectParcels(projects) {
+  const out = new Map();
+  for (const p of projects || []) for (const x of p.parcels || []) if (x.pnu) out.set(String(x.pnu), p.name);
+  return out;
+}
+
 export const median = (xs) => {
   const a = xs.filter(Number.isFinite).sort((x, y) => x - y);
   if (!a.length) return null;
@@ -56,42 +63,76 @@ export const ratioOf = (it) => (Number.isFinite(+it.minRatio) && +it.minRatio >=
 
 const kind = (it) => String(it.landUse || '').split('/').pop().trim() || '미상';
 const BAD_KIND = new Set(['미상', '기타', '토지']);
-const KIND_BONUS = { 대: 20, 대지: 20, 공장용지: 15, 잡종지: 15, 창고용지: 10, 주차장: 10, 전: 5, 답: 5, 과수원: 5 };
 const isTest = (it) => /시험|테스트|test/i.test(`${it.name || ''} ${it.org || ''}`);
 
 /**
- * 투자 후보 점수 = (100 − 최저입찰가율) + 지목 가점 + 최근 공고 가점.
- * 율 70% 이하, 감정가 있음, 지분·시험 물건 아님만. 사업지구가 있는 시군구는 점수 없이 '제외'.
+ * 점수 가중치 기본값. 바꿀 때는 코드가 아니라 collect.config.json의 market.score에 넣는다.
+ * 보상 연계 가점은 LK 결정(2026-12-13): 고시·공고된 공개 정보로 하는 합법 투자라 사업지구 안 물건도 제외하지 않는다.
  */
-export function scoreItem(it, { year, excluded }) {
+export const DEFAULT_WEIGHTS = {
+  maxRatio: 70,            // 최저입찰가율이 이 값 이하인 물건만 후보
+  pricePerPoint: 0.5,      // (100 − 율) × 이 값
+  parcelHit: 40,           // 사업지구 필지(PNU) 일치
+  sameSigungu: 20,         // 같은 시군구에 사업지구
+  kind: { 대: 10, 대지: 10, 공장용지: 8, 잡종지: 8, 창고용지: 5, 주차장: 5, 전: 3, 답: 3, 과수원: 3 },
+  thisYear: 5,             // 올해 공고
+  lastYear: 3,             // 작년 공고
+  manyFails: 20,           // 유찰이 이 횟수 이상이면 경고
+  oldNoticeYears: 2,       // 공고가 이 햇수보다 오래되면 경고
+};
+
+/** 1억 이상은 '9.1억', 미만은 '3,120만' */
+export const wonShort = (n) => (n >= 1e8 ? `${(n / 1e8).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}억` : `${Math.round(n / 1e4).toLocaleString('ko-KR')}만`);
+
+/**
+ * 투자 후보 점수(0~100)와 이유·경고.
+ * 이유는 점수에 들어간 항목마다 한 문장. 경고(지분·유찰 많음·오래된 공고)는 점수를 깎지 않고 그대로 보여 준다.
+ * 후보가 아니면 null (율이 기준보다 높음, 감정가 없음, 시험 물건, 지목 모름).
+ */
+export function scoreItem(it, { year, projectsHere = [], parcelProject = null, weights = {} }) {
+  const w = { ...DEFAULT_WEIGHTS, ...weights, kind: { ...DEFAULT_WEIGHTS.kind, ...(weights.kind || {}) } };
   const r = ratioOf(it);
-  if (r == null || r > 70 || !(+it.appraisal > 0) || it.share || isTest(it) || BAD_KIND.has(kind(it))) return null;
-  if (excluded) return 'excluded';
+  if (r == null || r > w.maxRatio || !(+it.appraisal > 0) || isTest(it) || BAD_KIND.has(kind(it))) return null;
+  const reasons = [], warnings = [];
+  let score = 0;
+  const add = (pts, text) => { if (pts) { score += pts; reasons.push(`${text} (+${Math.round(pts)})`); } };
+  add((100 - r) * w.pricePerPoint, `최저입찰가율 ${r}% — 감정가 ${wonShort(+it.appraisal)}에서 ${wonShort((+it.appraisal * r) / 100)}까지 내려옴`);
+  if (parcelProject) add(w.parcelHit, `사업지구 필지 일치: ${parcelProject}`);
+  else if (projectsHere.length) add(w.sameSigungu, `같은 시군구에 사업지구 ${projectsHere.length}곳: ${projectsHere.slice(0, 2).join(', ')}${projectsHere.length > 2 ? ' 등' : ''}`);
+  add(w.kind[kind(it)] || 0, `지목 ${kind(it)}`);
   const y = Number(String(it.noticeDate || '').slice(0, 4));
-  return (100 - r) + (KIND_BONUS[kind(it)] || 0) + (y >= year ? 10 : y === year - 1 ? 5 : 0);
+  if (y >= year) add(w.thisYear, `${y}년 공고`);
+  else if (y === year - 1) add(w.lastYear, `${y}년 공고`);
+  if (it.share) warnings.push('지분 물건 — 공유자 문제, 보상금도 지분만큼');
+  if ((+it.failCount || 0) >= w.manyFails) warnings.push(`유찰 ${it.failCount}회 — 오래 안 팔린 이유(맹지·규제 등) 확인`);
+  if (y && year - y > w.oldNoticeYears) warnings.push(`${y}년 공고 — 지금도 진행 중인지 공고문 확인`);
+  if (!parcelProject && projectsHere.length) warnings.push('같은 시군구일 뿐, 사업지구 편입 여부는 지형도면으로 확인');
+  return { score: Math.min(100, Math.round(score)), reasons, warnings };
 }
 
 /**
  * 공매 물건 → 대시보드 자료 (금고에 넣을 작은 요약).
  * rows: 시군구별 집계, cands: 점수 상위 후보(시도별로 거를 수 있게 sido 포함).
  */
-export function buildGongmae(items, projects, { today = new Date().toISOString().slice(0, 10), top = 150 } = {}) {
+export function buildGongmae(items, projects, { today = new Date().toISOString().slice(0, 10), top = 150, weights = {} } = {}) {
   const year = Number(today.slice(0, 4));
   const proj = projectRegions(projects);
+  const parcels = projectParcels(projects);
+  const maxRatio = weights.maxRatio ?? DEFAULT_WEIGHTS.maxRatio;
   const groups = new Map();
   const cands = [];
-  let excluded = 0;
+  let linked = 0;
   for (const it of items) {
     const { sido, sigungu } = regionOf(it);
     const key = `${sido} ${sigungu}`;
     if (!groups.has(key)) groups.set(key, { sido, sigungu, items: [] });
     groups.get(key).items.push(it);
-    const s = scoreItem(it, { year, excluded: proj.has(key) });
-    if (s === 'excluded') excluded++;
-    else if (s != null) {
+    const s = scoreItem(it, { year, projectsHere: proj.get(key) || [], parcelProject: (it.pnu && parcels.get(String(it.pnu))) || null, weights });
+    if (s) {
       const r = ratioOf(it);
+      if (proj.has(key)) linked++;
       cands.push({
-        score: Math.round(s), ratio: r, sido, sigungu, name: it.name || it.address, kind: kind(it),
+        ...s, ratio: r, linked: proj.has(key), sido, sigungu, name: it.name || it.address, kind: kind(it),
         area: it.areaM2 || null, appraisal: it.appraisal, est: Math.round((it.appraisal * r) / 100),
         fail: it.failCount || 0, notice: it.noticeDate || '', status: it.status || '', org: it.org || '',
         contact: [it.contact?.name, it.contact?.tel].filter(Boolean).join(' '),
@@ -103,7 +144,7 @@ export function buildGongmae(items, projects, { today = new Date().toISOString()
     return {
       sido, sigungu,
       count: g.length,
-      low: rs.filter((r) => r <= 70).length,
+      low: rs.filter((r) => r <= maxRatio).length,
       ratio: median(rs),
       perM2: median(g.map((x) => (+x.appraisal > 0 && +x.areaM2 > 0 ? x.appraisal / x.areaM2 : NaN))),
       fail: median(g.map((x) => +x.failCount)),
@@ -112,7 +153,7 @@ export function buildGongmae(items, projects, { today = new Date().toISOString()
   }).sort((a, b) => b.count - a.count);
   cands.sort((a, b) => b.score - a.score || a.ratio - b.ratio);
   const basDt = items.map((x) => x.basDt).filter(Boolean).sort().at(-1) || '';
-  return { basDt, total: items.length, excluded, scored: cands.length, rows, cands: cands.slice(0, top) };
+  return { basDt, total: items.length, linked, scored: cands.length, maxRatio, rows, cands: cands.slice(0, top) };
 }
 
 /** 고른 지역(전국 · 수도권 · 시도)만 */

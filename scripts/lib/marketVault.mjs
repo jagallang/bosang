@@ -17,6 +17,10 @@ function loadProjects(root) {
   }).filter(Boolean);
 }
 
+function loadWeights(root) {
+  try { return JSON.parse(readFileSync(join(root, 'collect.config.json'), 'utf8')).market?.score || {}; } catch { return {}; }
+}
+
 export function marketData(root, { today = kst() } = {}) {
   const real = join(root, 'tools', 'auction', 'data', 'items.json');
   const all = existsSync(real) ? JSON.parse(readFileSync(real, 'utf8')) : [];
@@ -25,7 +29,7 @@ export function marketData(root, { today = kst() } = {}) {
     const p = join(root, 'tools', 'market', 'data', `${f.id}.json`);
     return existsSync(p) ? { ...f, data: JSON.parse(readFileSync(p, 'utf8')) } : { ...f, data: null };
   });
-  return { sealedAt: today, gongmae: buildGongmae(items, loadProjects(root), { today }), feeds };
+  return { sealedAt: today, gongmae: buildGongmae(items, loadProjects(root), { today, weights: loadWeights(root) }), feeds };
 }
 
 export async function writeMarketVault(root, dist, password, { log = console.log } = {}) {

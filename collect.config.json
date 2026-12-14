@@ -144,5 +144,19 @@
       ]
     },
     "overwrite": false
+  },
+  "market": {
+    "_comment": "시장 대시보드(/market/) 투자 후보 점수. 비워 둔 칸은 site/lib/marketStats.mjs의 DEFAULT_WEIGHTS. 보상 연계 가점은 LK 결정(2026-12-13)",
+    "score": {
+      "maxRatio": 70,
+      "pricePerPoint": 0.5,
+      "parcelHit": 40,
+      "sameSigungu": 20,
+      "kind": { "대": 10, "대지": 10, "공장용지": 8, "잡종지": 8, "창고용지": 5, "주차장": 5, "전": 3, "답": 3, "과수원": 3 },
+      "thisYear": 5,
+      "lastYear": 3,
+      "manyFails": 20,
+      "oldNoticeYears": 2
+    }
   }
 }
