@@ -6,7 +6,7 @@ import { dirname } from 'node:path';
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS rtms_trade (
-  kind TEXT NOT NULL,          -- land | apt | house
+  kind TEXT NOT NULL,          -- land | apt | house | nrg | offi
   sgg_cd TEXT NOT NULL,        -- 법정동코드 앞 5자리
   ym TEXT NOT NULL,            -- 요청한 계약년월 YYYYMM
   umd_nm TEXT, jibun TEXT,     -- 지번은 API가 일부 가려서 준다
@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS rtms_trade (
   deal_date TEXT,              -- YYYY-MM-DD
   area_m2 REAL,                -- 토지 거래면적 · 아파트 전용면적 · 단독 대지면적
   amount_won INTEGER,
-  share INTEGER NOT NULL DEFAULT 0,
+  share INTEGER,               -- 1 지분 · 0 지분 아님 · NULL 원본에 지분 칸 없음(아파트·단독·오피스텔)
   cancelled INTEGER NOT NULL DEFAULT 0,
   dealing TEXT,                -- 중개거래·직거래
   extra TEXT,                  -- 종류별 나머지 칸(JSON): 단지명·층·건축년도·주택유형 등
@@ -32,8 +32,25 @@ export function openDb(path) {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
   const db = new Database(path);
   db.pragma('journal_mode = WAL');
+  migrate(db);
   db.exec(SCHEMA);
   return db;
+}
+
+/**
+ * 예전 표 고치기: share가 NOT NULL이던 표(12-14 첫 판)를 NULL 허용으로 바꾼다. 들어 있던 행은 그대로 옮긴다.
+ * SQLite는 열 제약을 바로 못 바꿔서 새 표를 만들어 옮긴 뒤 이름을 바꾼다.
+ */
+export function migrate(db) {
+  const col = db.prepare("SELECT \"notnull\" n FROM pragma_table_info('rtms_trade') WHERE name = 'share'").get();
+  if (!col || !col.n) return;
+  db.transaction(() => {
+    db.exec('ALTER TABLE rtms_trade RENAME TO rtms_trade_old');
+    db.exec('DROP INDEX IF EXISTS rtms_trade_k');
+    db.exec(SCHEMA);
+    db.exec(`INSERT INTO rtms_trade (${COLS.join(',')}) SELECT ${COLS.join(',')} FROM rtms_trade_old`);
+    db.exec('DROP TABLE rtms_trade_old');
+  })();
 }
 
 const COLS = ['kind', 'sgg_cd', 'ym', 'umd_nm', 'jibun', 'jimok', 'land_use', 'deal_date', 'area_m2', 'amount_won', 'share', 'cancelled', 'dealing', 'extra', 'raw_hash'];

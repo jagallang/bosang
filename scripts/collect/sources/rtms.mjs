@@ -9,17 +9,18 @@
 import { createHash } from 'node:crypto';
 import { amount } from './onbid.mjs';
 
+/** hasShare: 원본에 지분거래 칸(shareDealingType)이 있는지. 없으면 share를 null(알 수 없음)로 저장한다 */
 export const KINDS = {
-  land: { title: '토지 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcLandTrade/getRTMSDataSvcLandTrade', area: 'dealArea',
+  land: { title: '토지 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcLandTrade/getRTMSDataSvcLandTrade', area: 'dealArea', hasShare: true,
     extra: [] },
-  apt: { title: '아파트 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade', area: 'excluUseAr',
+  apt: { title: '아파트 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade', area: 'excluUseAr', hasShare: false,
     extra: ['aptNm', 'aptDong', 'floor', 'buildYear', 'rgstDate', 'slerGbn', 'buyerGbn', 'landLeaseholdGbn'] },
-  house: { title: '단독·다가구 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcSHTrade/getRTMSDataSvcSHTrade', area: 'plottageAr',
+  house: { title: '단독·다가구 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcSHTrade/getRTMSDataSvcSHTrade', area: 'plottageAr', hasShare: false,
     extra: ['houseType', 'totalFloorAr', 'buildYear', 'slerGbn', 'buyerGbn'] },
   // 상업업무용: ㎡당은 건물면적(buildingAr). 집합건물은 대지면적이 비어 온다(기술문서 예제)
-  nrg: { title: '상업업무용 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcNrgTrade/getRTMSDataSvcNrgTrade', area: 'buildingAr',
+  nrg: { title: '상업업무용 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcNrgTrade/getRTMSDataSvcNrgTrade', area: 'buildingAr', hasShare: true,
     extra: ['buildingType', 'buildingUse', 'floor', 'buildYear', 'plottageAr', 'slerGbn', 'buyerGbn'] },
-  offi: { title: '오피스텔 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcOffiTrade/getRTMSDataSvcOffiTrade', area: 'excluUseAr',
+  offi: { title: '오피스텔 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcOffiTrade/getRTMSDataSvcOffiTrade', area: 'excluUseAr', hasShare: false,
     extra: ['offiNm', 'floor', 'buildYear', 'slerGbn', 'buyerGbn'] },
 };
 
@@ -84,7 +85,7 @@ export function toRows(items, kind, sggCd, ym) {
       deal_date: x.dealYear ? `${t(x.dealYear)}-${pad(x.dealMonth)}-${pad(x.dealDay)}` : '',
       area_m2: area > 0 ? area : null,
       amount_won: (amount(x.dealAmount) || 0) * 10000,
-      share: /지분/.test(t(x.shareDealingType)) ? 1 : 0,
+      share: k.hasShare ? (/지분/.test(t(x.shareDealingType)) ? 1 : 0) : null,
       cancelled: t(x.cdealType ?? x.cdealtype) ? 1 : 0, // 상업업무용 명세는 소문자 cdealtype
       dealing: t(x.dealingGbn),
       extra: Object.keys(extra).length ? JSON.stringify(extra) : null,

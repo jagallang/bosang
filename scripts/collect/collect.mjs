@@ -212,7 +212,7 @@ async function rtms() {
       const groups = new Map();
       for (const x of rows) { const k = `${x.sgg_cd}|${x.ym}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
       for (const [k, g] of groups) agg[k] = aggregateTrades(g);
-      const feed = toFeed({ title: RTMS[kind].title, agg, months, names: CAPITAL_LAWD, asOf: today });
+      const feed = toFeed({ title: RTMS[kind].title, agg, months, names: CAPITAL_LAWD, asOf: today, shareProvided: RTMS[kind].hasShare });
       const done = codes.filter((c) => fetchedMonths(db, kind, c).size > 0);
       feed.note += ` 지금까지 받은 시군구 ${done.length}/${codes.length}곳.`;
       writeFileSync(join(outDir, `${kind}.json`), JSON.stringify(feed));

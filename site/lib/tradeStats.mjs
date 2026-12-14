@@ -17,20 +17,24 @@ export function monthsToFetch(months, fetched, refresh = 2) {
 }
 
 /**
- * 거래 행 → { count, amount, perM2 }.
- * 해제된 거래는 빼고, 지분 거래는 건수에는 넣되 ㎡당 가격에서는 뺀다.
+ * 거래 행 → { count, amount, perM2, shareUnknown }.
+ * 해제된 거래는 빼고, 지분 거래(share 1)는 건수에는 넣되 ㎡당 가격에서는 뺀다.
+ * share가 null(원본에 지분 칸 없음)인 거래는 ㎡당 가격에 넣고, shareUnknown으로 따로 센다.
  */
 export function aggregateTrades(rows) {
   const live = rows.filter((r) => !r.cancelled);
-  const per = live.filter((r) => !r.share && r.area_m2 > 0).map((r) => r.amount_won / r.area_m2);
-  return { count: live.length, amount: live.reduce((s, r) => s + (r.amount_won || 0), 0), perM2: median(per) };
+  const per = live.filter((r) => r.share !== 1 && r.area_m2 > 0).map((r) => r.amount_won / r.area_m2);
+  return {
+    count: live.length, amount: live.reduce((s, r) => s + (r.amount_won || 0), 0), perM2: median(per),
+    shareUnknown: live.filter((r) => r.share == null).length,
+  };
 }
 
 /**
  * 시군구코드·월 집계 { 'code|ym': {count, perM2} } → 대시보드 지표 파일.
  * names: 코드 → [시도, 시군구(시 단위)]. 이름이 없는 코드(추가 지역)는 시도별 합계에서 빼고 시군구 칸에만 코드로 남긴다.
  */
-export function toFeed({ title, agg, months, names, asOf, scope = '수도권', source = '국토교통부 실거래가(공공데이터포털)' }) {
+export function toFeed({ title, agg, months, names, asOf, scope = '수도권', source = '국토교통부 실거래가(공공데이터포털)', shareProvided = true }) {
   const asc = [...months].sort();
   const label = (ym) => `${ym.slice(0, 4)}-${ym.slice(4)}`;
   const bySido = {}, bySgg = {};
@@ -56,8 +60,8 @@ export function toFeed({ title, agg, months, names, asOf, scope = '수도권', s
     perM2: median(v[last]?.per || []), // 구가 여럿인 시는 구별 중앙값의 중앙값(근삿값)
   }]));
   return {
-    title, unit: '건', scope, asOf, source,
-    note: '최근 1~2개월은 신고 기한(계약 후 30일) 안이라 건수가 더 늘어납니다.',
+    title, unit: '건', scope, asOf, source, shareProvided,
+    note: `최근 1~2개월은 신고 기한(계약 후 30일) 안이라 건수가 더 늘어납니다.${shareProvided ? '' : ' 지분 여부 미제공 자료라 지분 거래도 ㎡당 가격에 섞여 있을 수 있습니다.'}`,
     national, regions, sigungu,
   };
 }

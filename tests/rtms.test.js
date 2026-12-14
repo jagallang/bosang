@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fetchAllPages, parseResponse } from '../scripts/collect/lib/publicDataApi.mjs';
 import { KINDS, CAPITAL_LAWD, monthsBack, toRows, regionCodes } from '../scripts/collect/sources/rtms.mjs';
-import { openDb, insertTrades, logFetch, fetchedMonths, tradesFor } from '../scripts/lib/db.mjs';
+import Database from 'better-sqlite3';
+import { openDb, migrate, insertTrades, logFetch, fetchedMonths, tradesFor } from '../scripts/lib/db.mjs';
 import { monthsToFetch, aggregateTrades, toFeed } from '../site/lib/tradeStats.mjs';
 
 const xml = readFileSync(new URL('./fixtures/rtms/land.xml', import.meta.url), 'utf8');
@@ -104,4 +105,46 @@ test('오피스텔: 전용면적으로 ㎡당, 단지명·층은 extra에', () =
   assert.equal(rows[0].amount_won, 252000000);
   assert.deepEqual(JSON.parse(rows[0].extra), { offiNm: '용비어천가', floor: '9', buildYear: '2004', slerGbn: '개인', buyerGbn: '개인' });
   assert.equal(aggregateTrades(rows).perM2, 252000000 / 28.19);
+});
+
+test('지분 칸이 없는 종류(아파트·단독·오피스텔)는 share를 null(알 수 없음)로', () => {
+  assert.equal(KINDS.land.hasShare, true);
+  assert.equal(KINDS.nrg.hasShare, true);
+  for (const k of ['apt', 'house', 'offi']) assert.equal(KINDS[k].hasShare, false, k);
+  const offi = readFileSync(new URL('./fixtures/rtms/offi.xml', import.meta.url), 'utf8');
+  const o = toRows(parseResponse(offi).items, 'offi', '11110', '202407');
+  assert.equal(o[0].share, null);
+  const land = toRows(parseResponse(xml).items, 'land', '11110', '202407');
+  assert.equal(land[0].share, 0);
+  assert.equal(land[3].share, 1);
+  // 시세 계산에는 포함하고, 집계에서 '지분 여부 미제공' 건수를 따로 센다
+  const a = aggregateTrades(o);
+  assert.equal(a.count, 1);
+  assert.equal(a.perM2, 252000000 / 28.19);
+  assert.equal(a.shareUnknown, 1);
+  assert.equal(aggregateTrades(land).shareUnknown, 0);
+});
+
+test('DB: share NULL을 저장하고, 예전 표(share NOT NULL)는 열 때 고친다', () => {
+  const offi = readFileSync(new URL('./fixtures/rtms/offi.xml', import.meta.url), 'utf8');
+  const db = openDb(':memory:');
+  insertTrades(db, toRows(parseResponse(offi).items, 'offi', '11110', '202407'));
+  assert.equal(db.prepare('SELECT share FROM rtms_trade').get().share, null);
+  db.close();
+  // 예전 표 모양으로 만든 DB
+  const old = new Database(':memory:');
+  old.exec(`CREATE TABLE rtms_trade (kind TEXT NOT NULL, sgg_cd TEXT NOT NULL, ym TEXT NOT NULL, umd_nm TEXT, jibun TEXT, jimok TEXT, land_use TEXT,
+    deal_date TEXT, area_m2 REAL, amount_won INTEGER, share INTEGER NOT NULL DEFAULT 0, cancelled INTEGER NOT NULL DEFAULT 0, dealing TEXT, extra TEXT, raw_hash TEXT NOT NULL UNIQUE);
+    INSERT INTO rtms_trade (kind, sgg_cd, ym, share, raw_hash) VALUES ('land', '11110', '202407', 1, 'h1');`);
+  migrate(old);
+  assert.equal(old.prepare("SELECT \"notnull\" n FROM pragma_table_info('rtms_trade') WHERE name = 'share'").get().n, 0);
+  assert.equal(old.prepare('SELECT share FROM rtms_trade').get().share, 1);
+  old.close();
+});
+
+test('지표 파일: 지분 여부 미제공 종류는 표시가 붙는다', () => {
+  const f = toFeed({ title: '오피스텔', agg: { '11110|202611': { count: 2, perM2: 1, shareUnknown: 2 } }, months: ['202611'], names: CAPITAL_LAWD, asOf: '2026-12-14', shareProvided: false });
+  assert.equal(f.shareProvided, false);
+  assert.match(f.note, /지분 여부 미제공/);
+  assert.equal(toFeed({ title: '토지', agg: {}, months: ['202611'], names: CAPITAL_LAWD, asOf: '2026-12-14' }).shareProvided, true);
 });
