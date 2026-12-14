@@ -1,0 +1,68 @@
+// 수집 자료 DB (SQLite 한 파일 data/bosang.db, 커밋 안 함). 사이트 빌드는 DB가 아니라 DB에서 뽑은 JSON만 쓴다.
+// better-sqlite3: Node 20에는 내장 SQLite(node:sqlite)가 없어서 쓴다.
+import Database from 'better-sqlite3';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS rtms_trade (
+  kind TEXT NOT NULL,          -- land | apt | house
+  sgg_cd TEXT NOT NULL,        -- 법정동코드 앞 5자리
+  ym TEXT NOT NULL,            -- 요청한 계약년월 YYYYMM
+  umd_nm TEXT, jibun TEXT,     -- 지번은 API가 일부 가려서 준다
+  jimok TEXT, land_use TEXT,   -- 토지: 지목·용도지역
+  deal_date TEXT,              -- YYYY-MM-DD
+  area_m2 REAL,                -- 토지 거래면적 · 아파트 전용면적 · 단독 대지면적
+  amount_won INTEGER,
+  share INTEGER NOT NULL DEFAULT 0,
+  cancelled INTEGER NOT NULL DEFAULT 0,
+  dealing TEXT,                -- 중개거래·직거래
+  extra TEXT,                  -- 종류별 나머지 칸(JSON): 단지명·층·건축년도·주택유형 등
+  raw_hash TEXT NOT NULL UNIQUE
+);
+CREATE INDEX IF NOT EXISTS rtms_trade_k ON rtms_trade (kind, sgg_cd, ym);
+CREATE TABLE IF NOT EXISTS rtms_fetch_log (
+  api TEXT NOT NULL, sgg_cd TEXT NOT NULL, ym TEXT NOT NULL,
+  count INTEGER NOT NULL, fetched_at TEXT NOT NULL,
+  PRIMARY KEY (api, sgg_cd, ym)
+);
+`;
+
+export function openDb(path) {
+  if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
+  const db = new Database(path);
+  db.pragma('journal_mode = WAL');
+  db.exec(SCHEMA);
+  return db;
+}
+
+const COLS = ['kind', 'sgg_cd', 'ym', 'umd_nm', 'jibun', 'jimok', 'land_use', 'deal_date', 'area_m2', 'amount_won', 'share', 'cancelled', 'dealing', 'extra', 'raw_hash'];
+
+/** 거래 행 넣기. 이미 있는 거래(raw_hash 같음)는 건너뛴다. 새로 들어간 행 수를 돌려준다 */
+export function insertTrades(db, rows) {
+  const st = db.prepare(`INSERT OR IGNORE INTO rtms_trade (${COLS.join(',')}) VALUES (${COLS.map((c) => `@${c}`).join(',')})`);
+  let n = 0;
+  db.transaction((rs) => { for (const r of rs) n += st.run(r).changes; })(rows);
+  return n;
+}
+
+export function logFetch(db, api, sggCd, ym, count, at = new Date().toISOString()) {
+  db.prepare('INSERT OR REPLACE INTO rtms_fetch_log (api, sgg_cd, ym, count, fetched_at) VALUES (?, ?, ?, ?, ?)').run(api, sggCd, ym, count, at);
+}
+
+/** 받은 달 집합 */
+export function fetchedMonths(db, api, sggCd) {
+  return new Set(db.prepare('SELECT ym FROM rtms_fetch_log WHERE api = ? AND sgg_cd = ?').all(api, sggCd).map((r) => r.ym));
+}
+
+/** 집계용 거래 행 (kind, 코드 목록, 달 목록) */
+export function tradesFor(db, kind, codes, months) {
+  if (!codes.length || !months.length) return [];
+  const q = (xs) => xs.map(() => '?').join(',');
+  return db.prepare(`SELECT sgg_cd, ym, area_m2, amount_won, share, cancelled FROM rtms_trade WHERE kind = ? AND sgg_cd IN (${q(codes)}) AND ym IN (${q(months)})`)
+    .all(kind, ...codes, ...months);
+}
+
+export function countTrades(db) {
+  return Object.fromEntries(db.prepare('SELECT kind, COUNT(*) n FROM rtms_trade GROUP BY kind').all().map((r) => [r.kind, r.n]));
+}

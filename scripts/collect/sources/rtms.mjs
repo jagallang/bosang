@@ -3,14 +3,19 @@
  *   요청: LAWD_CD(법정동코드 앞 5자리), DEAL_YMD(계약년월 6자리), pageNo, numOfRows
  *   응답 금액 dealAmount는 만원 단위, 쉼표 포함("8,000").
  * 기술문서: 토지/아파트/단독다가구 매매 실거래가 기술문서(hwp, LK 제공 2026-12-14).
- * 개별 거래는 저장하지 않고 시군구·월 단위로만 모은다(활용신청 목적: 통계로만 가공).
+ * 거래 한 건씩 DB(data/bosang.db)에 넣고, 집계는 DB에서 한다(site/lib/tradeStats.mjs).
+ * 공개 화면에는 집계값만 낸다(활용신청 목적: 통계로 가공, 개별 거래 재배포 안 함).
  */
+import { createHash } from 'node:crypto';
 import { amount } from './onbid.mjs';
 
 export const KINDS = {
-  land: { title: '토지 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcLandTrade/getRTMSDataSvcLandTrade', area: 'dealArea' },
-  apt: { title: '아파트 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade', area: 'excluUseAr' },
-  house: { title: '단독·다가구 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcSHTrade/getRTMSDataSvcSHTrade', area: 'plottageAr' },
+  land: { title: '토지 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcLandTrade/getRTMSDataSvcLandTrade', area: 'dealArea',
+    extra: [] },
+  apt: { title: '아파트 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcAptTrade/getRTMSDataSvcAptTrade', area: 'excluUseAr',
+    extra: ['aptNm', 'aptDong', 'floor', 'buildYear', 'rgstDate', 'slerGbn', 'buyerGbn', 'landLeaseholdGbn'] },
+  house: { title: '단독·다가구 매매 거래량', endpoint: 'https://apis.data.go.kr/1613000/RTMSDataSvcSHTrade/getRTMSDataSvcSHTrade', area: 'plottageAr',
+    extra: ['houseType', 'totalFloorAr', 'buildYear', 'slerGbn', 'buyerGbn'] },
 };
 
 /**
@@ -51,54 +56,45 @@ export function monthsBack(ym, n) {
   return out;
 }
 
-const median = (xs) => {
-  const a = xs.filter(Number.isFinite).sort((p, q) => p - q);
-  if (!a.length) return null;
-  const k = a.length >> 1;
-  return a.length % 2 ? a[k] : (a[k - 1] + a[k]) / 2;
-};
+const t = (v) => String(v ?? '').trim();
+const pad = (v) => t(v).padStart(2, '0');
 
 /**
- * 한 시군구·한 달 거래 → { count, amount(원), perM2(원/㎡ 중앙값) }.
- * 해제된 거래(cdealType 'O')는 뺀다. 지분 거래는 건수에는 넣고 ㎡당 가격에서는 뺀다.
+ * 응답 item → DB 행. 금액은 만원(쉼표 포함) → 원. 빈 값 공백은 비운다.
+ * raw_hash: 응답 칸 전부 + 같은 응답 안에서 몇 번째 같은 거래인지. 같은 달을 다시 받아도 행이 늘지 않고,
+ * 내용이 똑같은 거래가 두 건이면 두 건으로 남는다.
  */
-export function aggregate(items, kind) {
-  const live = items.filter((x) => String(x.cdealType || '').trim().toUpperCase() !== 'O');
-  const areaKey = KINDS[kind].area;
-  const won = (x) => (amount(x.dealAmount) || 0) * 10000;
-  const per = live
-    .filter((x) => !/지분/.test(String(x.shareDealingType || '')))
-    .map((x) => { const a = Number(String(x[areaKey] || '').replace(/,/g, '')); return a > 0 ? won(x) / a : NaN; });
-  return { count: live.length, amount: live.reduce((s, x) => s + won(x), 0), perM2: median(per) };
+export function toRows(items, kind, sggCd, ym) {
+  const k = KINDS[kind];
+  const seen = new Map();
+  return items.map((x) => {
+    const fields = Object.keys(x).sort().map((f) => `${f}=${t(x[f])}`).join('&');
+    const nth = (seen.get(fields) || 0) + 1;
+    seen.set(fields, nth);
+    const area = Number(t(x[k.area]).replace(/,/g, ''));
+    const extra = Object.fromEntries(k.extra.filter((f) => t(x[f])).map((f) => [f, t(x[f])]));
+    return {
+      kind, sgg_cd: t(x.sggCd) || sggCd, ym,
+      umd_nm: t(x.umdNm), jibun: t(x.jibun), jimok: t(x.jimok), land_use: t(x.landUse),
+      deal_date: x.dealYear ? `${t(x.dealYear)}-${pad(x.dealMonth)}-${pad(x.dealDay)}` : '',
+      area_m2: area > 0 ? area : null,
+      amount_won: (amount(x.dealAmount) || 0) * 10000,
+      share: /지분/.test(t(x.shareDealingType)) ? 1 : 0,
+      cancelled: t(x.cdealType) ? 1 : 0,
+      dealing: t(x.dealingGbn),
+      extra: Object.keys(extra).length ? JSON.stringify(extra) : null,
+      raw_hash: createHash('sha1').update(`${kind}|${sggCd}|${ym}|${fields}|${nth}`).digest('hex'),
+    };
+  });
 }
 
-/** 캐시 { 'lawd|ym': agg } → 대시보드 지표 파일 (tools/market/data/<kind>.json) */
-export function toFeed(kind, cache, { months, asOf }) {
-  const asc = [...months].sort();
-  const label = (ym) => `${ym.slice(0, 4)}-${ym.slice(4)}`;
-  const bySido = {}, bySgg = {};
-  for (const [code, [sido, sgg]] of Object.entries(CAPITAL_LAWD)) {
-    for (const ym of asc) {
-      const a = cache[`${code}|${ym}`];
-      if (!a) continue;
-      ((bySido[sido] ||= {})[ym] ||= { count: 0 }).count += a.count;
-      const k = `${sido} ${sgg}`;
-      const s = ((bySgg[k] ||= {})[ym] ||= { count: 0, per: [] });
-      s.count += a.count;
-      if (Number.isFinite(a.perM2)) s.per.push(a.perM2);
-    }
-  }
-  const series = (obj) => asc.filter((ym) => obj[ym]).map((ym) => ({ x: label(ym), y: obj[ym].count }));
-  const regions = Object.fromEntries(Object.entries(bySido).map(([k, v]) => [k, series(v)]));
-  const national = asc.map((ym) => ({ x: label(ym), y: Object.values(bySido).reduce((s, v) => s + (v[ym]?.count || 0), 0) })).filter((p) => p.y > 0);
-  const last = asc.at(-1), prev = asc.at(-2), yearAgo = monthsBack(last, 13).at(-1);
-  const sigungu = Object.fromEntries(Object.entries(bySgg).map(([k, v]) => [k, {
-    month: label(last), count: v[last]?.count ?? 0, prev: v[prev]?.count ?? null, yearAgo: v[yearAgo]?.count ?? null,
-    perM2: median(v[last]?.per || []),
-  }]));
-  return {
-    title: KINDS[kind].title, unit: '건', scope: '수도권', asOf, source: '국토교통부 실거래가(공공데이터포털)',
-    note: '최근 1~2개월은 신고 기한(계약 후 30일) 안이라 건수가 더 늘어납니다.',
-    national, regions, sigungu,
-  };
+/**
+ * 수집 범위: 수도권 시군구 + 물건 PNU 앞 5자리 + 설정의 추가 지역(extraRegions).
+ * 금융위 물건은 PNU가 비어 있어 지금은 수도권 + 추가 지역만 잡힌다.
+ */
+export function regionCodes({ items = [], extra = [], capital = true } = {}) {
+  const out = new Set(capital ? Object.keys(CAPITAL_LAWD) : []);
+  for (const it of items) { const p = t(it.pnu); if (/^\d{19}$/.test(p)) out.add(p.slice(0, 5)); }
+  for (const c of extra) if (/^\d{5}$/.test(t(c))) out.add(t(c));
+  return [...out];
 }

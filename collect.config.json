@@ -146,6 +146,16 @@
     "overwrite": false
   },
   "market": {
+    "rtms": {
+      "_comment": "국토부 실거래가(collect.mjs rtms). 범위 = 수도권 + items.json 물건 PNU 앞 5자리 + extraRegions(법정동코드 앞 5자리). 받은 달은 건너뛰고 최근 refreshMonths개월은 다시 받는다",
+      "months": 36,
+      "refreshMonths": 2,
+      "delayMs": 300,
+      "rows": 1000,
+      "kinds": ["land", "apt", "house"],
+      "extraRegions": [],
+      "db": "data/bosang.db"
+    },
     "_comment": "시장 대시보드(/market/) 투자 후보 점수. 비워 둔 칸은 site/lib/marketStats.mjs의 DEFAULT_WEIGHTS. 보상 연계 가점은 LK 결정(2026-12-13)",
     "score": {
       "maxRatio": 70,

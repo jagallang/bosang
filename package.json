@@ -23,9 +23,12 @@
     "demo": "node scripts/demo/run-demo.mjs",
     "collect:zoning": "node scripts/collect/collect.mjs zoning",
     "collect:geo": "node scripts/collect/collect.mjs geo",
-    "collect:market": "node scripts/collect/collect.mjs market"
+    "collect:rtms": "node scripts/collect/collect.mjs rtms"
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.11.1"
   }
 }
