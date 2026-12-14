@@ -6,6 +6,23 @@ import { join } from 'node:path';
 import { seal } from '../../site/lib/vault.mjs';
 import { buildGongmae, FEEDS } from '../../site/lib/marketStats.mjs';
 import { cleanItemText } from '../collect/lib/mojibake.mjs';
+import { attachComps, codesByRegion } from '../../site/lib/landComps.mjs';
+import { CAPITAL_LAWD } from '../collect/sources/rtms.mjs';
+import { openDb, landTradesSince } from './db.mjs';
+
+/** 후보마다 토지 실거래 시세 한 줄을 붙인다. DB(data/bosang.db)가 없으면 '거래 자료 없음'으로 */
+function withComps(root, g, today) {
+  let dbPath = 'data/bosang.db';
+  try { dbPath = JSON.parse(readFileSync(join(root, 'collect.config.json'), 'utf8')).market?.rtms?.db || dbPath; } catch { /* 기본값 */ }
+  const index = codesByRegion(CAPITAL_LAWD);
+  const codes = [...new Set(g.cands.flatMap((c) => index[`${c.sido} ${c.sigungu}`] || []))];
+  let trades = [];
+  if (existsSync(join(root, dbPath))) {
+    const db = openDb(join(root, dbPath));
+    try { trades = landTradesSince(db, codes, `${+today.slice(0, 4) - 2}${today.slice(4)}`); } finally { db.close(); }
+  }
+  return { ...g, cands: attachComps(g.cands, trades, { index, asOf: today }), compsTrades: trades.length };
+}
 
 const kst = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 
@@ -29,7 +46,7 @@ export function marketData(root, { today = kst() } = {}) {
     const p = join(root, 'tools', 'market', 'data', `${f.id}.json`);
     return existsSync(p) ? { ...f, data: JSON.parse(readFileSync(p, 'utf8')) } : { ...f, data: null };
   });
-  return { sealedAt: today, gongmae: buildGongmae(items, loadProjects(root), { today, weights: loadWeights(root) }), feeds };
+  return { sealedAt: today, gongmae: withComps(root, buildGongmae(items, loadProjects(root), { today, weights: loadWeights(root) }), today), feeds };
 }
 
 export async function writeMarketVault(root, dist, password, { log = console.log } = {}) {

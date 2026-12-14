@@ -99,3 +99,10 @@ export function callsOn(db, day) {
   out.total = Object.values(out).reduce((s, n) => s + n, 0);
   return out;
 }
+
+/** 시세 비교용 토지 거래 (deal_date ≥ from). 시군구 코드 목록 안에서만 */
+export function landTradesSince(db, codes, from) {
+  if (!codes.length) return [];
+  return db.prepare(`SELECT sgg_cd, umd_nm, jimok, land_use, deal_date, area_m2, amount_won, share, cancelled FROM rtms_trade
+    WHERE kind = 'land' AND sgg_cd IN (${codes.map(() => '?').join(',')}) AND deal_date >= ?`).all(...codes, from);
+}

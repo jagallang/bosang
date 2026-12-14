@@ -56,3 +56,19 @@ test('비교 불가: 어느 단계도 5건이 안 되면', () => {
   assert.equal(compsLine(r), '시세 비교 불가 — 비슷한 거래가 5건 미만');
   assert.equal(compsLine(compareLand({ sggCodes: ['41111'], umd: '망포동', jimok: '전', area: 100 }, [], { asOf })), '시세 비교 불가 — 이 지역 거래 자료 없음');
 });
+
+test('/market/ 후보에 시세 한 줄 붙이기: 시도·시군구 이름 → 코드, 최저가로 시세 대비', async () => {
+  const { attachComps, codesByRegion } = await import('../site/lib/landComps.mjs');
+  const idx = codesByRegion({ 28710: ['인천', '강화군'], 41111: ['경기', '수원시'], 41113: ['경기', '수원시'] });
+  assert.deepEqual(idx['경기 수원시'], ['41111', '41113']);
+  const cands = [
+    { sido: '인천', sigungu: '강화군', umd: '선두리', kind: '답', area: 1000, est: 150000000 },
+    { sido: '경기', sigungu: '수원시', umd: '망포동', kind: '대', area: 200, est: 1 },
+  ];
+  const out = attachComps(cands, trades, { index: idx, asOf });
+  assert.equal(out[0].comps.stage, 2);
+  assert.match(out[0].comps.line, /^시세 대비 66% · 같은 동 답 6건/);
+  assert.deepEqual(out[0].comps.notes, ['용도지역 미확인']);
+  assert.equal(out[1].comps.line, '시세 비교 불가 — 이 지역 거래 자료 없음');
+  assert.equal(cands[0].comps, undefined); // 원본은 그대로
+});

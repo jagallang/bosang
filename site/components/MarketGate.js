@@ -104,6 +104,7 @@ function Dashboard({ data }) {
   const [sort, setSort] = useState('count');
   const [pick, setPick] = useState('');
   const [hideProj, setHideProj] = useState(true);
+  const [open, setOpen] = useState(''); // 시세 비교를 펼친 후보
 
   const rows = g.rows.filter((r) => inScope(r.sido, scope));
   const land = data.feeds.find((f) => f.id === 'land')?.data?.sigungu || null;
@@ -170,9 +171,10 @@ function Dashboard({ data }) {
               <thead><tr><th className="num">점수</th><th className="num">율</th><th>물건</th><th>지목·면적</th><th className="num">감정가 → 추정 최저가</th><th className="num">유찰</th><th>공고·상태</th><th>담당</th><th>이유·경고</th></tr></thead>
               <tbody>
                 {cands.map((c, i) => (
-                  <tr key={i}>
+                  <tr key={i} className={open === `${c.name}|${c.notice}|${i}` ? 'mk-pick' : ''} onClick={() => setOpen(open === `${c.name}|${c.notice}|${i}` ? '' : `${c.name}|${c.notice}|${i}`)} style={{ cursor: 'pointer' }} title="눌러서 시세 비교 보기">
                     <td className="num"><b>{c.score}</b></td><td className="num">{c.ratio}%</td>
-                    <td>{c.name}<div className="muted">{c.sido} {c.sigungu}</div></td>
+                    <td>{c.name}<div className="muted">{c.sido} {c.sigungu}</div>
+                      {open === `${c.name}|${c.notice}|${i}` && c.comps && <div className="mk-comps">{c.comps.line}{c.comps.notes?.length ? <span className="muted"> ({c.comps.notes.join(', ')})</span> : null}</div>}</td>
                     <td>{c.kind}{c.area ? <div className="muted">{(+c.area).toLocaleString('ko-KR')}㎡</div> : null}</td>
                     <td className="num">{eok(c.appraisal)} → <b>{eok(c.est)}</b></td>
                     <td className="num">{c.fail}회</td>
@@ -190,7 +192,7 @@ function Dashboard({ data }) {
             </table>
           </div>
         )}
-        <p className="muted">추정 최저가 = 감정가 × 최저입찰가율. 실제 최저가와 입찰 일정은 공고문에서 확인합니다. '입찰준비중' 물건 중에는 오래된 것이 많습니다.</p>
+        <p className="muted">물건 줄을 누르면 시세 비교가 한 줄로 보입니다(국토교통부 토지 실거래, 최근 24개월, 같은 동·지목 → 같은 시군구·지목 순으로 5건 이상인 비교군). 추정 최저가 = 감정가 × 최저입찰가율. 실제 최저가와 입찰 일정은 공고문에서 확인합니다. '입찰준비중' 물건 중에는 오래된 것이 많습니다.</p>
       </div>
 
       <h2 className="mk-h2">시장 지표</h2>

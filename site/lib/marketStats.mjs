@@ -1,3 +1,4 @@
+import { umdOf } from './landComps.mjs';
 // 시장 대시보드 계산 (관리자 전용 /market/). 빌드 때 금고에 넣기 전에 쓰고, 테스트도 이 파일로 한다.
 // 공매 물건은 금융위 공매자산(받아 둔 날 하루치 사진)이라 전월 대비 같은 변화량은 아직 없다.
 
@@ -132,7 +133,7 @@ export function buildGongmae(items, projects, { today = new Date().toISOString()
       const r = ratioOf(it);
       if (proj.has(key)) linked++;
       cands.push({
-        ...s, ratio: r, linked: proj.has(key), sido, sigungu, name: it.name || it.address, kind: kind(it),
+        ...s, ratio: r, linked: proj.has(key), sido, sigungu, name: it.name || it.address, umd: umdOf(it.address), kind: kind(it),
         area: it.areaM2 || null, appraisal: it.appraisal, est: Math.round((it.appraisal * r) / 100),
         fail: it.failCount || 0, notice: it.noticeDate || '', status: it.status || '', org: it.org || '',
         contact: [it.contact?.name, it.contact?.tel].filter(Boolean).join(' '),

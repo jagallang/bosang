@@ -83,3 +83,21 @@ export function compsLine(r) {
   if (r.trend) parts.push(`최근 12개월 ${r.trend.pct >= 0 ? '+' : ''}${Math.round(r.trend.pct)}%`);
   return parts.join(' · ');
 }
+
+/** { 코드: [시도, 시군구] } → { '시도 시군구': [코드…] } (구가 여럿인 시는 코드 여러 개) */
+export function codesByRegion(names) {
+  const out = {};
+  for (const [code, [sido, sgg]] of Object.entries(names)) (out[`${sido} ${sgg}`] ||= []).push(String(code));
+  return out;
+}
+
+/**
+ * /market/ 후보 목록에 시세 비교 결과를 붙인 새 목록. 후보: { sido, sigungu, umd, kind(지목), area, est(추정 최저가) }.
+ * 공매 물건에는 아직 용도지역이 없어(브이월드 전) ②·④ 단계만 쓴다.
+ */
+export function attachComps(cands, trades, { index, asOf }) {
+  return cands.map((c) => {
+    const r = compareLand({ sggCodes: index[`${c.sido} ${c.sigungu}`] || [], umd: c.umd, jimok: c.kind, landUse: c.landUse || '', area: c.area, price: c.est }, trades, { asOf });
+    return { ...c, comps: { line: compsLine(r), stage: r.stage, count: r.count, notes: r.notes } };
+  });
+}

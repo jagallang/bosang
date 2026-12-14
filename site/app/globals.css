@@ -641,3 +641,5 @@ p { margin: 0; }
 .mk-why ul { margin: 6px 0 0; padding-left: 16px; }
 .mk-warn li { color: var(--seal); }
 .mk-foot { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+
+.mk-comps { margin-top: 4px; font-size: 13px; color: #1c2740; font-weight: 600; }
