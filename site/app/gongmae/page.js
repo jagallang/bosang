@@ -19,7 +19,7 @@ export default function Gongmae() {
     <div className="wrap block">
       <header className="page-head">
         <h1>보상공매</h1>
-        <p>관리자 전용입니다. 온비드 공매 물건을 보상 사업지구와 맞춰 보고, 공매 낙찰 통계와 절차를 함께 봅니다.</p>
+        <p>관리자 전용입니다. 온비드·금융위원회 공매 물건을 보상 사업지구와 맞춰 보고, 공매 낙찰 통계와 절차를 함께 봅니다.</p>
       </header>
       <GongmaeGate projects={projects} ontology={{ stages }} />
     </div>

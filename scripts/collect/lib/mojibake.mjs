@@ -71,3 +71,12 @@ export function repairMojibake(s) {
 
 /** 고칠 수 있으면 고치고, 못 고치면 빈 글자 */
 export const cleanText = (s) => { const r = repairMojibake(s ?? ''); return r == null ? '' : r; };
+
+/** 물건 하나의 글자 칸을 정리한 사본 (금고에 넣기 전에) */
+export const AUCTION_TEXT_KEYS = ['sido', 'sigungu', 'address', 'name', 'landUse', 'status', 'org'];
+export function cleanItemText(it, keys = AUCTION_TEXT_KEYS) {
+  const y = { ...it };
+  for (const k of keys) if (typeof it[k] === 'string') y[k] = cleanText(it[k]);
+  if (it.contact) y.contact = Object.fromEntries(Object.entries(it.contact).map(([k, v]) => [k, typeof v === 'string' ? cleanText(v) : v]));
+  return y;
+}

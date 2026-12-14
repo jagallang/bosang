@@ -5,9 +5,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join } from 'node:path';
 import { seal } from '../../site/lib/vault.mjs';
 import { buildGongmae, FEEDS } from '../../site/lib/marketStats.mjs';
-import { cleanText } from '../collect/lib/mojibake.mjs';
+import { cleanItemText } from '../collect/lib/mojibake.mjs';
 
-const TEXT = ['sido', 'sigungu', 'address', 'name', 'landUse', 'status', 'org'];
 const kst = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 
 function loadProjects(root) {
@@ -21,12 +20,7 @@ function loadProjects(root) {
 export function marketData(root, { today = kst() } = {}) {
   const real = join(root, 'tools', 'auction', 'data', 'items.json');
   const all = existsSync(real) ? JSON.parse(readFileSync(real, 'utf8')) : [];
-  const items = all.filter((x) => x.source === '금융위 공매자산').map((x) => {
-    const y = { ...x };
-    for (const k of TEXT) y[k] = cleanText(x[k]);
-    y.contact = { name: cleanText(x.contact?.name), tel: cleanText(x.contact?.tel) };
-    return y;
-  });
+  const items = all.filter((x) => x.source === '금융위 공매자산').map((x) => cleanItemText(x));
   const feeds = FEEDS.map((f) => {
     const p = join(root, 'tools', 'market', 'data', `${f.id}.json`);
     return existsSync(p) ? { ...f, data: JSON.parse(readFileSync(p, 'utf8')) } : { ...f, data: null };

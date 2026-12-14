@@ -58,3 +58,14 @@ test('합치기: 금융위 것만 새것으로 갈고 온비드·직접 넣은 �
   assert.deepEqual(m.map((x) => x.id), ['mine', 'o', 'fsc-2026-0001-000001']);
   assert.deepEqual(mergeAuctionItems([{ id: 'o', source: '온비드' }, { id: 'f', source: SOURCE }], []).map((x) => x.id), ['f']); // 기본은 온비드
 });
+
+test('보상공매 금고: 금융위 물건도 싣고 깨진 글자는 정리한다', async () => {
+  const { GONGMAE_SOURCES } = await import('../scripts/lib/gongmaeVault.mjs');
+  const { cleanItemText } = await import('../scripts/collect/lib/mojibake.mjs');
+  assert.ok(GONGMAE_SOURCES.includes('온비드') && GONGMAE_SOURCES.includes('금융위 공매자산'));
+  const y = cleanItemText({ sido: '寃쎌긽遺곷룄', org: 'A�', contact: { name: '홍길동', tel: '000-000-0000' }, appraisal: 1 });
+  assert.equal(y.sido, '경상북도');
+  assert.equal(y.org, '');
+  assert.deepEqual(y.contact, { name: '홍길동', tel: '000-000-0000' });
+  assert.equal(y.appraisal, 1);
+});

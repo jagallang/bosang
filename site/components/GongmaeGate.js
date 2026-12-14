@@ -9,13 +9,15 @@ import { LineChart, BarChart, StackedBars } from './GongmaeCharts';
 
 const won = (n) => (Number.isFinite(+n) && n !== '' && n != null ? `${Math.round(+n).toLocaleString('ko-KR')}원` : '—');
 const signed = (v, unit) => (Number.isFinite(v) ? `${v > 0 ? '+' : ''}${v}${unit}` : '—');
+const SHOW_MAX = 500;
 const TABS = [['items', '사업지구 안 공매물건'], ['stats', '낙찰 통계'], ['guide', '공매 절차 안내']];
 
 function Items({ data, projects, ontology }) {
   const [filter, setFilter] = useState('match');
   const rows = useMemo(() => matchItems(data.items, projects), [data, projects]);
-  const shown = rows.filter((m) => filter === 'all' || (filter === 'hit' ? m.hits.length : m.hits.length || m.near.length));
-  const orgs = countByOrg(data.items);
+  const matched = rows.filter((m) => filter === 'all' || (filter === 'hit' ? m.hits.length : m.hits.length || m.near.length));
+  const shown = matched.slice(0, SHOW_MAX); // 금융위 물건이 1만 건이 넘어 표는 앞쪽만 그린다
+  const orgs = countByOrg(data.items).slice(0, 50);
   const counts = { hit: rows.filter((m) => m.hits.length).length, near: rows.filter((m) => !m.hits.length && m.near.length).length };
   return (
     <section>
@@ -28,6 +30,7 @@ function Items({ data, projects, ontology }) {
           <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>{t}</button>
         ))}
       </div>
+      {matched.length > SHOW_MAX && <p className="muted">{matched.length.toLocaleString('ko-KR')}건 중 앞 {SHOW_MAX}건만 보여 줍니다. 지역별로 좁혀 보려면 시장 대시보드(/market/)를 씁니다.</p>}
       {shown.length === 0 ? <p>이 보기에 맞는 물건이 없습니다.</p> : (
         <div className="table-wrap">
           <table className="table gm-table">
@@ -58,7 +61,7 @@ function Items({ data, projects, ontology }) {
         </div>
       )}
       <h3 className="gm-h3">처분기관별 물건 수</h3>
-      <p className="muted">받아 둔 온비드 물건을 공고한 기관별로 셉니다.</p>
+      <p className="muted">받아 둔 공매 물건(온비드·금융위)을 공고한 기관별로 셉니다.</p>
       <div className="table-wrap">
         <table className="table gm-table gm-narrow">
           <thead><tr><th>기관</th><th className="num">물건 수</th></tr></thead>
