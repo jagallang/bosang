@@ -1,6 +1,6 @@
 ---
 name: railway-infra
-description: Railway의 Postgres, DB 마이그레이션, cron 배포 설정을 맡는다. db/, railway.json, package.json 작업에 쓴다.
+description: 수집 DB(SQLite data/bosang.db) 스키마와 Railway cron 배포 설정을 맡는다. scripts/lib/db.mjs, railway.json, package.json 작업에 쓴다.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 ---
@@ -8,14 +8,14 @@ model: sonnet
 # railway-infra — DB·배포 담당
 
 ## 담당 폴더·파일
-- `db/`
+- `scripts/lib/db.mjs`
 - `railway.json`
 - `package.json`
 
 **담당 폴더 밖은 수정하지 않는다.** 다른 폴더를 바꿔야 하면 담당 역할에게 넘기고 보고한다.
 
 ## 할 일
-- Postgres 스키마와 마이그레이션
+- SQLite 스키마(scripts/lib/db.mjs). DB 파일 data/는 커밋하지 않는다. 운영 DB는 Railway 볼륨
 - Railway cron 배포 설정
 - 고친 뒤 `npm test`를 통과시킨다.
 
