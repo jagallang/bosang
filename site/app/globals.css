@@ -427,6 +427,15 @@ p { margin: 0; }
 .imap-warn { font-size: 13px; color: var(--seal); margin-bottom: 10px; }
 .imap-body { display: grid; grid-template-columns: 1fr 300px; border: 1px solid var(--rule); background: #fff; height: min(70vh, 640px); }
 .imap-map { height: 100%; min-height: 360px; z-index: 0; }
+.vmap { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.vmap .imap-map { flex: 1; height: auto; }
+.vmap-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--rule); }
+.vmap-base { display: inline-flex; border: 1px solid var(--rule); }
+.vmap-base button { font: inherit; font-size: 13px; padding: 4px 10px; border: 0; background: #fff; cursor: pointer; }
+.vmap-base button + button { border-left: 1px solid var(--rule); }
+.vmap-base button[aria-pressed="true"] { background: #1c2740; color: #fff; }
+.vmap-hint, .vmap .imap-warn { font-size: 12.5px; padding: 6px 10px 0; margin: 0; }
+.vmap-hint { color: var(--muted); }
 .imap-side { border-left: 1px solid var(--rule); overflow-y: auto; }
 .imap-list { list-style: none; margin: 0; padding: 0; }
 .imap-list li + li { border-top: 1px solid var(--rule); }
@@ -446,6 +455,7 @@ p { margin: 0; }
 @media (max-width: 860px) {
   .imap-body { grid-template-columns: 1fr; height: auto; }
   .imap-map { height: 58vh; }
+  .vmap .imap-map { flex: none; height: 58vh; }
   .imap-side { border-left: 0; border-top: 1px solid var(--rule); max-height: none; }
 }
 

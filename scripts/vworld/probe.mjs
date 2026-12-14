@@ -30,6 +30,8 @@ export function probeRequests({ mapKey = '', domain = '', dataKey = '' } = {}) {
   return [
     { id: 'A', what: '배경지도 타일(WMTS)', url: noMap ? '' : `https://api.vworld.kr/req/wmts/1.0.0/${mapKey}/Base/7/49/109.png`, expect: 'image/png', skip: noMap },
     { id: 'A2', what: '위성 타일', url: noMap ? '' : `https://api.vworld.kr/req/wmts/1.0.0/${mapKey}/Satellite/7/49/109.jpeg`, expect: 'image/jpeg', skip: noMap },
+    { id: 'A3', what: '지명 겹침 타일(Hybrid)', url: noMap ? '' : `https://api.vworld.kr/req/wmts/1.0.0/${mapKey}/Hybrid/7/49/109.png`, expect: 'image/png', skip: noMap },
+    { id: 'A4', what: '회색 타일(white)', url: noMap ? '' : `https://api.vworld.kr/req/wmts/1.0.0/${mapKey}/white/7/49/109.png`, expect: 'image/png', skip: noMap },
     { id: 'B', what: '겹쳐 보기 WMS 택지개발지구', url: noMap ? '' : wms('lt_c_lhblpn', '37.2,126.8,37.6,127.3'), expect: 'image/png', skip: noMap },
     { id: 'B2a', what: 'WMS 산업단지', url: noMap ? '' : wms('lt_c_damdan', '37.2,126.8,37.6,127.3'), expect: 'image/png', skip: noMap },
     { id: 'B2b', what: 'WMS 지적도(아주 작은 범위)', url: noMap ? '' : wms('lp_pa_cbnd_bubun', '37.5660,126.9770,37.5670,126.9785'), expect: 'image/png', skip: noMap },
@@ -46,8 +48,8 @@ export function judge({ status, type, size, text }, expect) {
 
 function errorText(text) {
   const t = String(text || '');
-  const code = t.match(/code="([^"]+)"/)?.[1] || t.match(/"code"\s*:\s*"([^"]+)"/)?.[1] || '';
-  const msg = t.match(/<ServiceException[^>]*>([^<]*)</)?.[1] || t.match(/"text"\s*:\s*"([^"]+)"/)?.[1] || '';
+  const code = t.match(/code="([^"]+)"/)?.[1] || t.match(/exceptionCode="([^"]+)"/)?.[1] || t.match(/"code"\s*:\s*"([^"]+)"/)?.[1] || '';
+  const msg = t.match(/<ServiceException[^>]*>([^<]*)</)?.[1] || t.match(/<ExceptionText>(?:<!\[CDATA\[)?([^\]<]*)/)?.[1] || t.match(/"text"\s*:\s*"([^"]+)"/)?.[1] || '';
   return [code, msg.trim()].filter(Boolean).join(' ');
 }
 
