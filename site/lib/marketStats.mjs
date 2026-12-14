@@ -1,0 +1,153 @@
+// 시장 대시보드 계산 (관리자 전용 /market/). 빌드 때 금고에 넣기 전에 쓰고, 테스트도 이 파일로 한다.
+// 공매 물건은 금융위 공매자산(받아 둔 날 하루치 사진)이라 전월 대비 같은 변화량은 아직 없다.
+
+export const SIDO = {
+  서울특별시: '서울', 부산광역시: '부산', 대구광역시: '대구', 인천광역시: '인천', 광주광역시: '광주',
+  대전광역시: '대전', 울산광역시: '울산', 세종특별자치시: '세종', 경기도: '경기', 강원도: '강원',
+  강원특별자치도: '강원', 충청북도: '충북', 충청남도: '충남', 전라북도: '전북', 전북특별자치도: '전북',
+  전라남도: '전남', 경상북도: '경북', 경상남도: '경남', 제주특별자치도: '제주', 제주도: '제주',
+};
+const SHORT = new Set(Object.values(SIDO));
+export const CAPITAL = ['서울', '경기', '인천'];
+
+/** '경기도' · '경기' → '경기'. 모르면 '' */
+export function sidoShort(w) {
+  w = String(w || '').trim();
+  if (SIDO[w]) return SIDO[w];
+  if (SHORT.has(w)) return w;
+  return '';
+}
+
+/** 물건 → { sido, sigungu } (시도 칸이 비거나 깨졌으면 주소 첫 두 낱말로) */
+export function regionOf(it) {
+  const words = String(it.address || '').trim().split(/\s+/);
+  const fromAddr = sidoShort(words[0]);
+  const sido = sidoShort(it.sido) || fromAddr;
+  let sigungu = String(it.sigungu || '').trim();
+  if (!/[시군구]$/.test(sigungu)) sigungu = fromAddr && /[시군구]$/.test(words[1] || '') ? words[1] : '';
+  return { sido: sido || '미상', sigungu: sigungu || '미상' };
+}
+
+/** 사업지구가 있는 '시도 시군구' 묶음 (공직자 원칙: 이 시군구 물건은 점수에서 뺀다) */
+export function projectRegions(projects) {
+  const out = new Map();
+  for (const p of projects || []) {
+    const sd = sidoShort(p.region?.sido);
+    for (const raw of String(p.region?.sigungu || '').split(/[·,]\s*/)) {
+      const sg = raw.trim().split(/\s+/)[0];
+      if (!sd || !sg) continue;
+      const k = `${sd} ${sg}`;
+      if (!out.has(k)) out.set(k, []);
+      out.get(k).push(p.name);
+    }
+  }
+  return out;
+}
+
+export const median = (xs) => {
+  const a = xs.filter(Number.isFinite).sort((x, y) => x - y);
+  if (!a.length) return null;
+  const m = a.length >> 1;
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+};
+
+/** 최저입찰가율: 10~100 사이만 믿는다 (0이나 이상한 값은 없음으로) */
+export const ratioOf = (it) => (Number.isFinite(+it.minRatio) && +it.minRatio >= 10 && +it.minRatio <= 100 ? +it.minRatio : null);
+
+const kind = (it) => String(it.landUse || '').split('/').pop().trim() || '미상';
+const BAD_KIND = new Set(['미상', '기타', '토지']);
+const KIND_BONUS = { 대: 20, 대지: 20, 공장용지: 15, 잡종지: 15, 창고용지: 10, 주차장: 10, 전: 5, 답: 5, 과수원: 5 };
+const isTest = (it) => /시험|테스트|test/i.test(`${it.name || ''} ${it.org || ''}`);
+
+/**
+ * 투자 후보 점수 = (100 − 최저입찰가율) + 지목 가점 + 최근 공고 가점.
+ * 율 70% 이하, 감정가 있음, 지분·시험 물건 아님만. 사업지구가 있는 시군구는 점수 없이 '제외'.
+ */
+export function scoreItem(it, { year, excluded }) {
+  const r = ratioOf(it);
+  if (r == null || r > 70 || !(+it.appraisal > 0) || it.share || isTest(it) || BAD_KIND.has(kind(it))) return null;
+  if (excluded) return 'excluded';
+  const y = Number(String(it.noticeDate || '').slice(0, 4));
+  return (100 - r) + (KIND_BONUS[kind(it)] || 0) + (y >= year ? 10 : y === year - 1 ? 5 : 0);
+}
+
+/**
+ * 공매 물건 → 대시보드 자료 (금고에 넣을 작은 요약).
+ * rows: 시군구별 집계, cands: 점수 상위 후보(시도별로 거를 수 있게 sido 포함).
+ */
+export function buildGongmae(items, projects, { today = new Date().toISOString().slice(0, 10), top = 150 } = {}) {
+  const year = Number(today.slice(0, 4));
+  const proj = projectRegions(projects);
+  const groups = new Map();
+  const cands = [];
+  let excluded = 0;
+  for (const it of items) {
+    const { sido, sigungu } = regionOf(it);
+    const key = `${sido} ${sigungu}`;
+    if (!groups.has(key)) groups.set(key, { sido, sigungu, items: [] });
+    groups.get(key).items.push(it);
+    const s = scoreItem(it, { year, excluded: proj.has(key) });
+    if (s === 'excluded') excluded++;
+    else if (s != null) {
+      const r = ratioOf(it);
+      cands.push({
+        score: Math.round(s), ratio: r, sido, sigungu, name: it.name || it.address, kind: kind(it),
+        area: it.areaM2 || null, appraisal: it.appraisal, est: Math.round((it.appraisal * r) / 100),
+        fail: it.failCount || 0, notice: it.noticeDate || '', status: it.status || '', org: it.org || '',
+        contact: [it.contact?.name, it.contact?.tel].filter(Boolean).join(' '),
+      });
+    }
+  }
+  const rows = [...groups.values()].map(({ sido, sigungu, items: g }) => {
+    const rs = g.map(ratioOf).filter((x) => x != null);
+    return {
+      sido, sigungu,
+      count: g.length,
+      low: rs.filter((r) => r <= 70).length,
+      ratio: median(rs),
+      perM2: median(g.map((x) => (+x.appraisal > 0 && +x.areaM2 > 0 ? x.appraisal / x.areaM2 : NaN))),
+      fail: median(g.map((x) => +x.failCount)),
+      project: proj.get(`${sido} ${sigungu}`) || [],
+    };
+  }).sort((a, b) => b.count - a.count);
+  cands.sort((a, b) => b.score - a.score || a.ratio - b.ratio);
+  const basDt = items.map((x) => x.basDt).filter(Boolean).sort().at(-1) || '';
+  return { basDt, total: items.length, excluded, scored: cands.length, rows, cands: cands.slice(0, top) };
+}
+
+/** 고른 지역(전국 · 수도권 · 시도)만 */
+export function inScope(sido, scope) {
+  if (!scope || scope === '전국') return true;
+  if (scope === '수도권') return CAPITAL.includes(sido);
+  return sido === scope;
+}
+
+/** 시군구 묶음 → 한 덩어리 지표 (띠 맨 위 숫자) */
+export function summarize(rows) {
+  const count = rows.reduce((s, r) => s + r.count, 0);
+  const low = rows.reduce((s, r) => s + r.low, 0);
+  const w = (k) => {
+    const xs = rows.filter((r) => Number.isFinite(r[k]));
+    const n = xs.reduce((s, r) => s + r.count, 0);
+    return n ? xs.reduce((s, r) => s + r[k] * r.count, 0) / n : null;
+  };
+  return { count, low, lowShare: count ? low / count : null, ratio: w('ratio'), perM2: w('perM2'), withProject: rows.filter((r) => r.project.length).length, areas: rows.length };
+}
+
+/** 외부 지표(실거래·공시지가·대출) 칸: 파일이 없으면 연결 전 안내 */
+export const FEEDS = [
+  { id: 'land', title: '토지 매매 거래량', need: '공공데이터포털 — 국토교통부 토지 매매 실거래가 (승인 후 npm run collect:market)' },
+  { id: 'apt', title: '아파트 매매 거래량', need: '공공데이터포털 — 국토교통부 아파트 매매 실거래가 (승인 후 npm run collect:market)' },
+  { id: 'house', title: '단독·다가구 매매 거래량', need: '공공데이터포털 — 국토교통부 단독/다가구 매매 실거래가 (승인 후 npm run collect:market)' },
+  { id: 'landprice', title: '공시지가 변동', need: '브이월드 개발키 (vworld.kr) — 개별공시지가' },
+  { id: 'loan', title: '대출·금리', need: '한국은행 ECOS 인증키 (ecos.bok.or.kr) — 주택담보대출 잔액·금리' },
+  { id: 'index', title: '지가변동률·토지 거래량 통계', need: '한국부동산원 R-ONE 인증키 (reb.or.kr)' },
+];
+
+/** 지표 한 줄 [{x, y}] → 최근값과 직전 대비 변화 */
+export function lastChange(points) {
+  const p = (points || []).filter((q) => Number.isFinite(q.y));
+  if (!p.length) return null;
+  const last = p.at(-1), prev = p.at(-2);
+  return { x: last.x, value: last.y, diff: prev ? last.y - prev.y : null, pct: prev && prev.y ? ((last.y - prev.y) / Math.abs(prev.y)) * 100 : null };
+}

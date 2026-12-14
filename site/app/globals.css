@@ -556,3 +556,25 @@ p { margin: 0; }
 .gm-notes ul { color: var(--muted); font-size: 14px; }
 .gm-guide h3 { font-size: 18px; margin: 28px 0 10px; }
 .gm-guide li { margin-bottom: 6px; }
+
+/* 시장 대시보드 (/market/) */
+.mk-top { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.mk-bar { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; }
+.mk-bar button { font: 600 13px/1 var(--sans); padding: 8px 11px; border: 1px solid var(--rule); background: #fff; color: var(--muted); cursor: pointer; border-radius: 3px; }
+.mk-bar button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.mk-ticker { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 12px 0 16px; }
+.mk-tick { background: var(--sheet); border: 1px solid var(--rule); padding: 12px 14px; }
+.mk-nowrap { white-space: nowrap; }
+.mk-tick p { margin: 0; font-size: 12px; color: var(--muted); }
+.mk-tick strong { display: block; font-family: var(--serif); font-size: 22px; margin: 3px 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mk-tick small { font-size: 12px; color: var(--muted); }
+.mk-tick.up small { color: var(--seal); }
+.mk-tick.down small { color: #2f5f8a; }
+.mk-tick.off strong { color: var(--muted); font-size: 16px; }
+.mk-up { color: var(--seal); }
+.mk-down { color: #2f5f8a; }
+.mk-badge { font-size: 12px; font-weight: 600; padding: 2px 6px; border: 1px solid var(--rule); border-radius: 3px; color: var(--muted); white-space: nowrap; }
+.mk-scroll { max-height: 420px; overflow: auto; }
+.mk-pick td { background: #f3eee2; }
+.mk-off { border-style: dashed; }
+.mk-h2 { font-size: 20px; margin: 28px 0 12px; }

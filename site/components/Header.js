@@ -8,6 +8,7 @@ const NAV = [
   { href: '/info/', label: '보상정보' },
   { href: '/auction/', label: '보상경매', admin: true },
   { href: '/gongmae/', label: '보상공매', admin: true },
+  { href: '/market/', label: '시장', admin: true },
 ];
 
 export default function Header() {
