@@ -4,6 +4,7 @@
  *   node scripts/collect/collect.mjs info            원자료 CSV → inbox/auto-*.csv(자동) + review/*.csv(검토)
  *   node scripts/collect/collect.mjs auction         온비드·금융위 공매자산 API → tools/auction/data/items.json
  *   node scripts/collect/collect.mjs auction --probe 첫 페이지 원본을 저장하고 필드 이름만 보여준다
+ *   node scripts/collect/collect.mjs market          국토부 실거래가(수도권) → tools/market/data/<land|apt|house>.json (시군구·월 집계)
  *   node scripts/collect/collect.mjs geo             브이월드 → content/info/geo/projects/<id>.geojson (사업지구 경계)
  * 이어서 `node scripts/collect/run.mjs`가 inbox를 사업 JSON에 합친다 (npm run collect가 둘 다 한다).
  */
@@ -25,6 +26,7 @@ import { fetchBoard } from './sources/board.mjs';
 import { annotateItems } from './sources/vworld.mjs';
 import { findBoundary, toGeoFile } from './sources/vworldGeo.mjs';
 import { sigunguKeys } from '../../site/lib/geo.mjs';
+import { KINDS as RTMS, CAPITAL_LAWD, monthsBack, aggregate, toFeed } from './sources/rtms.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const argVal = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
@@ -163,6 +165,50 @@ async function fscAuction(serviceKey, outPath, existing) {
 }
 
 /** 브이월드로 물건마다 사업지구 포함 여부를 붙인다 (키가 없으면 건너뜀) */
+/**
+ * 실거래가: 수도권 시군구 × 최근 N개월. 지난 달까지 받고, 최근 refresh개월만 다시 받는다(신고가 늦게 들어와서).
+ * 개별 거래는 버리고 시군구·월 집계만 캐시에 둔다.
+ */
+async function market() {
+  const m = { months: 13, refresh: 3, rows: 1000, delayMs: 100, kinds: Object.keys(RTMS), ...(cfg.market || {}) };
+  const serviceKey = process.env.DATA_GO_KR_KEY;
+  const dir = join(ROOT, 'tools', 'market', 'data');
+  mkdirSync(dir, { recursive: true });
+  const cachePath = join(dir, 'rtms-cache.json');
+  const cache = existsSync(cachePath) ? JSON.parse(readFileSync(cachePath, 'utf8')) : {};
+  const today = daysAgo(0);
+  const lastMonth = monthsBack(today.slice(0, 7).replace('-', ''), 2)[1];
+  const months = monthsBack(lastMonth, m.months);
+  const fresh = new Set(months.slice(0, m.refresh));
+  const only = flagVal('--kind');
+  for (const kind of m.kinds.filter((k) => !only || k === only)) {
+    const c = (cache[kind] ||= {});
+    let calls = 0, fails = 0;
+    for (const code of Object.keys(CAPITAL_LAWD)) {
+      for (const ym of months) {
+        const key = `${code}|${ym}`;
+        if (c[key] && !fresh.has(ym)) continue;
+        try {
+          const items = await fetchAllPages({ endpoint: RTMS[kind].endpoint, params: { LAWD_CD: code, DEAL_YMD: ym }, serviceKey, rows: m.rows, maxPages: 20, delayMs: m.delayMs });
+          c[key] = aggregate(items, kind);
+          calls++;
+        } catch (e) {
+          fails++;
+          if (['20', '22', '30', '31'].includes(String(e.code))) throw new Error(`${RTMS[kind].title}: ${e.message}`);
+          console.warn(`  ✗ ${kind} ${code} ${ym}: ${e.message}`);
+        }
+        await new Promise((r) => setTimeout(r, m.delayMs));
+      }
+    }
+    writeFileSync(cachePath, JSON.stringify(cache));
+    const zero = Object.keys(CAPITAL_LAWD).filter((code) => months.every((ym) => !c[`${code}|${ym}`]?.count));
+    const feed = toFeed(kind, c, { months, asOf: today });
+    writeFileSync(join(dir, `${kind}.json`), JSON.stringify(feed));
+    console.log(`✓ ${RTMS[kind].title}: 호출 ${calls}번, 실패 ${fails}번, 수도권 최근월 ${feed.national.at(-1)?.y ?? 0}건 → tools/market/data/${kind}.json`);
+    if (zero.length) console.log(`  ? 0건 코드 ${zero.length}개(코드 확인 필요): ${zero.join(', ')}`);
+  }
+}
+
 async function zoningFor(items) {
   const v = cfg.auction.vworld || {};
   if (v.enabled === false) return;
@@ -212,5 +258,6 @@ try {
   else if (cmd === 'info') await info();
   else if (cmd === 'zoning') await zoning();
   else if (cmd === 'auction') await auction();
-  else throw new Error(`모르는 명령: ${cmd} (info | auction | zoning | geo)`);
+  else if (cmd === 'market') await market();
+  else throw new Error(`모르는 명령: ${cmd} (info | auction | market | zoning | geo)`);
 } catch (e) { console.error(`✗ ${e.message}`); process.exit(1); }
