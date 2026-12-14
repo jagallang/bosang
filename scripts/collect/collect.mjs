@@ -5,7 +5,7 @@
  *   node scripts/collect/collect.mjs auction         온비드·금융위 공매자산 API → tools/auction/data/items.json
  *   node scripts/collect/collect.mjs auction --probe 첫 페이지 원본을 저장하고 필드 이름만 보여준다
  *   node scripts/collect/collect.mjs rtms            국토부 실거래가 → data/bosang.db(거래 한 건씩) → tools/market/data/<land|apt|house>.json(집계)
- *        --kind land  종류 하나만 · --export  받지 않고 DB에서 지표 파일만 다시 만든다
+ *        --kind land  종류 하나만 · --plan  예상 호출 수만 보기 · --export  받지 않고 DB에서 지표 파일만 다시 만든다
  *   node scripts/collect/collect.mjs geo             브이월드 → content/info/geo/projects/<id>.geojson (사업지구 경계)
  * 이어서 `node scripts/collect/run.mjs`가 inbox를 사업 JSON에 합친다 (npm run collect가 둘 다 한다).
  */
@@ -28,7 +28,8 @@ import { annotateItems } from './sources/vworld.mjs';
 import { findBoundary, toGeoFile } from './sources/vworldGeo.mjs';
 import { sigunguKeys } from '../../site/lib/geo.mjs';
 import { KINDS as RTMS, CAPITAL_LAWD, monthsBack, toRows, regionCodes } from './sources/rtms.mjs';
-import { openDb, insertTrades, logFetch, fetchedMonths, tradesFor, countTrades } from '../lib/db.mjs';
+import { openDb, insertTrades, logFetch, fetchedMonths, tradesFor, countTrades, addCalls, callsOn } from '../lib/db.mjs';
+import { planCalls } from './lib/quota.mjs';
 import { monthsToFetch, aggregateTrades, toFeed } from '../../site/lib/tradeStats.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -174,7 +175,7 @@ async function fscAuction(serviceKey, outPath, existing) {
  * 거래는 한 건씩 DB에 넣고(raw_hash로 중복 방지), 끝나면 DB에서 집계해 대시보드 지표 파일을 쓴다.
  */
 async function rtms() {
-  const r = { months: 36, refreshMonths: 2, rows: 1000, delayMs: 300, kinds: Object.keys(RTMS), extraRegions: [], db: 'data/bosang.db', ...(cfg.market?.rtms || {}) };
+  const r = { months: 36, refreshMonths: 2, rows: 1000, delayMs: 300, kinds: Object.keys(RTMS), extraRegions: [], db: 'data/bosang.db', dailyLimit: 1000, limitScope: 'total', ...(cfg.market?.rtms || {}) };
   const db = openDb(join(ROOT, r.db));
   const itemsPath = join(ROOT, cfg.auction.out);
   const items = existsSync(itemsPath) ? JSON.parse(readFileSync(itemsPath, 'utf8')) : [];
@@ -185,28 +186,45 @@ async function rtms() {
   const only = flagVal('--kind');
   const outDir = join(ROOT, 'tools', 'market', 'data');
   mkdirSync(outDir, { recursive: true });
+  const kinds = r.kinds.filter((k) => !only || k === only);
+  const day = today;
   console.log(`실거래가: 시군구 ${codes.length}곳 × ${r.months}개월 (${months.at(-1)}~${months[0]}), 요청 간격 ${r.delayMs}ms`);
   try {
-    for (const kind of r.kinds.filter((k) => !only || k === only)) {
-      let calls = 0, added = 0, fails = 0;
-      if (!flag('--export')) {
-        for (const code of codes) {
-          for (const ym of monthsToFetch(months, fetchedMonths(db, kind, code), r.refreshMonths)) {
-            try {
-              const got = await fetchAllPages({ endpoint: RTMS[kind].endpoint, params: { LAWD_CD: code, DEAL_YMD: ym }, serviceKey: process.env.DATA_GO_KR_KEY, rows: r.rows, maxPages: 50, delayMs: r.delayMs });
-              added += insertTrades(db, toRows(got, kind, code, ym));
-              logFetch(db, kind, code, ym, got.length);
-              calls++;
-            } catch (e) {
-              // 키·승인·한도 문제는 다음 요청도 똑같이 실패하므로 바로 멈춘다
-              if (['20', '22', '30', '31', '32'].includes(String(e.code))) throw new Error(`${RTMS[kind].title}: ${e.message}`);
-              fails++;
-              console.warn(`  ✗ ${kind} ${code} ${ym}: ${e.message}`);
+    // 실행 전 계획: 종류별 예상 호출 수(시군구 × 받을 달)와 오늘 몫. 한도는 collect.config.json market.rtms.dailyLimit
+    const fetched = Object.fromEntries(kinds.map((k) => [k, Object.fromEntries(codes.map((c) => [c, fetchedMonths(db, k, c)]))]));
+    const used = callsOn(db, day);
+    const plan = planCalls({ kinds, codes, months, fetched, refresh: r.refreshMonths, limit: r.dailyLimit, used, scope: r.limitScope });
+    console.log(`호출 계획 (하루 한도 ${r.dailyLimit}번, ${r.limitScope === 'perApi' ? 'API마다 따로' : '모든 종류 합쳐서'}, 오늘 이미 ${used.total}번 씀)`);
+    console.log('  종류        필요   오늘   다음 날');
+    for (const k of kinds) { const p = plan.kinds[k]; console.log(`  ${k.padEnd(6)} ${String(p.needed).padStart(9)} ${String(p.today).padStart(6)} ${String(p.later).padStart(8)}`); }
+    if (flag('--plan')) return;
+    let stopAll = false;
+    for (const kind of kinds) {
+      let calls = 0, added = 0, fails = 0, budget = flag('--export') || stopAll ? 0 : plan.kinds[kind].today, stopped = '';
+      fetch: for (const code of codes) {
+        for (const ym of monthsToFetch(months, fetched[kind][code], r.refreshMonths)) {
+          if (calls >= budget) break fetch;
+          try {
+            const got = await fetchAllPages({ endpoint: RTMS[kind].endpoint, params: { LAWD_CD: code, DEAL_YMD: ym }, serviceKey: process.env.DATA_GO_KR_KEY, rows: r.rows, maxPages: 50, delayMs: r.delayMs,
+              onPage: () => addCalls(db, kind, day, 1) });
+            added += insertTrades(db, toRows(got, kind, code, ym));
+            logFetch(db, kind, code, ym, got.length);
+            calls++;
+          } catch (e) {
+            addCalls(db, kind, day, 1);
+            // 키·승인·한도 문제는 이 종류의 다음 요청도 똑같이 실패하므로 이 종류는 멈추고, 받은 것까지 집계한다
+            if (['20', '22', '30', '31', '32'].includes(String(e.code))) {
+              stopped = e.message;
+              if (String(e.code) === '22' && r.limitScope !== 'perApi') stopAll = true;
+              break fetch;
             }
-            await new Promise((res) => setTimeout(res, r.delayMs));
+            fails++;
+            console.warn(`  ✗ ${kind} ${code} ${ym}: ${e.message}`);
           }
+          await new Promise((res) => setTimeout(res, r.delayMs));
         }
       }
+      if (stopped) console.log(`  ! ${RTMS[kind].title} 받기 멈춤: ${stopped}`);
       const agg = {};
       const rows = tradesFor(db, kind, codes, months);
       const groups = new Map();

@@ -26,6 +26,10 @@ CREATE TABLE IF NOT EXISTS rtms_fetch_log (
   count INTEGER NOT NULL, fetched_at TEXT NOT NULL,
   PRIMARY KEY (api, sgg_cd, ym)
 );
+CREATE TABLE IF NOT EXISTS api_calls (   -- 하루 호출 수 (공공데이터포털 일일 한도 관리)
+  api TEXT NOT NULL, day TEXT NOT NULL, calls INTEGER NOT NULL,
+  PRIMARY KEY (api, day)
+);
 `;
 
 export function openDb(path) {
@@ -82,4 +86,16 @@ export function tradesFor(db, kind, codes, months) {
 
 export function countTrades(db) {
   return Object.fromEntries(db.prepare('SELECT kind, COUNT(*) n FROM rtms_trade GROUP BY kind').all().map((r) => [r.kind, r.n]));
+}
+
+/** 하루 호출 수 더하기 (day: YYYY-MM-DD, 한국 시간) */
+export function addCalls(db, api, day, n = 1) {
+  db.prepare('INSERT INTO api_calls (api, day, calls) VALUES (?, ?, ?) ON CONFLICT(api, day) DO UPDATE SET calls = calls + excluded.calls').run(api, day, n);
+}
+
+/** 그날 API별 호출 수와 합계 */
+export function callsOn(db, day) {
+  const out = Object.fromEntries(db.prepare('SELECT api, calls FROM api_calls WHERE day = ?').all(day).map((r) => [r.api, r.calls]));
+  out.total = Object.values(out).reduce((s, n) => s + n, 0);
+  return out;
 }

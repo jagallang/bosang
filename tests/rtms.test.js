@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { fetchAllPages, parseResponse } from '../scripts/collect/lib/publicDataApi.mjs';
 import { KINDS, CAPITAL_LAWD, monthsBack, toRows, regionCodes } from '../scripts/collect/sources/rtms.mjs';
 import Database from 'better-sqlite3';
-import { openDb, migrate, insertTrades, logFetch, fetchedMonths, tradesFor } from '../scripts/lib/db.mjs';
+import { openDb, migrate, insertTrades, logFetch, fetchedMonths, tradesFor, addCalls, callsOn } from '../scripts/lib/db.mjs';
 import { monthsToFetch, aggregateTrades, toFeed } from '../site/lib/tradeStats.mjs';
 
 const xml = readFileSync(new URL('./fixtures/rtms/land.xml', import.meta.url), 'utf8');
@@ -147,4 +147,32 @@ test('지표 파일: 지분 여부 미제공 종류는 표시가 붙는다', () 
   assert.equal(f.shareProvided, false);
   assert.match(f.note, /지분 여부 미제공/);
   assert.equal(toFeed({ title: '토지', agg: {}, months: ['202611'], names: CAPITAL_LAWD, asOf: '2026-12-14' }).shareProvided, true);
+});
+
+test('호출 계획: 한도를 넘으면 토지 먼저, 나머지는 다음 날', async () => {
+  const { planCalls } = await import('../scripts/collect/lib/quota.mjs');
+  const months = monthsBack('202611', 36);
+  const codes = ['11110', '11140', '11170'];
+  const fetched = { land: { '11110': new Set(months.slice(5)) } }; // 종로 토지는 오래된 달을 받아 둠
+  const p = planCalls({ kinds: ['land', 'apt', 'offi'], codes, months, fetched, refresh: 2, limit: 100, used: {} });
+  assert.deepEqual(p.kinds.land, { needed: 5 + 36 + 36, today: 77, later: 0 });
+  assert.deepEqual(p.kinds.apt, { needed: 108, today: 23, later: 85 });
+  assert.deepEqual(p.kinds.offi, { needed: 108, today: 0, later: 108 });
+  assert.equal(p.today, 100);
+  // 오늘 이미 쓴 호출은 빼고 계산
+  const q = planCalls({ kinds: ['land'], codes, months, fetched: {}, refresh: 2, limit: 100, used: { total: 90 } });
+  assert.deepEqual(q.kinds.land, { needed: 108, today: 10, later: 98 });
+  // 한도를 API마다 따로 세는 설정
+  const r = planCalls({ kinds: ['land', 'apt'], codes, months, fetched: {}, refresh: 2, limit: 100, used: { land: 30 }, scope: 'perApi' });
+  assert.deepEqual([r.kinds.land.today, r.kinds.apt.today], [70, 100]);
+});
+
+test('DB: 오늘 쓴 호출 수를 API별로 쌓는다', () => {
+  const db = openDb(':memory:');
+  addCalls(db, 'land', '2026-12-14', 3);
+  addCalls(db, 'land', '2026-12-14', 2);
+  addCalls(db, 'apt', '2026-12-14', 1);
+  addCalls(db, 'land', '2026-12-13', 9);
+  assert.deepEqual(callsOn(db, '2026-12-14'), { land: 5, apt: 1, total: 6 });
+  db.close();
 });
