@@ -1,0 +1,26 @@
+{
+  "id": "p-64xrtm",
+  "notices": [
+    {
+      "date": "2026-04-15",
+      "stage": "plan",
+      "title": "군포대야미 공공주택지구 밖의 사업(전기공급설비 신설 및 이설공사) 보상계획 및 열람..",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=731817&seq=1"
+    },
+    {
+      "date": "2026-07-13",
+      "stage": "negotiation",
+      "title": "군포대야미 공공주택지구 밖의 사업(전기공급설비 신설 및 이설공사) 보상협의 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733002&seq=1"
+    }
+  ],
+  "name": "군포대야미 공공주택지구",
+  "type": "공공주택",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "군포시"
+  }
+}

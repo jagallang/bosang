@@ -1,0 +1,54 @@
+{
+  "id": "p-1mb0be7",
+  "notices": [
+    {
+      "date": "2025-11-14",
+      "stage": "plan",
+      "title": "용인중앙공원 공공지원민간임대주택 공급촉진지구 대토보상계획 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728314&seq=1"
+    },
+    {
+      "date": "2026-02-25",
+      "stage": "plan",
+      "title": "용인중앙공원 보상계획 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=730857&seq=1"
+    },
+    {
+      "date": "2026-05-11",
+      "stage": "negotiation",
+      "title": "용인중앙공원 보상협의 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732248&seq=1"
+    },
+    {
+      "date": "2026-06-08",
+      "stage": "negotiation",
+      "title": "용인중앙공원 공공지원민간임대주택 공급촉진지구 조성사업 보상협의 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732646&seq=1"
+    },
+    {
+      "date": "2026-07-20",
+      "stage": "negotiation",
+      "title": "용인중앙공원 공공지원민간임대주택 공급촉진지구 보상협의공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733138&seq=1"
+    },
+    {
+      "date": "2026-08-12",
+      "stage": "negotiation",
+      "title": "용인중앙공원 공공지원민간임대주택 공급촉진지구 보상협의공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733438&seq=1"
+    }
+  ],
+  "name": "용인중앙공원",
+  "type": "공원",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "용인시"
+  }
+}

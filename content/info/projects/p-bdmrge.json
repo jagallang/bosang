@@ -1,0 +1,33 @@
+{
+  "id": "p-bdmrge",
+  "notices": [
+    {
+      "date": "2025-11-27",
+      "stage": "plan",
+      "title": "광명하안2 공공주택지구 대토보상계획 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728306&seq=1"
+    },
+    {
+      "date": "2026-08-27",
+      "stage": "plan",
+      "title": "광명하안2 공공주택지구 대토보상계획 추가(2차) 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733661&seq=1"
+    },
+    {
+      "date": "2026-11-05",
+      "stage": "plan",
+      "title": "광명하안2 공공주택지구 대토보상계획 추가(3차) 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734900&seq=1"
+    }
+  ],
+  "name": "광명하안2 공공주택지구",
+  "type": "공공주택",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "광명시"
+  }
+}

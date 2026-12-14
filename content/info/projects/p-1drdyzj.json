@@ -1,0 +1,33 @@
+{
+  "id": "p-1drdyzj",
+  "notices": [
+    {
+      "date": "2025-08-20",
+      "stage": "negotiation",
+      "title": "남양주왕숙2 공공주택지구 보상협의 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728342&seq=1"
+    },
+    {
+      "date": "2026-05-20",
+      "stage": "negotiation",
+      "title": "남양주왕숙2 공공주택지구 보상협의 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732400&seq=1"
+    },
+    {
+      "date": "2026-11-16",
+      "stage": "plan",
+      "title": "남양주왕숙2 공공주택지구 생활대책 시행공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=735053&seq=1"
+    }
+  ],
+  "name": "남양주왕숙2 공공주택지구",
+  "type": "공공주택",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "남양주시"
+  }
+}

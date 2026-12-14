@@ -7,6 +7,34 @@
       "title": "지구계획 승인",
       "source": "2026-11-21-gyeonggi.csv",
       "url": "https://biz.sbs.co.kr/amp/article/20000281760"
+    },
+    {
+      "date": "2026-04-30",
+      "stage": "plan",
+      "title": "과천갈현 공공주택지구 보상계획 및 열람 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732030&seq=1"
+    },
+    {
+      "date": "2026-09-28",
+      "stage": "plan",
+      "title": "과천갈현 공공주택지구 대토보상계획 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734197&seq=1"
+    },
+    {
+      "date": "2026-10-22",
+      "stage": "plan",
+      "title": "과천갈현지구 보상계획 추가(2차) 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734652&seq=1"
+    },
+    {
+      "date": "2026-10-22",
+      "stage": "negotiation",
+      "title": "과천갈현 공공주택지구 조성사업 보상협의(공시송달) 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734649&seq=1"
     }
   ],
   "name": "과천갈현 공공주택지구",
@@ -14,5 +42,6 @@
   "region": {
     "sido": "경기도",
     "sigungu": "과천시"
-  }
+  },
+  "operator": "한국토지주택공사"
 }

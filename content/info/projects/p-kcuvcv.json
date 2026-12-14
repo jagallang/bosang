@@ -1,0 +1,26 @@
+{
+  "id": "p-kcuvcv",
+  "notices": [
+    {
+      "date": "2026-06-22",
+      "stage": "plan",
+      "title": "고양탄현 공공주택지구 분묘 개장공고(1차)",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732738&seq=1"
+    },
+    {
+      "date": "2026-08-03",
+      "stage": "plan",
+      "title": "고양탄현 공공주택지구 분묘 개장 공고(2차)",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733199&seq=1"
+    }
+  ],
+  "name": "고양탄현 공공주택지구",
+  "type": "공공주택",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "고양시"
+  }
+}

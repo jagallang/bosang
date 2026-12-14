@@ -1,0 +1,26 @@
+{
+  "id": "p-1oq7c48",
+  "notices": [
+    {
+      "date": "2025-10-01",
+      "stage": "plan",
+      "title": "수원 당수지구 외 도로개설공사 대토보상계획 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728330&seq=1"
+    },
+    {
+      "date": "2025-12-30",
+      "stage": "negotiation",
+      "title": "수원 당수지구 외 도로개설공사 보상협의 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=730201&seq=1"
+    }
+  ],
+  "name": "수원 당수지구 외 도로",
+  "type": "도로",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "수원시"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "p-17vmfm8",
+  "notices": [
+    {
+      "date": "2025-12-01",
+      "stage": "plan",
+      "title": "부천괴안 공공주택지구 분묘개장공고(1차)",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728304&seq=1"
+    },
+    {
+      "date": "2026-01-23",
+      "stage": "plan",
+      "title": "부천괴안 공공주택지구 분묘개장공고(2차)",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=730524&seq=1"
+    }
+  ],
+  "name": "부천괴안 공공주택지구",
+  "type": "공공주택",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "부천시"
+  }
+}

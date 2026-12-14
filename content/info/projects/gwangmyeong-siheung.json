@@ -23,6 +23,13 @@
       "url": "https://www.gh.or.kr/gh/reward-announcement.do?mode=view&articleNo=63947&article.offset=0&articleLimit=10"
     },
     {
+      "date": "2025-08-27",
+      "stage": "plan",
+      "title": "광명시흥 공공주택지구 보상계획 및 열람 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728339&seq=1"
+    },
+    {
       "date": "2026-07-03",
       "stage": "plan",
       "title": "추가 1차 지장물 보상계획 및 열람 공고(GH)",
@@ -35,6 +42,27 @@
       "title": "LH 협의보상 안내문 발송(보상 착수)",
       "source": "2026-11-21-gyeonggi.csv",
       "url": "https://www.fnnews.com/news/202607140859105377"
+    },
+    {
+      "date": "2026-07-31",
+      "stage": "plan",
+      "title": "광명시흥 공공주택지구 2차 보상계획 및 열람 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733307&seq=1"
+    },
+    {
+      "date": "2026-10-28",
+      "stage": "plan",
+      "title": "광명시흥 공공주택지구 보상계획공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734749&seq=1"
+    },
+    {
+      "date": "2026-10-29",
+      "stage": "plan",
+      "title": "광명시흥 공공주택지구 보상계획공고 (정정)",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734829&seq=1"
     }
   ],
   "name": "광명시흥 공공주택지구",
