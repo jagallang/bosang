@@ -10,7 +10,7 @@ const won = (n) => (n !== '' && n != null && Number.isFinite(+n) ? `${Math.round
 const pct = (x) => `${(x * 100).toFixed(1)}%`;
 const today = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 
-// 계산 입력값·공직자 설정은 이 브라우저에만 저장한다 (물건 데이터는 저장하지 않는다)
+// 계산 입력값은 이 브라우저에만 저장한다 (물건 데이터는 저장하지 않는다)
 const PREFS = 'auction:prefs';
 // 금고에서 온 예시 사업지구는 공개 페이지가 없으니 링크하지 않는다
 const ProjectName = ({ p }) => (p.vaultOnly ? <>{p.name}</> : <Link href={`/info/${p.id}/`}>{p.name}</Link>);
@@ -174,8 +174,6 @@ export default function AuctionGate({ projects, ontology }) {
     <section>
       <div className="auc-bar">
         <p className="muted">{data.source} · {rows.length}건 (사업지구 안 {counts.hit} · 같은 시군구 {counts.near}) · {data.sealedAt} 기준</p>
-        <label className="auc-po"><input type="checkbox" checked={!!prefs.publicOfficial}
-          onChange={(e) => setPrefs({ ...prefs, publicOfficial: e.target.checked })} /> 공직자 경고 켜기</label>
         <button type="button" className="btn btn-line sm" onClick={() => { setData(null); setSelKey(null); }}>잠그기</button>
       </div>
       {rows.length === 0 ? <p>물건이 없습니다.</p> : (

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import ProjectTable from '../../components/ProjectTable';
+import InfoBoard from '../../components/InfoBoard';
 import { ontology, summaries, buildDate } from '../../lib/infoData';
 import { articleUrl } from '../../lib/infoModel.mjs';
 import { SITE } from '../../lib/site';
@@ -27,10 +27,11 @@ export default function Info() {
       )}
 
       <div className="h2-row">
-        <h2 className="h2">사업지구</h2>
+        <h2 className="h2">한눈에 보기</h2>
         <Link href="/info/map/" className="btn btn-line sm">지도로 보기</Link>
       </div>
-      <ProjectTable items={items} stageCount={ontology.stages.length} />
+      <InfoBoard items={items} stages={ontology.stages.map(({ id, name, order }) => ({ id, name, order }))}
+        stageCount={ontology.stages.length} today={buildDate()} />
       <p className="note">기준일 {buildDate()}. 고시 원문과 다를 수 있으니 중요한 기한은 사업시행자 공고로 확인하세요.</p>
 
       <h2 className="h2">토지보상 절차</h2>

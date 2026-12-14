@@ -28,12 +28,11 @@ export function calcDefaults(it, saved = {}, today) {
   };
 }
 
-/** 물건 하나의 경고: 지분 → 사업지구 경고(택지·감면·시기·비사업용·공직자) */
+/** 물건 하나의 경고: 지분 → 사업지구 경고(택지·감면·시기·비사업용) */
 export function itemWarnings({ item, hit, ontology, acquireDate, user = {} }) {
   const out = hit
     ? checkWarnings({ project: hit.project, ontology, acquireDate, user })
     : [{ level: 'mid', key: 'no-match', text: '사업지구 매칭이 없어 보상 관련 경고를 낼 수 없습니다.' }];
   if (item.share) out.unshift({ level: 'high', key: 'share', text: '지분 물건입니다. 보상금도 지분만큼만 받고, 공유자 협의·공유물분할 문제가 생길 수 있습니다.' });
-  if (!hit && user.publicOfficial) out.push({ level: 'high', key: 'conflict', text: '공직자는 소속·관련 기관이 하는 사업지구 안의 부동산 보유·매수가 신고 대상일 수 있습니다. 이해충돌방지법과 소속 기관 기준을 먼저 확인하세요.' });
   return out;
 }

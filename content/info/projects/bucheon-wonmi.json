@@ -18,5 +18,9 @@
   "region": {
     "sido": "경기도",
     "sigungu": "부천시"
+  },
+  "outlook": {
+    "text": "보상계획 열람 뒤 단계 미확인",
+    "steps": []
   }
 }

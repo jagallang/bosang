@@ -1,0 +1,36 @@
+{
+  "id": "incheon-guwol2",
+  "notices": [
+    {
+      "date": "2025-12-31",
+      "stage": "designation",
+      "title": "지구계획 승인",
+      "source": "2026-12-14-수도권표",
+      "url": "https://www.fntoday.co.kr/news/articleView.html?idxno=373354"
+    },
+    {
+      "date": "2026-10-12",
+      "stage": "negotiation",
+      "title": "토지·지장물 손실보상 협의 착수",
+      "source": "2026-12-14-수도권표",
+      "url": "https://www.g-enews.com/article/General-News/2026/10/202610121008326819ae5042aca_1"
+    }
+  ],
+  "name": "인천구월2 공공주택지구",
+  "type": "공공주택",
+  "operator": "인천도시공사",
+  "region": {
+    "sido": "인천광역시",
+    "sigungu": "남동구"
+  },
+  "areaM2": 2200000,
+  "outlook": {
+    "text": "연말 보상 목표, 대토보상 신청 11-11까지",
+    "steps": [
+      {
+        "month": "2026-12",
+        "label": "보상 마무리 목표(연말)"
+      }
+    ]
+  }
+}

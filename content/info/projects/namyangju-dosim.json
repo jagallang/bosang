@@ -1,0 +1,25 @@
+{
+  "id": "namyangju-dosim",
+  "notices": [],
+  "name": "남양주도심 신규택지",
+  "type": "공공주택",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "남양주시"
+  },
+  "candidate": {
+    "date": "2026-08-13",
+    "title": "8·13 대책 신규택지 후보지 발표",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148974548"
+  },
+  "outlook": {
+    "text": "지구 지정 전. 2030년 내 착공 목표",
+    "steps": [
+      {
+        "month": "2030-06",
+        "label": "착공 목표(2030년 내)"
+      }
+    ]
+  },
+  "dongs": "와부읍"
+}

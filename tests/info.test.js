@@ -73,3 +73,31 @@ test('실제 데이터 파일 모두 검증 통과', async () => {
     assert.deepEqual(validateProject(JSON.parse(readFileSync(new URL(f, dir))), ontology), [], f);
   }
 });
+
+test('시각화: 지역 필터·단계별 수·일정표', async () => {
+  const { filterByRegion, stageCounts, timelineRows, projectSummary } = await import('../site/lib/infoModel.mjs');
+  const today = '2026-12-14';
+  const a = projectSummary({ id: 'a', name: 'A', region: { sido: '경기도', sigungu: '화성시' },
+    notices: [{ date: '2023-05-01', stage: 'designation', title: '지정' }, { date: '2026-07-01', stage: 'negotiation', title: '협의' }],
+    outlook: { text: 't', steps: [{ month: '2027-12', label: '착공' }] } }, ontology, today);
+  const b = projectSummary({ id: 'b', name: 'B', region: { sido: '대전광역시', sigungu: '유성구' },
+    candidate: { date: '2026-10-29', title: '후보지 발표' } }, ontology, today);
+  assert.equal(b.candidate, true);
+  assert.equal(b.lastNotice.date, '2026-10-29', '후보지는 발표일을 최근 고시로');
+  assert.deepEqual(filterByRegion([a, b], 'capital').map((x) => x.id), ['a']);
+  assert.deepEqual(filterByRegion([a, b], 'local').map((x) => x.id), ['b']);
+  const c = stageCounts([a, b], ontology);
+  assert.equal(c[0].id, 'candidate');
+  assert.equal(c.find((x) => x.id === 'negotiation').count, 1);
+  assert.equal(c.length, ontology.stages.length + 1, '0곳인 단계도 남김');
+  const tl = timelineRows([a, b], today);
+  assert.equal(tl.rows[0].id, 'a', '단계가 나아간 지구가 위');
+  assert.equal(tl.rows[0].hidden, 1, '2024년 전 고시는 축에서 빼고 셈');
+  assert.ok(tl.rows[0].plan[0].x > tl.today && tl.rows[0].plan[0].x <= 1);
+  assert.ok(tl.years.some((y) => y.year === 2027));
+});
+
+test('outlook·candidate 검증', () => {
+  assert.deepEqual(validateProject({ id: 'x', name: 'X', outlook: { steps: [{ month: '2027-7', label: '' }] } }, ontology),
+    ['outlook.steps[0].month 형식(YYYY-MM)', 'outlook.steps[0].label 없음']);
+});

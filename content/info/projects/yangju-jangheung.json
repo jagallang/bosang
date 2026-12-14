@@ -14,5 +14,11 @@
   "region": {
     "sido": "경기도",
     "sigungu": "양주시"
+  },
+  "dongs": "장흥면",
+  "areaM2": 960000,
+  "outlook": {
+    "text": "보상 일정 미확인",
+    "steps": []
   }
 }

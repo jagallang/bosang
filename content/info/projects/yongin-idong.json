@@ -15,5 +15,10 @@
   "region": {
     "sido": "경기도",
     "sigungu": "용인시 처인구"
+  },
+  "dongs": "이동읍",
+  "outlook": {
+    "text": "보상 일정 미확인",
+    "steps": []
   }
 }

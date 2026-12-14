@@ -37,6 +37,7 @@ export function timeline(project) {
 export function projectSummary(project, ontology, today) {
   const stage = currentStage(project, ontology);
   const tl = timeline(project);
+  const cand = !stage && project.candidate ? { ...project.candidate, stage: null } : null;
   return {
     id: project.id,
     name: project.name,
@@ -44,10 +45,17 @@ export function projectSummary(project, ontology, today) {
     operator: project.operator || '',
     sido: project.region?.sido || '',
     sigungu: project.region?.sigungu || '',
+    dongs: project.dongs || '',
+    areaM2: project.areaM2 || null,
     sample: !!project.sample,
+    candidate: !!cand,
     stage: stage ? { id: stage.id, name: stage.name, order: stage.order } : null,
-    lastNotice: tl[0] || null,
+    lastNotice: tl[0] || cand || null,
     nextDeadline: openDeadlines(project, today)[0] || null,
+    notices: tl.map((n) => ({ date: n.date, stage: n.stage, title: n.title })),
+    candidateNotice: cand ? { date: cand.date, title: cand.title } : null,
+    plan: (project.outlook?.steps || []).map((x) => ({ month: x.month, label: x.label })),
+    outlook: project.outlook?.text || '',
   };
 }
 
@@ -100,6 +108,12 @@ export function validateProject(project, ontology) {
     if (!map.has(n.stage)) errors.push(`notices[${i}].stage 알 수 없음: ${n.stage}`);
     if (n.period && n.period.from > n.period.to) errors.push(`notices[${i}].period 시작이 끝보다 늦음`);
   }
+  if (project.candidate && !/^\d{4}-\d{2}-\d{2}$/.test(project.candidate.date || '')) errors.push('candidate.date 형식');
+  for (const [i, x] of (project.outlook?.steps || []).entries()) {
+    if (!/^\d{4}-\d{2}$/.test(x.month || '')) errors.push(`outlook.steps[${i}].month 형식(YYYY-MM)`);
+    if (!x.label) errors.push(`outlook.steps[${i}].label 없음`);
+  }
+  if (project.areaM2 != null && !(project.areaM2 > 0)) errors.push('areaM2는 양수');
   return errors;
 }
 
@@ -120,4 +134,64 @@ export function sigunguOfAddress(address, sido) {
   const out = [];
   for (const w of t.split(/\s+/)) { if (/(시|군|구)$/.test(w)) out.push(w); else break; }
   return out.join(' ') || null;
+}
+
+// ── 시각화 ────────────────────────────────────────────
+
+/** 수도권: 서울·경기·인천 */
+export const CAPITAL_SIDO = ['서울특별시', '경기도', '인천광역시'];
+
+/** 지역 필터: '' 전체, 'capital' 수도권, 'local' 지방, 그 밖은 시·도 이름 */
+export function filterByRegion(items, region) {
+  if (!region) return items;
+  if (region === 'capital') return items.filter((i) => CAPITAL_SIDO.includes(i.sido));
+  if (region === 'local') return items.filter((i) => !CAPITAL_SIDO.includes(i.sido));
+  return items.filter((i) => i.sido === region);
+}
+
+/** 단계별 지구 수: 후보지 + 법정 단계 순서. 0곳인 단계도 남긴다 */
+export function stageCounts(items, ontology) {
+  const rows = [{ id: 'candidate', name: '후보지 발표', items: [] },
+    ...ontology.stages.map((s) => ({ id: s.id, name: s.name, items: [] }))];
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  for (const i of items) {
+    const key = i.stage ? i.stage.id : i.candidate ? 'candidate' : null;
+    if (key && byId.has(key)) byId.get(key).items.push(i.name);
+  }
+  return rows.map((r) => ({ ...r, count: r.items.length }));
+}
+
+const monthIdx = (ym) => { const [y, m] = ym.split('-').map(Number); return y * 12 + (m - 1); };
+const dayIdx = (d) => monthIdx(d.slice(0, 7)) + (Number(d.slice(8, 10)) - 1) / 31;
+
+/**
+ * 일정표: 지구별 실제 고시(점)와 예정 일정(속 빈 표시)을 한 축에 놓는다.
+ * from 이전 고시는 축에서 빼고 hidden으로 센다. 위치 x는 0~1.
+ */
+export function timelineRows(items, today, { from = '2024-01' } = {}) {
+  const start = monthIdx(from);
+  const ranked = items.map((i) => {
+    const facts = [...(i.notices || []), ...(i.candidateNotice ? [i.candidateNotice] : [])];
+    return { i, facts, plan: i.plan || [] };
+  }).filter((r) => r.facts.length || r.plan.length);
+  let end = dayIdx(today) + 6;
+  for (const r of ranked) for (const p of r.plan) end = Math.max(end, monthIdx(p.month) + 6);
+  end = Math.ceil((end + 1) / 12) * 12; // 연말까지
+  const x = (v) => Math.min(1, Math.max(0, (v - start) / (end - start)));
+  const order = (r) => (r.i.stage ? r.i.stage.order : r.i.candidate ? 0 : -1);
+  const rows = ranked.sort((a, b) => order(b) - order(a)
+    || ((b.i.lastNotice?.date || '') > (a.i.lastNotice?.date || '') ? 1 : -1))
+    .map(({ i, facts, plan }) => {
+      const shown = facts.filter((n) => dayIdx(n.date) >= start);
+      return {
+        id: i.id, name: i.name, region: `${i.sido} ${i.sigungu}`.trim(),
+        stage: i.stage ? i.stage.name : i.candidate ? '후보지 발표' : '',
+        facts: shown.map((n) => ({ x: x(dayIdx(n.date)), date: n.date, title: n.title, stage: n.stage || 'candidate' })),
+        hidden: facts.length - shown.length,
+        plan: plan.map((p) => ({ x: x(monthIdx(p.month) + 0.5), month: p.month, label: p.label })),
+      };
+    });
+  const years = [];
+  for (let y = Math.ceil(start / 12); y * 12 < end; y++) years.push({ year: y, x: x(y * 12) });
+  return { rows, years, today: x(dayIdx(today)) };
 }

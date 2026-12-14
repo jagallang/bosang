@@ -1,22 +1,11 @@
 'use client';
-import { useMemo, useState } from 'react';
 import Link from 'next/link';
 
-/** 지구 목록 + 시·도 필터 */
+/** 지구 목록. 지역 필터는 위(InfoBoard)에서 건다 */
 export default function ProjectTable({ items, stageCount }) {
-  const sidos = useMemo(() => [...new Set(items.map((i) => i.sido).filter(Boolean))].sort(), [items]);
-  const [sido, setSido] = useState('');
-  const rows = sido ? items.filter((i) => i.sido === sido) : items;
-
+  const rows = items;
   return (
     <div>
-      <div className="filter">
-        <label htmlFor="sido">지역</label>
-        <select id="sido" value={sido} onChange={(e) => setSido(e.target.value)}>
-          <option value="">전체 ({items.length})</option>
-          {sidos.map((s) => <option key={s} value={s}>{s} ({items.filter((i) => i.sido === s).length})</option>)}
-        </select>
-      </div>
       <div className="table-wrap">
         <table className="table projects">
           <thead>
@@ -29,7 +18,7 @@ export default function ProjectTable({ items, stageCount }) {
                   <Link href={`/info/${p.id}/`} className="prj-name">{p.name}</Link>
                   <span className="prj-sub">{[p.type, p.operator].filter(Boolean).join(' · ')}{p.sample && <span className="badge-sample">예시</span>}</span>
                 </td>
-                <td>{p.sido} {p.sigungu}</td>
+                <td>{p.sido} {p.sigungu}{p.dongs && <span className="prj-sub">{p.dongs}</span>}</td>
                 <td>
                   {p.stage ? (
                     <span className="stage-cell">
@@ -38,7 +27,7 @@ export default function ProjectTable({ items, stageCount }) {
                       </span>
                       {p.stage.name}
                     </span>
-                  ) : '—'}
+                  ) : p.candidate ? <span className="stage-cell">후보지 발표</span> : '—'}
                 </td>
                 <td>{p.nextDeadline ? <span className="dday">D-{p.nextDeadline.daysLeft} <small>{p.nextDeadline.title}</small></span> : '—'}</td>
                 <td className="num">{p.lastNotice?.date || '—'}</td>
