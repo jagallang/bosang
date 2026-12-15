@@ -6,7 +6,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ADAPTERS } from './adapters.mjs';
-import { mergeInto, rowToNotice } from './merge.mjs';
+import { mergeInto, rowToNotice, resolveId } from './merge.mjs';
 import { validateProject, normalizePnu, normalizeAddress, sigunguOfAddress } from '../../site/lib/infoModel.mjs';
 import { infoDir, isDemo } from './lib/paths.mjs';
 import { parseCsv } from './merge.mjs';
@@ -22,12 +22,15 @@ const load = () => Object.fromEntries(readdirSync(DIR).filter((f) => f.endsWith(
   .map((f) => { const p = JSON.parse(readFileSync(join(DIR, f), 'utf8')); return [p.id, p]; }));
 
 const projects = load();
+// 같은 사업이 두 id로 들어온 것을 합친 기록. 옛 id로 오는 행은 남긴 id에 합친다
+const ALIASES = existsSync(join(INFO, 'aliases.json')) ? JSON.parse(readFileSync(join(INFO, 'aliases.json'), 'utf8')) : {};
 if (!process.argv.includes('--check')) {
   for (const a of ADAPTERS(INFO).filter((x) => x.enabled())) {
     try {
       const rows = await a.fetch();
       for (const r of rows) {
         const item = rowToNotice(r);
+        item.projectId = resolveId(item.projectId, ALIASES);
         projects[item.projectId] = mergeInto(projects[item.projectId], item);
       }
       console.log(`${a.name}: ${rows.length}건`);

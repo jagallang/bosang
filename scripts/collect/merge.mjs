@@ -54,3 +54,10 @@ export function mergeInto(project, { projectId, meta, notice }) {
   p.notices.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   return p;
 }
+
+/** 별칭 따라가기: 합쳐진 옛 id → 남긴 id (content/info/aliases.json). 고리가 있으면 몇 번 뒤 멈춘다 */
+export function resolveId(id, aliases = {}) {
+  let cur = id;
+  for (let i = 0; i < 5 && aliases[cur] && !String(cur).startsWith('_'); i++) cur = aliases[cur];
+  return cur;
+}
