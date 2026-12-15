@@ -6,3 +6,4 @@ Disallow: /gongmae/
 Disallow: /market/
 Disallow: /invest/
 
+Sitemap: https://www.cqcl.kr/bosang/preview/sitemap.xml
