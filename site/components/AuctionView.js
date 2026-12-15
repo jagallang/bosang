@@ -1,9 +1,10 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { currentStage, openDeadlines, untilText } from '../lib/infoModel.mjs';
+import { currentStage, openDeadlines, untilText, recognitionCheck, PHASE_TEXT, RECOGNITION_CONFIDENCE } from '../lib/infoModel.mjs';
 import { investmentReturn, maxBidFor } from '../lib/auctionCalc.mjs';
 import { matchItems, itemWarnings, calcDefaults } from '../lib/auctionView.mjs';
+import { analyzeLand } from '../lib/landAnalysis.mjs';
 
 const won = (n) => (n !== '' && n != null && Number.isFinite(+n) ? `${Math.round(+n).toLocaleString('ko-KR')}원` : '—');
 const pct = (x) => `${(x * 100).toFixed(1)}%`;
@@ -51,6 +52,47 @@ function Zoning({ it }) {
   );
 }
 
+/** 사업인정고시일과 취득 예정일 비교 한 줄 */
+export function RecognitionLine({ project, acquireDate, ontology }) {
+  const rc = recognitionCheck(project, acquireDate, ontology);
+  const r = rc.rec;
+  const when = r.kind === 'candidate' ? '아직 지구 지정 전(후보지)'
+    : r.label ? <>{r.url ? <a href={r.url} target="_blank" rel="noopener">{r.label}</a> : r.label} <small>({RECOGNITION_CONFIDENCE[r.confidence]})</small></> : '미확인';
+  const relief = rc.relief === true ? '충족' : rc.relief === false ? `미충족 (${rc.reliefBy}까지 취득해야 함)` : '판단 불가';
+  return (
+    <div className="rec-line">
+      사업인정고시일: {when}
+      {acquireDate && <><br />취득 예정일 {acquireDate} 기준: <b className={`rec-phase ${rc.phase}`}>{PHASE_TEXT[rc.phase]}</b> · 양도세 감면 2년 요건 {relief}</>}
+      {r.note && <><br /><small className="muted">{r.note}</small></>}
+    </div>
+  );
+}
+
+const STATUS_TEXT = { ok: '확인됨', warn: '주의', todo: '직접 확인' };
+
+/** 단계별 토지 분석 카드 (계산은 lib/landAnalysis.mjs) */
+export function LandSteps({ steps }) {
+  return (
+    <ol className="land-steps">
+      {steps.map((s) => (
+        <li key={s.id} className={`land-step ${s.status}`}>
+          <div className="land-step-head">
+            <span className="land-step-no">{s.no}</span>
+            <b>{s.title}</b>
+            <span className={`land-step-tag ${s.status}`}>{STATUS_TEXT[s.status]}</span>
+          </div>
+          <p className="land-step-sum">{s.summary}</p>
+          {s.findings.length > 0 && <ul className="land-step-list">{s.findings.map((t, i) => <li key={i}>{t}</li>)}</ul>}
+          {s.todo.length > 0 && <ul className="land-step-todo">{s.todo.map((t, i) => <li key={i}>{t}</li>)}</ul>}
+          {s.links.length > 0 && (
+            <p className="land-step-links">{s.links.map((l, i) => <a key={i} href={l.url} target="_blank" rel="noopener">{l.label}</a>)}</p>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function Detail({ m, ontology, prefs, setPrefs }) {
   const { it, hits, near } = m;
   const hit = hits[0] || null;
@@ -88,6 +130,7 @@ function Detail({ m, ontology, prefs, setPrefs }) {
         <div className="auc-match">
           <b><ProjectName p={hit.project} /></b> ({hit.by === 'pnu' ? 'PNU 일치' : '지번 일치'})<br />
           현재 단계: {stage ? stage.name : '정보 없음'}{dl ? ` · ${dl.title} 열람 마감 ${untilText(dl.period?.to)}` : ''}
+          <RecognitionLine project={hit.project} acquireDate={f.acquireDate} ontology={ontology} />
         </div>
       ) : near.length ? (
         <div className="auc-match near">
@@ -96,6 +139,9 @@ function Detail({ m, ontology, prefs, setPrefs }) {
         </div>
       ) : <p className="muted">등록된 사업지구 필지와 맞는 것이 없습니다. 사업지구에 필지(PNU)를 추가하면 매칭됩니다.</p>}
 
+      <h3>단계별 토지 분석</h3>
+      <p className="muted">토지이음부터 출구까지 순서대로 봅니다. '직접 확인'은 링크를 열어 사람이 확인할 것입니다. 절차 설명은 <Link href="/info/analysis/">토지 분석 절차</Link>.</p>
+      <LandSteps steps={analyzeLand({ item: it, hit, near, acquireDate: f.acquireDate, ontology })} />
       <Zoning it={it} />
 
       <h3>수익 계산</h3>

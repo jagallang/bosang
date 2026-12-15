@@ -42,7 +42,8 @@ export async function annotateItems(items, opts, { delayMs = 200, log = () => {}
     if (!it.pnu || it.pnu.length !== 19) continue;
     try {
       const z = judgeZones(await fetchLandUse(it.pnu, opts));
-      it.zoning = { checkedAt: new Date().toISOString().slice(0, 10), strong: z.strong, other: z.other, total: z.all.length };
+      it.zoning = { checkedAt: new Date().toISOString().slice(0, 10), strong: z.strong, other: z.other, total: z.all.length,
+        zones: z.all.map(({ name, relation }) => ({ name, relation })) }; // 용도지역까지 전부 (단계별 분석 1·2단계)
       ok++;
     } catch (e) { it.zoning = { error: e.message }; fail++; }
     if (delayMs) await new Promise((r) => setTimeout(r, delayMs));

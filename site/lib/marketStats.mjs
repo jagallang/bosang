@@ -11,6 +11,9 @@ export const SIDO = {
 const SHORT = new Set(Object.values(SIDO));
 export const CAPITAL = ['서울', '경기', '인천'];
 
+import { classifyZones, zonesOf, permitStatus } from './landAnalysis.mjs';
+import { recognitionCheck } from './infoModel.mjs';
+
 /** '경기도' · '경기' → '경기'. 모르면 '' */
 export function sidoShort(w) {
   w = String(w || '').trim();
@@ -48,7 +51,7 @@ export function projectRegions(projects) {
 /** 사업지구 필지 PNU → 사업 이름 (필지 일치 가점) */
 export function projectParcels(projects) {
   const out = new Map();
-  for (const p of projects || []) for (const x of p.parcels || []) if (x.pnu) out.set(String(x.pnu), p.name);
+  for (const p of projects || []) for (const x of p.parcels || []) if (x.pnu) out.set(String(x.pnu), p);
   return out;
 }
 
@@ -80,6 +83,9 @@ export const DEFAULT_WEIGHTS = {
   lastYear: 3,             // 작년 공고
   manyFails: 20,           // 유찰이 이 횟수 이상이면 경고
   oldNoticeYears: 2,       // 공고가 이 햇수보다 오래되면 경고
+  planFacility: 15,        // 도시계획시설 결정이 걸린 땅(시설 사업 때 수용·보상 대상)
+  preRecognition: 10,      // 사업인정고시 전에 취득(감면 2년·권리 여지)
+  permitZone: 5,           // 토지거래허가구역 안(일반 매수 경쟁이 적음)
 };
 
 /** 1억 이상은 '9.1억', 미만은 '3,120만' */
@@ -90,7 +96,7 @@ export const wonShort = (n) => (n >= 1e8 ? `${(n / 1e8).toLocaleString('ko-KR', 
  * 이유는 점수에 들어간 항목마다 한 문장. 경고(지분·유찰 많음·오래된 공고)는 점수를 깎지 않고 그대로 보여 준다.
  * 후보가 아니면 null (율이 기준보다 높음, 감정가 없음, 시험 물건, 지목 모름).
  */
-export function scoreItem(it, { year, projectsHere = [], parcelProject = null, weights = {} }) {
+export function scoreItem(it, { year, projectsHere = [], parcelProject = null, project = null, today = '', weights = {} }) {
   const w = { ...DEFAULT_WEIGHTS, ...weights, kind: { ...DEFAULT_WEIGHTS.kind, ...(weights.kind || {}) } };
   const r = ratioOf(it);
   if (r == null || r > w.maxRatio || !(+it.appraisal > 0) || isTest(it) || BAD_KIND.has(kind(it))) return null;
@@ -101,6 +107,19 @@ export function scoreItem(it, { year, projectsHere = [], parcelProject = null, w
   if (parcelProject) add(w.parcelHit, `사업지구 필지 일치: ${parcelProject}`);
   else if (projectsHere.length) add(w.sameSigungu, `같은 시군구에 사업지구 ${projectsHere.length}곳: ${projectsHere.slice(0, 2).join(', ')}${projectsHere.length > 2 ? ' 등' : ''}`);
   add(w.kind[kind(it)] || 0, `지목 ${kind(it)}`);
+  const zs = zonesOf(it);
+  const fac = zs ? classifyZones(zs).facility : [];
+  if (fac.length) add(w.planFacility, `도시계획시설 결정: ${fac.slice(0, 2).join(', ')} — 시설 사업 때 수용·보상 대상`);
+  if (project) {
+    const when = it.saleDate || it.bidEnd || today;
+    const rc = recognitionCheck(project, when);
+    if (rc.phase === 'before') add(w.preRecognition, `${project.name} 사업인정 전 취득(${rc.rec.label || '지구 지정 전'})`);
+    const ps = permitStatus(project, when);
+    if (ps.state === 'in') {
+      add(w.permitZone, `토지거래허가구역 안(${ps.zone.name}) — 일반 매수 경쟁이 적음`);
+      warnings.push('허가구역: 되팔 때 매수자가 허가를 받아야 함. 공매는 종류별 허가 면제 여부를 공고문으로 확인');
+    }
+  }
   const y = Number(String(it.noticeDate || '').slice(0, 4));
   if (y >= year) add(w.thisYear, `${y}년 공고`);
   else if (y === year - 1) add(w.lastYear, `${y}년 공고`);
@@ -128,7 +147,8 @@ export function buildGongmae(items, projects, { today = new Date().toISOString()
     const key = `${sido} ${sigungu}`;
     if (!groups.has(key)) groups.set(key, { sido, sigungu, items: [] });
     groups.get(key).items.push(it);
-    const s = scoreItem(it, { year, projectsHere: proj.get(key) || [], parcelProject: (it.pnu && parcels.get(String(it.pnu))) || null, weights });
+    const pp = (it.pnu && parcels.get(String(it.pnu))) || null;
+    const s = scoreItem(it, { year, projectsHere: proj.get(key) || [], parcelProject: pp?.name || null, project: pp, today, weights });
     if (s) {
       const r = ratioOf(it);
       if (proj.has(key)) linked++;

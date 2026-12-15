@@ -678,3 +678,35 @@ p { margin: 0; }
 .iv-tabs [role="tab"] { font: inherit; font-size: 15px; font-weight: 600; padding: 9px 16px; border: 0; border-bottom: 3px solid transparent; background: none; cursor: pointer; color: var(--muted); }
 .iv-tabs [role="tab"][aria-selected="true"] { color: #1c2740; border-bottom-color: #b23a3a; }
 .iv-lock { margin-left: auto; }
+
+/* 사업인정 기준일 */
+.recog-dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: .5rem 0; }
+.recog-dl dt { font-weight: 600; }
+.recog-dl dd { margin: 0; }
+.rec-badge { display: inline-block; margin-left: .5rem; padding: 0 .45rem; border-radius: 999px; font-size: .78em; border: 1px solid currentColor; }
+.rec-official { color: #1f6b3a; }
+.rec-news { color: #8a5a00; }
+.rec-unknown { color: #777; }
+.rec-line { margin-top: .4rem; }
+.rec-phase.before { color: #1f6b3a; }
+.rec-phase.after { color: #b3261e; }
+.rec-phase.unknown { color: #777; }
+@media (max-width: 640px) { .recog-dl { grid-template-columns: 1fr; } .recog-dl dt { margin-top: .4rem; } }
+.projects td.num .prj-sub { display: block; font-size: .8em; }
+
+/* 단계별 토지 분석 */
+.land-steps { list-style: none; padding: 0; margin: .5rem 0 1.2rem; display: grid; gap: .6rem; }
+.land-step { border: 1px solid var(--line, #ddd); border-left-width: 4px; border-radius: 6px; padding: .6rem .8rem; }
+.land-step.ok { border-left-color: #1f6b3a; }
+.land-step.warn { border-left-color: #b23a3a; }
+.land-step.todo { border-left-color: #b08d3c; }
+.land-step-head { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.land-step-no { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #1c2740; color: #fff; font-size: .8rem; }
+.land-step-tag { margin-left: auto; font-size: .78rem; padding: 0 .45rem; border-radius: 999px; border: 1px solid currentColor; }
+.land-step-tag.ok { color: #1f6b3a; } .land-step-tag.warn { color: #b23a3a; } .land-step-tag.todo { color: #8a6a1f; }
+.land-step-sum { margin: .3rem 0; }
+.land-step-list, .land-step-todo { margin: .2rem 0 .2rem 1.1rem; padding: 0; font-size: .92rem; }
+.land-step-todo li::marker { content: '□ '; }
+.land-step-links { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .3rem 0 0; font-size: .9rem; }
+.plan-links { margin: .4rem 0 0 1.1rem; padding: 0; } .plan-links li { margin: .25rem 0; }
+.steps-doc ol > li { margin: .8rem 0; } .steps-doc h3 { margin: 0 0 .2rem; font-size: 1.05rem; }

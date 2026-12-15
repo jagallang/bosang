@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { allProjects, ontology, buildDate } from '../../../lib/infoData';
-import { untilText, currentStage, openDeadlines, timeline, stageMap, articleUrl } from '../../../lib/infoModel.mjs';
+import { untilText, currentStage, openDeadlines, timeline, stageMap, articleUrl, recognitionOf, RECOGNITION_CONFIDENCE } from '../../../lib/infoModel.mjs';
+import { permitStatus, PERMIT_TEXT, ordinanceUrl, EUM_LAND, EUM_GOSI } from '../../../lib/landAnalysis.mjs';
 import { SITE } from '../../../lib/site';
 
 export const dynamicParams = false;
@@ -27,6 +28,9 @@ export default async function ProjectPage({ params }) {
   const stage = currentStage(p, ontology);
   const deadlines = openDeadlines(p, today);
   const smap = stageMap(ontology);
+  const rec = recognitionOf(p, ontology);
+  const ps = permitStatus(p, today);
+  const city = (p.region?.sigungu || '').split(/[·,]/)[0].trim().split(' ')[0];
   const meta = [`${p.region?.sido || ''} ${p.region?.sigungu || ''}`.trim(), p.type, p.operator,
     p.areaM2 ? `${(p.areaM2 / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}ha` : ''].filter(Boolean);
 
@@ -66,6 +70,48 @@ export default async function ProjectPage({ params }) {
           {p.outlook && <p className="note">예정 일정은 보도·계획 기준이며 바뀔 수 있습니다.</p>}
         </section>
       )}
+
+      <section className="recog">
+        <h2 className="h2">사업인정 기준일</h2>
+        {rec.kind === 'candidate' ? (
+          <p>아직 지구 지정 전입니다. 지금 사는 땅은 <strong>사업인정 전</strong> 취득이 됩니다. 지정 고시일보다 2년 이상 앞서 취득해야 양도세 감면(조특법 제77조) 요건을 채웁니다.</p>
+        ) : (
+          <dl className="recog-dl">
+            <dt>사업인정고시일</dt>
+            <dd>
+              {rec.label ? (rec.url ? <a href={rec.url} target="_blank" rel="noopener">{rec.label}</a> : rec.label) : '미확인'}
+              {rec.notice && <> · {rec.notice}</>}
+              <span className={`rec-badge rec-${rec.confidence}`}>{RECOGNITION_CONFIDENCE[rec.confidence]}</span>
+            </dd>
+            {rec.basis && <><dt>근거</dt><dd>{rec.basis}</dd></>}
+            {rec.hearing && <><dt>주민 의견청취 공고</dt><dd>{rec.hearing} — 공공주택지구는 보상액 산정 기준이 이 날로 당겨질 수 있습니다(공공주택특별법 제27조제5항).</dd></>}
+            {rec.note && <><dt>참고</dt><dd>{rec.note}</dd></>}
+          </dl>
+        )}
+        <p className="note">이 날보다 먼저 산 땅은 &lsquo;사업인정 전&rsquo;, 이후에 산 땅은 &lsquo;사업인정 후&rsquo; 취득입니다. 사업인정 후 취득이면 보상 기준 공시지가가 고정되고, 양도세 감면(고시일부터 거슬러 2년 이전 취득)과 이주·대토 권리를 대개 받지 못합니다. 이주대책·대토 자격 기준일은 사업마다 다르니 공고문으로 확인하세요.</p>
+      </section>
+
+      <section className="recog">
+        <h2 className="h2">토지거래허가구역</h2>
+        <dl className="recog-dl">
+          <dt>{today} 기준</dt>
+          <dd>{PERMIT_TEXT[ps.state]}{ps.zone?.confidence && ps.zone.confidence !== 'unknown' && <span className={`rec-badge rec-${ps.zone.confidence}`}>{RECOGNITION_CONFIDENCE[ps.zone.confidence]}</span>}</dd>
+          {ps.zone?.name && <><dt>구역</dt><dd>{ps.zone.url ? <a href={ps.zone.url} target="_blank" rel="noopener">{ps.zone.name}</a> : ps.zone.name}{ps.zone.notice && <> · {ps.zone.notice}</>}</dd></>}
+          {(ps.zone?.from || ps.zone?.to) && <><dt>기간</dt><dd>{ps.zone.from || '시작일 미확인'} ~ {ps.zone.to || '끝 미확인'}</dd></>}
+          {ps.zone?.note && <><dt>참고</dt><dd>{ps.zone.note}</dd></>}
+        </dl>
+        <p className="note">허가구역 안 땅은 일반 매매에 시·군·구청장 허가가 필요합니다. 법원 경매는 허가 규정이 적용되지 않습니다(부동산거래신고법 제14조제2항). 공매는 종류별로 공고문을 확인하세요. 필지가 구역 안인지는 토지이음에서 확인합니다.</p>
+      </section>
+
+      <section className="recog">
+        <h2 className="h2">계획·조례 확인</h2>
+        <ul className="plan-links">
+          <li><a href={EUM_LAND} target="_blank" rel="noopener">토지이음 토지이용계획 열람</a> — 필지 주소로 용도지역·지역지구·행위제한·근거 조례 조문</li>
+          <li><a href={EUM_GOSI} target="_blank" rel="noopener">토지이음 고시정보</a> — {city || '해당 시·군'} 도시·군기본계획·관리계획 결정 고시</li>
+          {city && <li><a href={ordinanceUrl(`${city} 도시계획 조례`)} target="_blank" rel="noopener">{city} 도시계획 조례</a> · <a href={ordinanceUrl(`${city} 건축 조례`)} target="_blank" rel="noopener">{city} 건축 조례</a> (국가법령정보센터)</li>}
+          <li><Link href="/info/analysis/">토지 분석 절차</Link> — 단계별로 무엇을 보는지</li>
+        </ul>
+      </section>
 
       <h2 className="h2">보상 단계</h2>
       <ol className="stepper">

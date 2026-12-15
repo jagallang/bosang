@@ -169,7 +169,10 @@
       "thisYear": 5,
       "lastYear": 3,
       "manyFails": 20,
-      "oldNoticeYears": 2
+      "oldNoticeYears": 2,
+      "planFacility": 15,
+      "preRecognition": 10,
+      "permitZone": 5
     }
   }
 }
