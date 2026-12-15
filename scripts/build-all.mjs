@@ -3,7 +3,8 @@
 import { execSync } from 'node:child_process';
 import { cpSync, rmSync, mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadWebConfig, injectAppConfig } from './lib/webConfig.mjs';
-import { assertNoAuctionItems } from './lib/distGuard.mjs';
+import { assertNoAuctionItems, ADMIN_OPEN_FILES } from './lib/distGuard.mjs';
+import { adminOpen } from './lib/adminPublish.mjs';
 import { writeVault } from './lib/auctionVault.mjs';
 import { writeGongmaeVault } from './lib/gongmaeVault.mjs';
 import { writeMarketVault } from './lib/marketVault.mjs';
@@ -47,9 +48,12 @@ if (web) {
 for (const bad of ['tools', 'content', 'demo', join('app', 'data', 'questions.json')]) {
   if (existsSync(join(dist, bad))) throw new Error(`배포본에 들어가면 안 되는 경로: ${bad}`);
 }
-assertNoAuctionItems(dist);
-// 검사 뒤에 넣는다: 금고는 암호문뿐이다
-await writeVault(root, dist, process.env.AUCTION_PASSWORD);
-await writeGongmaeVault(root, dist, process.env.AUCTION_PASSWORD);
-await writeMarketVault(root, dist, process.env.AUCTION_PASSWORD);
+// 관리자 자료: publish.adminOpen이면 평문 data.json(잠금 없음), 아니면 금고 vault.json(암호문)
+const open = adminOpen(root);
+if (open) console.log('ℹ publish.adminOpen = true → 보상투자 자료를 잠금 없이 공개합니다(개발 중, 카드 #7)');
+await writeVault(root, dist, process.env.AUCTION_PASSWORD, { open });
+await writeGongmaeVault(root, dist, process.env.AUCTION_PASSWORD, { open });
+await writeMarketVault(root, dist, process.env.AUCTION_PASSWORD, { open });
+// 다 넣은 뒤 검사한다. 평문 관리자 자료는 adminOpen일 때만 허용 목록으로 통과
+assertNoAuctionItems(dist, { allow: open ? ADMIN_OPEN_FILES : [] });
 console.log('✓ dist/ 준비 완료 — 사이트 / , 학습앱 /app/');

@@ -1,7 +1,7 @@
 // 빌드 때 보상공매 화면 자료(온비드·금융위 공매 물건 + 온비드 통계)를 비밀번호로 암호화해 dist/gongmae/vault.json에 넣는다
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { seal } from '../../site/lib/vault.mjs';
+import { writeAdmin } from './adminPublish.mjs';
 import { parseSimpleCsv } from '../../site/lib/gongmaeStats.mjs';
 import { cleanItemText } from '../collect/lib/mojibake.mjs';
 
@@ -30,11 +30,10 @@ export function gongmaeData(root) {
   return data;
 }
 
-export async function writeGongmaeVault(root, dist, password, { log = console.log } = {}) {
-  if (!password) { log('ℹ AUCTION_PASSWORD 없음 → 보상공매도 아무도 못 엽니다'); return null; }
+export async function writeGongmaeVault(root, dist, password, { log = console.log, open = false } = {}) {
+  if (!open && !password) { log('ℹ AUCTION_PASSWORD 없음 → 보상공매도 아무도 못 엽니다'); return null; }
   const data = gongmaeData(root);
-  mkdirSync(join(dist, 'gongmae'), { recursive: true });
-  writeFileSync(join(dist, 'gongmae', 'vault.json'), JSON.stringify(await seal(data, password)));
-  log(`✓ 보상공매 금고: 물건 ${data.items.length}건 · 통계 ${data.stats.use.length + data.stats.region.length + data.stats.monthly.length}행 암호화`);
+  await writeAdmin(dist, 'gongmae', data, { open, password });
+  log(`✓ 보상공매 ${open ? '공개(잠금 없음)' : '금고'}: 물건 ${data.items.length}건 · 통계 ${data.stats.use.length + data.stats.region.length + data.stats.monthly.length}행${open ? '' : ' 암호화'}`);
   return data;
 }

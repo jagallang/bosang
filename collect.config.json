@@ -174,5 +174,9 @@
       "preRecognition": 10,
       "permitZone": 5
     }
+  },
+  "publish": {
+    "_doc": "adminOpen: true면 보상투자(경매·공매·시장) 자료를 잠금 없이 공개(개발 중 미리보기, 카드 #7). false면 AUCTION_PASSWORD 금고로 잠금",
+    "adminOpen": true
   }
 }

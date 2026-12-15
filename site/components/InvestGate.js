@@ -3,6 +3,7 @@
  * 보상투자 (관리자 전용) — 비밀번호를 한 번만 넣으면 보상경매·보상공매·시장 세 금고(vault.json)를 함께 연다.
  * 금고 파일은 빌드 때 dist/auction/, dist/gongmae/, dist/market/에 따로 만들어진다(같은 비밀번호).
  * 연 자료는 이 화면의 메모리에만 있다(저장하지 않음). 새로고침하거나 '잠그기'를 누르면 다시 비밀번호를 넣는다.
+ * 공개 모드(collect.config.json publish.adminOpen, 카드 #7): 빌드가 평문 data.json을 내보내면 비밀번호 없이 바로 연다.
  */
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -20,6 +21,26 @@ export default function InvestGate({ projects, ontology }) {
   const [msg, setMsg] = useState('');
   const [vaults, setVaults] = useState(null); // { auction, gongmae, market } — 없는 금고는 null
   const [tab, setTab] = useState('auction');
+  const [openMode, setOpenMode] = useState(null); // null 확인 중 · true 공개 자료 있음 · false 잠금
+
+  // 공개 모드면 data.json이 있다 → 비밀번호 없이 바로 연다
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const got = {};
+      await Promise.all(TABS.map(async ([k]) => {
+        try {
+          const r = await fetch(`${BASE}/${k}/data.json`, { cache: 'no-store' });
+          got[k] = r.ok ? await r.json() : null;
+        } catch { got[k] = null; }
+      }));
+      if (!alive) return;
+      const any = TABS.some(([k]) => got[k]);
+      setOpenMode(any);
+      if (any) setVaults(got);
+    })();
+    return () => { alive = false; };
+  }, []);
 
   // 주소의 #auction · #gongmae · #market 으로 탭을 고른다 (예전 주소에서 넘어올 때)
   useEffect(() => {
@@ -50,6 +71,7 @@ export default function InvestGate({ projects, ontology }) {
     finally { setBusy(false); }
   };
 
+  if (openMode === null) return <p className="muted">자료를 확인하는 중입니다.</p>;
   if (!vaults) return (
     <aside className="callout gate">
       <h3>관리자 전용</h3>
@@ -72,8 +94,9 @@ export default function InvestGate({ projects, ontology }) {
         {TABS.map(([k, t]) => (
           <button key={k} type="button" role="tab" id={`iv-tab-${k}`} aria-selected={tab === k} aria-controls={`iv-${k}`} onClick={() => go(k)}>{t}</button>
         ))}
-        <button type="button" className="btn btn-line sm iv-lock" onClick={() => setVaults(null)}>잠그기</button>
+        {!openMode && <button type="button" className="btn btn-line sm iv-lock" onClick={() => setVaults(null)}>잠그기</button>}
       </div>
+      {openMode && <p className="note iv-open">개발 중 미리보기라 잠금 없이 공개하고 있습니다. 나중에 관리자 비밀번호로 다시 잠급니다.</p>}
       {/* 탭을 바꿔도 각 화면의 선택·필터가 남도록 셋 다 그려 두고 숨긴다 */}
       <section id="iv-auction" role="tabpanel" aria-labelledby="iv-tab-auction" hidden={tab !== 'auction'}>
         {vaults.auction ? <AuctionView data={vaults.auction} projects={projects} ontology={ontology} /> : missing('보상경매')}
@@ -84,6 +107,7 @@ export default function InvestGate({ projects, ontology }) {
       <section id="iv-market" role="tabpanel" aria-labelledby="iv-tab-market" hidden={tab !== 'market'}>
         {vaults.market ? <MarketView data={vaults.market} /> : missing('시장 대시보드')}
       </section>
+      <p className="note iv-foot">출처: 금융위원회 공매자산 정보, 국토교통부 실거래가, 한국자산관리공사 온비드 통계(공공데이터포털). 참고용 분석이며 투자 권유가 아닙니다.</p>
     </div>
   );
 }

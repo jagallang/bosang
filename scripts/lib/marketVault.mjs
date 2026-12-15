@@ -3,7 +3,7 @@
 // 외부 지표: tools/market/data/<id>.json 이 있으면 싣고, 없으면 '연결 전'으로 둔다.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { seal } from '../../site/lib/vault.mjs';
+import { writeAdmin } from './adminPublish.mjs';
 import { buildGongmae, FEEDS } from '../../site/lib/marketStats.mjs';
 import { cleanItemText } from '../collect/lib/mojibake.mjs';
 import { attachComps, codesByRegion } from '../../site/lib/landComps.mjs';
@@ -49,11 +49,10 @@ export function marketData(root, { today = kst() } = {}) {
   return { sealedAt: today, gongmae: withComps(root, buildGongmae(items, loadProjects(root), { today, weights: loadWeights(root) }), today), feeds };
 }
 
-export async function writeMarketVault(root, dist, password, { log = console.log } = {}) {
-  if (!password) { log('ℹ AUCTION_PASSWORD 없음 → 시장 대시보드도 아무도 못 엽니다'); return null; }
+export async function writeMarketVault(root, dist, password, { log = console.log, open = false } = {}) {
+  if (!open && !password) { log('ℹ AUCTION_PASSWORD 없음 → 시장 대시보드도 아무도 못 엽니다'); return null; }
   const data = marketData(root);
-  mkdirSync(join(dist, 'market'), { recursive: true });
-  writeFileSync(join(dist, 'market', 'vault.json'), JSON.stringify(await seal(data, password)));
-  log(`✓ 시장 대시보드 금고: 공매 ${data.gongmae.total}건 요약 · 외부 지표 ${data.feeds.filter((f) => f.data).length}/${data.feeds.length}개 연결`);
+  await writeAdmin(dist, 'market', data, { open, password });
+  log(`✓ 시장 대시보드 ${open ? '공개(잠금 없음)' : '금고'}: 공매 ${data.gongmae.total}건 요약 · 외부 지표 ${data.feeds.filter((f) => f.data).length}/${data.feeds.length}개 연결`);
   return data;
 }

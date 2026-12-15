@@ -713,3 +713,5 @@ p { margin: 0; }
 .link-group h3 { margin: .8rem 0 .1rem; font-size: 1rem; }
 .eum-search { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
 .eum-search .note { margin: 0; flex-basis: 100%; }
+.iv-open { margin: -8px 0 14px; color: var(--seal); }
+.iv-foot { margin-top: 24px; border-top: 1px solid var(--rule); padding-top: 10px; }
