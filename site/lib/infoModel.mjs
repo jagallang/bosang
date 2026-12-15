@@ -132,6 +132,11 @@ export function validateProject(project, ontology) {
     if (!['official', 'news', 'unknown'].includes(z.confidence)) errors.push('permitZone.confidence는 official·news·unknown');
     if (z.confidence !== 'unknown' && !z.from && !z.asOf) errors.push('permitZone: 날짜가 없으면 unknown');
   }
+  const e = project.eum;
+  if (e) {
+    if (typeof e.query !== 'string' || !e.query.trim()) errors.push('eum.query 없음');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.checked || '')) errors.push('eum.checked 형식');
+  }
   return errors;
 }
 

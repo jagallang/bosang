@@ -8,6 +8,7 @@ import { currentStage, recognitionCheck, PHASE_TEXT, RECOGNITION_CONFIDENCE, sig
 
 export const EUM_LAND = 'https://www.eum.go.kr/web/ar/lu/luLandDet.jsp';
 export const EUM_GOSI = 'https://www.eum.go.kr/web/gs/gv/gvGosiList.jsp';
+export const EUM_HEARING = 'https://www.eum.go.kr/web/cp/hr/hrPeopleHearList.jsp';
 /** 국가법령정보센터 자치법규 검색 (2026-12-15 확인: query로 바로 결과가 열림) */
 export const ordinanceUrl = (q) => `https://www.law.go.kr/ordinSc.do?menuId=3&subMenuId=27&tabMenuId=139&query=${encodeURIComponent(q)}`;
 
@@ -133,7 +134,7 @@ export function analyzeLand({ item: it = {}, hit = null, near = [], acquireDate 
       findings: f, todo: t,
       links: [
         { label: '토지이음 고시정보(도시기본계획·관리계획 고시)', url: EUM_GOSI },
-        { label: '토지이음 주민의견청취 공람', url: 'https://www.eum.go.kr/web/cp/hr/hrPeopleHearList.jsp' },
+        { label: '토지이음 주민의견청취 공람', url: EUM_HEARING },
       ],
     });
   }

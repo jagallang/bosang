@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { allProjects, ontology, buildDate } from '../../../lib/infoData';
 import { untilText, currentStage, openDeadlines, timeline, stageMap, articleUrl, recognitionOf, RECOGNITION_CONFIDENCE } from '../../../lib/infoModel.mjs';
-import { permitStatus, PERMIT_TEXT, ordinanceUrl, EUM_LAND, EUM_GOSI } from '../../../lib/landAnalysis.mjs';
+import { permitStatus, PERMIT_TEXT } from '../../../lib/landAnalysis.mjs';
+import { projectLinks } from '../../../lib/projectLinks.mjs';
 import { SITE } from '../../../lib/site';
 
 export const dynamicParams = false;
@@ -30,7 +31,7 @@ export default async function ProjectPage({ params }) {
   const smap = stageMap(ontology);
   const rec = recognitionOf(p, ontology);
   const ps = permitStatus(p, today);
-  const city = (p.region?.sigungu || '').split(/[·,]/)[0].trim().split(' ')[0];
+  const links = projectLinks(p);
   const meta = [`${p.region?.sido || ''} ${p.region?.sigungu || ''}`.trim(), p.type, p.operator,
     p.areaM2 ? `${(p.areaM2 / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}ha` : ''].filter(Boolean);
 
@@ -104,13 +105,28 @@ export default async function ProjectPage({ params }) {
       </section>
 
       <section className="recog">
-        <h2 className="h2">계획·조례 확인</h2>
-        <ul className="plan-links">
-          <li><a href={EUM_LAND} target="_blank" rel="noopener">토지이음 토지이용계획 열람</a> — 필지 주소로 용도지역·지역지구·행위제한·근거 조례 조문</li>
-          <li><a href={EUM_GOSI} target="_blank" rel="noopener">토지이음 고시정보</a> — {city || '해당 시·군'} 도시·군기본계획·관리계획 결정 고시</li>
-          {city && <li><a href={ordinanceUrl(`${city} 도시계획 조례`)} target="_blank" rel="noopener">{city} 도시계획 조례</a> · <a href={ordinanceUrl(`${city} 건축 조례`)} target="_blank" rel="noopener">{city} 건축 조례</a> (국가법령정보센터)</li>}
-          <li><Link href="/info/analysis/">토지 분석 절차</Link> — 단계별로 무엇을 보는지</li>
-        </ul>
+        <h2 className="h2">고시·자료 모아보기</h2>
+        {links.map((g) => (
+          <div key={g.id} className="link-group">
+            <h3>{g.title}</h3>
+            <ul className="plan-links">
+              {g.links.map((l) => (
+                <li key={l.url || l.label}>
+                  {l.form ? (
+                    <form method="post" action={l.form.action} acceptCharset={l.form.charset} target="_blank" className="eum-search">
+                      {Object.entries(l.form.fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
+                      <button type="submit" className="btn btn-line sm">{l.label}</button>
+                      {l.note && <small className="note">{l.note}</small>}
+                    </form>
+                  ) : (
+                    <>{l.date && <span className="num">{l.date} </span>}<a href={l.url} target="_blank" rel="noopener">{l.label}</a></>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <p className="note">출처: 토지이음(국토교통부), 국가법령정보센터. 필지 하나의 용도지역·행위제한은 토지이음 토지이용계획 열람에서 주소로 찾습니다. <Link href="/info/analysis/">토지 분석 절차</Link>에서 단계별로 무엇을 보는지 설명합니다.</p>
       </section>
 
       <h2 className="h2">보상 단계</h2>

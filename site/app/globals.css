@@ -710,3 +710,6 @@ p { margin: 0; }
 .land-step-links { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .3rem 0 0; font-size: .9rem; }
 .plan-links { margin: .4rem 0 0 1.1rem; padding: 0; } .plan-links li { margin: .25rem 0; }
 .steps-doc ol > li { margin: .8rem 0; } .steps-doc h3 { margin: 0 0 .2rem; font-size: 1.05rem; }
+.link-group h3 { margin: .8rem 0 .1rem; font-size: 1rem; }
+.eum-search { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+.eum-search .note { margin: 0; flex-basis: 100%; }
