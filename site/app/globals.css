@@ -653,3 +653,17 @@ p { margin: 0; }
 .mk-foot { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
 
 .mk-comps { margin-top: 4px; font-size: 13px; color: #1c2740; font-weight: 600; }
+
+/* 시행사별 보기 (/info/operators/) */
+.btn-row-sm { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.op-sum { font-size: 15px; margin-bottom: 10px; }
+.op-jump { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 28px; }
+.op-jump a { font-size: 13.5px; padding: 5px 10px; border: 1px solid var(--rule); background: #fff; text-decoration: none; color: inherit; }
+.op-jump a span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.op-group { margin-bottom: 40px; scroll-margin-top: 80px; }
+.op-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.op-count { font-size: 14px; color: var(--muted); }
+.op-meta { display: grid; gap: 4px; margin: 6px 0 12px; font-size: 14px; }
+.op-meta div { display: flex; gap: 10px; }
+.op-meta dt { flex: none; width: 72px; color: var(--muted); }
+.op-meta dd { margin: 0; }

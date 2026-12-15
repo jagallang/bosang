@@ -28,7 +28,10 @@ export default function Info() {
 
       <div className="h2-row">
         <h2 className="h2">한눈에 보기</h2>
-        <Link href="/info/map/" className="btn btn-line sm">지도로 보기</Link>
+        <span className="btn-row-sm">
+          <Link href="/info/operators/" className="btn btn-line sm">시행사별로 보기</Link>
+          <Link href="/info/map/" className="btn btn-line sm">지도로 보기</Link>
+        </span>
       </div>
       <InfoBoard items={items} stages={ontology.stages.map(({ id, name, order }) => ({ id, name, order }))}
         stageCount={ontology.stages.length} today={buildDate()} />
