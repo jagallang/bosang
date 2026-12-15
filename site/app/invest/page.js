@@ -11,6 +11,10 @@ export default function Invest() {
   const projects = allProjects().map((p) => ({
     id: p.id, name: p.name, sample: !!p.sample, region: p.region || null,
     publicViewDate: p.publicViewDate || null,
+    candidate: p.candidate ? { date: p.candidate.date } : null,
+    recognition: p.recognition || null,
+    permitZone: p.permitZone || null,
+    outlook: p.outlook || null,
     notices: (p.notices || []).map((n) => ({ date: n.date, stage: n.stage, title: n.title, period: n.period || null })),
     parcels: (p.parcels || []).map((x) => ({ pnu: x.pnu || '', address: x.address || '' })),
   }));

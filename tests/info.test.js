@@ -109,3 +109,49 @@ test('열람 기한은 D-day 대신 날짜로: 2026.12.20.(일)까지', async ()
   assert.equal(untilText(''), '');
   assert.equal(untilText(undefined), '');
 });
+
+test('사업인정 기준일: 전/후 판정과 감면 2년 요건', async () => {
+  const { recognitionCheck, recognitionOf } = await import('../site/lib/infoModel.mjs');
+  const o = { stages: [{ id: 'designation', order: 1, name: '지정' }] };
+  const p = { id: 'a', notices: [{ date: '2019-10-15', stage: 'designation' }], recognition: { date: '2019-10-15', confidence: 'official', basis: 'x' } };
+  assert.equal(recognitionCheck(p, '2019-10-14', o).phase, 'before');
+  assert.equal(recognitionCheck(p, '2019-10-15', o).phase, 'after', '고시일 당일은 후로 본다');
+  assert.equal(recognitionCheck(p, '2017-10-15', o).relief, true, '딱 2년 전은 충족');
+  assert.equal(recognitionCheck(p, '2017-10-16', o).relief, false);
+  const leap = { ...p, recognition: { date: '2024-02-29', confidence: 'official', basis: 'x' } };
+  assert.equal(recognitionCheck(leap, '2022-02-28', o).reliefBy, '2022-02-28');
+  const m = { id: 'b', notices: [{ date: '2024-02-01', stage: 'designation' }], recognition: { month: '2024-02', confidence: 'news', basis: 'x' } };
+  assert.equal(recognitionCheck(m, '2024-02-20', o).phase, 'unknown', '같은 달이면 판단 불가');
+  assert.equal(recognitionCheck(m, '2024-03-01', o).phase, 'after');
+  assert.equal(recognitionCheck(m, '2022-02-01', o).relief, true);
+  assert.equal(recognitionCheck(m, '2022-02-10', o).relief, null);
+  assert.equal(recognitionCheck(m, '2022-03-01', o).relief, false);
+  const c = { id: 'c', candidate: { date: '2026-08-13' }, notices: [] };
+  assert.equal(recognitionOf(c, o).kind, 'candidate');
+  assert.equal(recognitionCheck(c, '2026-12-15', o).phase, 'before');
+  assert.equal(recognitionCheck({ id: 'd', notices: [] }, '2026-12-15', o).phase, 'unknown');
+});
+
+test('사업인정 기준일: 실제 데이터 — 지정된 지구는 모두 recognition이 있고 형식이 맞다', async () => {
+  const { readdirSync, readFileSync: rf } = await import('node:fs');
+  const { validateProject } = await import('../site/lib/infoModel.mjs');
+  const dir = new URL('../content/info/projects/', import.meta.url);
+  const onto = JSON.parse(rf(new URL('../content/info/ontology.json', import.meta.url)));
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+    const p = JSON.parse(rf(new URL(f, dir)));
+    if (!p.candidate) assert.ok(p.recognition, `${p.id}: recognition 없음`);
+    const errs = validateProject(p, onto).filter((e) => e.startsWith('recognition'));
+    assert.deepEqual(errs, [], `${p.id}: ${errs.join(', ')}`);
+  }
+});
+
+test('경고: 사업인정 데이터가 있으면 그 날로 판정', async () => {
+  const { checkWarnings } = await import('../site/lib/auctionWarnings.mjs');
+  const onto = JSON.parse(readFileSync(new URL('../content/info/ontology.json', import.meta.url)));
+  const project = { notices: [{ date: '2019-10-15', stage: 'designation', title: '지정' }], recognition: { date: '2019-10-15', confidence: 'official', basis: 'x' } };
+  const keys = (w) => w.map((x) => x.key);
+  assert.ok(keys(checkWarnings({ project, ontology: onto, acquireDate: '2026-12-20' })).includes('after-recognition'));
+  const mid = checkWarnings({ project, ontology: onto, acquireDate: '2018-12-01' });
+  assert.ok(keys(mid).includes('tax-relief') && !keys(mid).includes('after-recognition'));
+  assert.ok(!keys(checkWarnings({ project, ontology: onto, acquireDate: '2017-01-01' })).includes('tax-relief'));
+});

@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { currentStage } from '../lib/infoModel.mjs';
+import { currentStage, recognitionCheck, PHASE_TEXT } from '../lib/infoModel.mjs';
 import { matchItems } from '../lib/auctionView.mjs';
 import { METRICS, LAND_KINDS, seriesBy, regionBars, participantsByYear, headline, countByOrg, minRatio, yearsOf } from '../lib/gongmaeStats.mjs';
 import { LineChart, BarChart, StackedBars } from './GongmaeCharts';
@@ -39,6 +39,7 @@ function Items({ data, projects, ontology }) {
                 const hit = hits[0];
                 const stage = hit ? currentStage(hit.project, ontology) : null;
                 const r = minRatio(it);
+                const rc = hit ? recognitionCheck(hit.project, it.bidEnd || it.saleDate, ontology) : null;
                 return (
                   <tr key={key}>
                     <td>{it.name || it.case}{(it.name && it.case) || it.org ? <div className="muted">{[it.name ? it.case : null, it.org].filter(Boolean).join(' · ')}</div> : null}</td>
@@ -48,7 +49,7 @@ function Items({ data, projects, ontology }) {
                     <td className="num">{it.failCount ? `${it.failCount}회` : '—'}</td>
                     <td>{it.saleDate || '—'}{it.bidEnd ? ` ~ ${it.bidEnd}` : ''}</td>
                     <td>
-                      {hit ? <div><b>{hit.project.vaultOnly ? hit.project.name : <Link href={`/info/${hit.project.id}/`}>{hit.project.name}</Link>}</b><div className="muted">{hit.by === 'pnu' ? 'PNU' : '지번'} 일치 · {stage ? stage.name : '단계 정보 없음'}</div></div>
+                      {hit ? <div><b>{hit.project.vaultOnly ? hit.project.name : <Link href={`/info/${hit.project.id}/`}>{hit.project.name}</Link>}</b><div className="muted">{hit.by === 'pnu' ? 'PNU' : '지번'} 일치 · {stage ? stage.name : '단계 정보 없음'}</div>{rc && <div className="muted">입찰일 기준 <b className={`rec-phase ${rc.phase}`}>{PHASE_TEXT[rc.phase]}</b>{rc.rec.label ? ` (사업인정 ${rc.rec.label})` : ''}</div>}</div>
                         : near.length ? near.slice(0, 2).map((p) => <div key={p.id} className="muted">같은 시군구: {p.name}</div>)
                         : <span className="muted">없음</span>}
                     </td>

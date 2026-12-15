@@ -56,6 +56,7 @@ export function projectSummary(project, ontology, today) {
     candidateNotice: cand ? { date: cand.date, title: cand.title } : null,
     plan: (project.outlook?.steps || []).map((x) => ({ month: x.month, label: x.label })),
     outlook: project.outlook?.text || '',
+    recognition: (({ label, confidence, kind }) => ({ label, confidence, kind }))(recognitionOf(project, ontology)),
   };
 }
 
@@ -114,6 +115,23 @@ export function validateProject(project, ontology) {
     if (!x.label) errors.push(`outlook.steps[${i}].label 없음`);
   }
   if (project.areaM2 != null && !(project.areaM2 > 0)) errors.push('areaM2는 양수');
+  const r = project.recognition;
+  if (r) {
+    if (r.date && !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) errors.push('recognition.date 형식');
+    if (r.month && !/^\d{4}-\d{2}$/.test(r.month)) errors.push('recognition.month 형식(YYYY-MM)');
+    if (r.hearing && !/^\d{4}-\d{2}-\d{2}$/.test(r.hearing)) errors.push('recognition.hearing 형식');
+    if (!['official', 'news', 'unknown'].includes(r.confidence)) errors.push('recognition.confidence는 official·news·unknown');
+    if (r.confidence !== 'unknown' && !r.date && !r.month) errors.push('recognition: 날짜가 없으면 confidence는 unknown');
+    if (r.confidence === 'unknown' && (r.date || r.month)) errors.push('recognition: 날짜가 있으면 unknown이 아님');
+    if (!r.basis) errors.push('recognition.basis 없음');
+  }
+  const z = project.permitZone;
+  if (z) {
+    for (const k of ['from', 'to', 'asOf']) if (z[k] && !/^\d{4}-\d{2}-\d{2}$/.test(z[k])) errors.push(`permitZone.${k} 형식`);
+    if (z.from && z.to && z.from > z.to) errors.push('permitZone 시작이 끝보다 늦음');
+    if (!['official', 'news', 'unknown'].includes(z.confidence)) errors.push('permitZone.confidence는 official·news·unknown');
+    if (z.confidence !== 'unknown' && !z.from && !z.asOf) errors.push('permitZone: 날짜가 없으면 unknown');
+  }
   return errors;
 }
 
@@ -203,3 +221,68 @@ export function untilText(to) {
   const w = '일월화수목금토'[new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay()];
   return `${y}.${m}.${d}.(${w})까지`;
 }
+
+// ── 사업인정 기준일 ────────────────────────────────────
+
+export const RECOGNITION_CONFIDENCE = { official: '고시 원문 확인', news: '보도 기준', unknown: '미확인' };
+
+const shiftYears = (d, y) => {
+  const [yy, mm, dd] = d.split('-').map(Number);
+  const t = new Date(Date.UTC(yy + y, mm - 1, dd, 12));
+  if (t.getUTCMonth() !== mm - 1) t.setUTCDate(0); // 2월 29일 → 2월 28일
+  return t.toISOString().slice(0, 10);
+};
+
+/**
+ * 사업인정고시일 정보. 데이터(recognition)가 있으면 그대로, 지구 지정 전(후보지)이면 'candidate'.
+ * label: 화면 표시용 날짜 문구. 날짜를 모르면 null.
+ */
+export function recognitionOf(project, ontology) {
+  const r = project.recognition || null;
+  const designated = ontology ? !!currentStage(project, ontology) : (project.notices || []).length > 0;
+  if (!r && project.candidate && !designated) {
+    return { kind: 'candidate', date: null, month: null, label: null, confidence: null, basis: '', notice: '', url: '', note: '후보지 발표 단계: 아직 사업인정(지구 지정) 전', hearing: null };
+  }
+  if (!r) return { kind: 'unknown', date: null, month: null, label: null, confidence: 'unknown', basis: '', notice: '', url: '', note: '조사 전', hearing: null };
+  const date = r.date || null;
+  const month = date ? date.slice(0, 7) : r.month || null;
+  return {
+    kind: date ? 'date' : month ? 'month' : 'unknown',
+    date, month,
+    label: date || (month ? `${month} (일자 미확인)` : null),
+    confidence: r.confidence || 'unknown',
+    basis: r.basis || '', notice: r.notice || '', url: r.url || '', note: r.note || '',
+    hearing: r.hearing || null,
+  };
+}
+
+/**
+ * 취득(낙찰·매수) 예정일과 사업인정고시일 비교.
+ * phase: 'before' 사업인정 전 취득 · 'after' 사업인정 후 취득 · 'unknown' 판단 불가
+ * relief: 조특법 제77조의 '사업인정고시일부터 소급해 2년 이전 취득' 요건 — true 충족 · false 미충족 · null 판단 불가
+ * reliefBy: 그 요건을 채우려면 이 날까지 취득했어야 함
+ * 고시일 당일 취득은 '후'로 본다(보수적으로).
+ */
+export function recognitionCheck(project, acquireDate, ontology) {
+  const rec = recognitionOf(project, ontology);
+  const base = { rec, phase: 'unknown', relief: null, reliefBy: null };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(acquireDate || '')) return base;
+  if (rec.kind === 'candidate') return { ...base, phase: 'before' };
+  if (rec.kind === 'date') {
+    const reliefBy = shiftYears(rec.date, -2);
+    return { rec, phase: acquireDate < rec.date ? 'before' : 'after', relief: acquireDate <= reliefBy, reliefBy };
+  }
+  if (rec.kind === 'month') {
+    const m = acquireDate.slice(0, 7);
+    const phase = m < rec.month ? 'before' : m > rec.month ? 'after' : 'unknown';
+    // 월만 알 때: 그 달 1일보다 2년 이상 앞이면 확실히 충족, 그 달 말일 기준 2년 뒤면 확실히 미충족
+    const first = `${rec.month}-01`;
+    const [y, mo] = rec.month.split('-').map(Number);
+    const last = new Date(Date.UTC(y, mo, 0, 12)).toISOString().slice(0, 10);
+    const relief = acquireDate <= shiftYears(first, -2) ? true : acquireDate > shiftYears(last, -2) ? false : null;
+    return { rec, phase, relief, reliefBy: shiftYears(first, -2) };
+  }
+  return base;
+}
+
+export const PHASE_TEXT = { before: '사업인정 전', after: '사업인정 후', unknown: '판단 불가' };
