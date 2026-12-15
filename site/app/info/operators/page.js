@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { allProjects, summaries, buildDate, ontology } from '../../../lib/infoData';
-import { groupByOperator } from '../../../lib/operatorStats.mjs';
+import { groupByOperator, stageLine } from '../../../lib/operatorStats.mjs';
 
 export const metadata = {
   title: '시행사별 보상정보',
@@ -35,9 +35,13 @@ export default function Operators() {
             <h2 className="h2">{g.name}</h2>
             <span className="op-count">지구 {g.count}곳{g.deadlines ? ` · 열람 기한 남은 지구 ${g.deadlines}곳` : ''}</span>
           </div>
+          {stageLine(g.projects, ontology.stages) && <p className="op-stages">{stageLine(g.projects, ontology.stages)}</p>}
           <dl className="op-meta">
             <div><dt>지역</dt><dd>{g.regions.join(', ') || '—'}</dd></div>
             {g.latest && <div><dt>최근 공고</dt><dd>{g.latest.date} <Link href={`/info/${g.latest.id}/`}>{g.latest.title}</Link></dd></div>}
+            {g.contacts.length > 0 && <div><dt>보상 문의</dt><dd><ul className="op-contacts">{g.contacts.slice(0, 12).map((c) => (
+              <li key={`${c.org}${c.dept}${c.tel}`}>{c.org === g.name ? '' : `${c.org} `}{c.dept} <span className="op-tel">{c.tel}</span>{c.projects > 1 ? <span className="muted"> (지구 {c.projects}곳)</span> : null}</li>
+            ))}</ul>{g.contacts.length > 12 && <span className="muted">외 {g.contacts.length - 12}곳은 아래 지구별로 봅니다.</span>}</dd></div>}
             <div><dt>자료 출처</dt><dd>{g.sites.length ? g.sites.map((s) => `${s.host} (${s.count})`).join(', ') : '수집된 자료 주소 없음'}</dd></div>
           </dl>
           {g.unknown && <p className="note">고시에서 사업시행자를 아직 확인하지 못한 지구입니다. 공고 원문에서 확인하세요.</p>}
@@ -50,6 +54,11 @@ export default function Operators() {
                     <td>
                       <Link href={`/info/${p.id}/`} className="prj-name">{p.name}</Link>
                       <span className="prj-sub">{[p.type, p.joint && `공동 시행: ${p.joint}`].filter(Boolean).join(' · ')}{p.sample && <span className="badge-sample">예시</span>}</span>
+                      {p.contacts.map((c) => (
+                        <span key={`${c.dept}${c.tel}`} className="prj-sub op-tel-line">{c.org !== g.name ? `${c.org} ` : ''}{c.dept} {c.tel} · <a href={c.source.url} target="_blank" rel="noopener">근거 {c.source.date}</a></span>
+                      ))}
+                      {p.operatorSource && <span className="prj-sub">시행자 근거: <a href={p.operatorSource.url} target="_blank" rel="noopener">{p.operatorSource.title}</a></span>}
+                      {p.unknownReason && <span className="prj-sub op-why">미확인 이유: {p.unknownReason}</span>}
                     </td>
                     <td>{p.sido} {p.sigungu}{p.dongs && <span className="prj-sub">{p.dongs}</span>}</td>
                     <td>
@@ -72,7 +81,7 @@ export default function Operators() {
         </section>
       ))}
 
-      <p className="note">기준일 {buildDate()}. 사업시행자와 공고는 수집한 고시·공고 기준이며 원문과 다를 수 있습니다. 연락처와 기한은 사업시행자 공고로 확인하세요.</p>
+      <p className="note">기준일 {buildDate()}. 사업시행자와 공고는 수집한 고시·공고 기준이며 원문과 다를 수 있습니다. 보상 문의 전화는 각 지구의 공고 원문(근거 링크)에서 옮겼고(확인일 2026-12-15), 담당 부서와 번호는 바뀔 수 있으니 전화 전에 최신 공고로 확인하세요.</p>
     </div>
   );
 }
