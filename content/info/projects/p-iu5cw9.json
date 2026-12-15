@@ -14,5 +14,18 @@
   "region": {
     "sido": "경기도",
     "sigungu": "하남시"
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "하남사업본부 보상판매팀",
+      "tel": "031-790-7816",
+      "source": {
+        "date": "2026-12-07",
+        "title": "하남교산지구 보상협의공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=735493&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

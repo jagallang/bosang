@@ -15,5 +15,18 @@
   "region": {
     "sido": "경기도",
     "sigungu": "부천시"
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "계양부천사업본부 보상팀",
+      "tel": "032-712-6562~6564, 6566, 6567, 6560, 6543",
+      "source": {
+        "date": "2026-08-31",
+        "title": "부천대장 공공주택지구 이주대책 등 시행 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733665&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

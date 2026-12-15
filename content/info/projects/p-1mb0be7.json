@@ -50,5 +50,18 @@
   "region": {
     "sido": "경기도",
     "sigungu": "용인시"
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "용인사업본부 보상팀",
+      "tel": "055-922-6476~8 (공고에 적힌 그대로)",
+      "source": {
+        "date": "2026-08-12",
+        "title": "용인중앙공원 공공지원민간임대주택 공급촉진지구 보상협의공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733438&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

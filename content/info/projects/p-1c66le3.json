@@ -14,5 +14,18 @@
   "region": {
     "sido": "경기도",
     "sigungu": "성남시"
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "수도권정비사업특별본부 보상판매3팀",
+      "tel": "02-6400-5951",
+      "source": {
+        "date": "2026-06-18",
+        "title": "성남 수진1 보상계획 및 열람공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732789&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

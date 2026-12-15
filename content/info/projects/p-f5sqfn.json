@@ -15,5 +15,18 @@
   "region": {
     "sido": "경기도",
     "sigungu": "시흥시"
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "광명시흥사업본부 보상1팀",
+      "tel": "02-2027-9648",
+      "source": {
+        "date": "2026-07-13",
+        "title": "시흥하중 훼손지(연꽃문화공원 조성사업) 보상계획공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733071&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

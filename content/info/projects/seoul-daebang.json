@@ -27,5 +27,18 @@
   "outlook": {
     "text": "보상 일정 미확인",
     "steps": []
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "서울지역본부 보상팀",
+      "tel": "02-2017-4416, 02-3496-4153",
+      "source": {
+        "date": "2023-12-28",
+        "title": "LH 보상 공고 파일(자료의 공고 제목과 다름, 확인 필요)",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728308&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

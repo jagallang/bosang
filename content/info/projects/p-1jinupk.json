@@ -14,5 +14,18 @@
   "region": {
     "sido": "경기도",
     "sigungu": "광명시"
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "보상1팀(광명시흥사업본부 발신 공고)",
+      "tel": "02-2027-9615",
+      "source": {
+        "date": "2026-06-02",
+        "title": "광명시흥일반산단 조성사업 기본조사 공시송달 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732604&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

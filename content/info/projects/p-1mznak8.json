@@ -29,5 +29,29 @@
   "region": {
     "sido": "경기도",
     "sigungu": "하남시"
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "광암 기업이전단지",
+      "tel": "031-790-9310, 9388",
+      "source": {
+        "date": "2026-11-30",
+        "title": "하남교산 공공주택지구 기업이전단지 이주대책 등 시행공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=735372&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "org": "경기주택도시공사",
+      "dept": "상산곡 기업이전단지",
+      "tel": "070-4445-2508, 2504",
+      "source": {
+        "date": "2026-11-30",
+        "title": "하남교산 공공주택지구 기업이전단지 이주대책 등 시행공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=735372&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

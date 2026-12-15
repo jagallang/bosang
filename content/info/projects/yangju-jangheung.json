@@ -20,5 +20,9 @@
   "outlook": {
     "text": "보상 일정 미확인",
     "steps": []
+  },
+  "operatorUnknown": {
+    "reason": "근거 링크가 국토교통부 게시판 목록이라 원문을 특정하지 못함",
+    "checkedAt": "2026-12-15"
   }
 }

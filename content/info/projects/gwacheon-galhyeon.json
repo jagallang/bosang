@@ -49,5 +49,18 @@
     "text": "보상 일정 미확인",
     "steps": []
   },
-  "operator": "한국토지주택공사"
+  "operator": "한국토지주택공사",
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "의왕과천사업본부 보상2팀",
+      "tel": "02-6177-4527, 4546",
+      "source": {
+        "date": "2026-10-22",
+        "title": "과천갈현지구 보상계획 추가(2차) 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734652&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

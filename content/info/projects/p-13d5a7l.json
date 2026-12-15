@@ -15,5 +15,18 @@
   "region": {
     "sido": "경기도",
     "sigungu": "남양주시"
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "보상1팀(남양주 두물로11번길 40-26)",
+      "tel": "031-524-0248, 0246, 0242(공통)",
+      "source": {
+        "date": "2026-11-16",
+        "title": "남양주왕숙 공공주택지구 생활대책 시행공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=735165&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

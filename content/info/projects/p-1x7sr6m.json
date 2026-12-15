@@ -15,5 +15,18 @@
   "region": {
     "sido": "경기도",
     "sigungu": "군포시"
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "의왕과천사업본부 보상1팀",
+      "tel": "02-6177-4548",
+      "source": {
+        "date": "2026-09-02",
+        "title": "군포도시계획시설[교통시설:도로(대로2-A호선 등 10개노선)] 조성공사 보상계획 및 열..",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733805&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

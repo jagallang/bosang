@@ -14,5 +14,18 @@
   "region": {
     "sido": "경기도",
     "sigungu": "안양시"
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "경기남부지역본부 사업관리처 보상팀",
+      "tel": "031-250-8125, 6132",
+      "source": {
+        "date": "2026-11-13",
+        "title": "안양 주거재생혁신지구 보상계획 공시송달",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=735030&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

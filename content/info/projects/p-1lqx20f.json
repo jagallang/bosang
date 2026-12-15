@@ -14,5 +14,18 @@
   "region": {
     "sido": "경기도",
     "sigungu": "남양주시"
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "남양주사업본부 보상1팀",
+      "tel": "031-524-0231, 0249",
+      "source": {
+        "date": "2026-03-05",
+        "title": "남양주왕숙 추가편입(진건) 공시송달 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=731107&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

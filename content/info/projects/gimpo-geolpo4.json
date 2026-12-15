@@ -19,5 +19,36 @@
   "outlook": {
     "text": "보상계획 열람 뒤 단계 미확인",
     "steps": []
-  }
+  },
+  "operator": "주식회사 걸포4도시개발",
+  "operatorSource": {
+    "date": "2026-05-26",
+    "title": "㈜걸포4도시개발 공고 제2026-1호 김포 걸포4지구 도시개발사업 보상계획공고",
+    "url": "https://www.gimpo.go.kr/portal/selectBbsNttView.do?key=999&bbsNo=292&searchCnd=all&deleteAt=N&pageUnit=10&pageIndex=1&nttNo=975531",
+    "checkedAt": "2026-12-15"
+  },
+  "contacts": [
+    {
+      "org": "주식회사 걸포4도시개발",
+      "dept": "보상사무소",
+      "tel": "031-989-0571~2",
+      "source": {
+        "date": "2026-05-26",
+        "title": "㈜걸포4도시개발 공고 제2026-1호 김포 걸포4지구 도시개발사업 보상계획공고",
+        "url": "https://www.gimpo.go.kr/portal/selectBbsNttView.do?key=999&bbsNo=292&searchCnd=all&deleteAt=N&pageUnit=10&pageIndex=1&nttNo=975531"
+      },
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "org": "김포시",
+      "dept": "미래도시건설과 역세권개발팀",
+      "tel": "031-980-5088",
+      "source": {
+        "date": "2026-05-26",
+        "title": "㈜걸포4도시개발 공고 제2026-1호 김포 걸포4지구 도시개발사업 보상계획공고",
+        "url": "https://www.gimpo.go.kr/portal/selectBbsNttView.do?key=999&bbsNo=292&searchCnd=all&deleteAt=N&pageUnit=10&pageIndex=1&nttNo=975531"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

@@ -22,5 +22,25 @@
   "outlook": {
     "text": "보상계획 열람 뒤 단계 미확인",
     "steps": []
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "수도권정비사업특별본부 보상판매2팀",
+      "tel": "02-6400-5940",
+      "source": {
+        "date": "2026-05-28",
+        "title": "보상계획 공고·열람",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732536&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "operator": "한국토지주택공사",
+  "operatorSource": {
+    "date": "2026-05-28",
+    "title": "경기 부천 원미 도심 공공주택 복합지구 보상계획공고(공익사업의 개요 표: 사업시행자)",
+    "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732536&seq=1",
+    "checkedAt": "2026-12-15"
   }
 }

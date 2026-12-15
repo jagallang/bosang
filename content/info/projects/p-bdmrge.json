@@ -29,5 +29,18 @@
   "region": {
     "sido": "경기도",
     "sigungu": "광명시"
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "광명시흥사업본부 보상1팀",
+      "tel": "02-2026-9482",
+      "source": {
+        "date": "2026-11-05",
+        "title": "광명하안2 공공주택지구 대토보상계획 추가(3차) 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734900&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

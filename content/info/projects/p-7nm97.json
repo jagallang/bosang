@@ -15,5 +15,18 @@
   "region": {
     "sido": "경기도",
     "sigungu": "화성시"
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "화성사업본부 보상팀",
+      "tel": "031-228-0127",
+      "source": {
+        "date": "2025-09-01",
+        "title": "화성어천 공공주택지구 보상협의 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728341&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

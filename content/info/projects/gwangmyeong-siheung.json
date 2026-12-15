@@ -82,5 +82,29 @@
         "label": "조성공사 착공 목표"
       }
     ]
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "보상총괄",
+      "tel": "02-6278-6488",
+      "source": {
+        "date": "2026-10-29",
+        "title": "광명시흥 공공주택지구 보상계획공고 (정정)",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734829&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "org": "경기주택도시공사",
+      "dept": "광명시 가학동, 시흥시 무지내동·금이동",
+      "tel": "02-897-0224",
+      "source": {
+        "date": "2026-10-29",
+        "title": "광명시흥 공공주택지구 보상계획공고 (정정)",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734829&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

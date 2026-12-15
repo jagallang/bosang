@@ -22,5 +22,18 @@
   "region": {
     "sido": "경기도",
     "sigungu": "군포시"
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "의왕과천사업본부 보상2팀",
+      "tel": "02-6177-4536",
+      "source": {
+        "date": "2026-07-13",
+        "title": "군포대야미 공공주택지구 밖의 사업(전기공급설비 신설 및 이설공사) 보상협의 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733002&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

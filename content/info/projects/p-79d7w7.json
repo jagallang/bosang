@@ -15,5 +15,18 @@
   "region": {
     "sido": "경기도",
     "sigungu": "광명시"
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "광명시흥사업본부 보상1팀",
+      "tel": "02-2027-9635",
+      "source": {
+        "date": "2026-10-28",
+        "title": "광명유통 도시개발사업 재평가 감정평가법인등 추천요청 공시송달 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734689&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

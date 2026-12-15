@@ -21,5 +21,18 @@
   "region": {
     "sido": "경기도",
     "sigungu": "고양시"
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "고양사업본부(공고 발신)",
+      "tel": "031-930-9738, 031-960-9861",
+      "source": {
+        "date": "2026-04-08",
+        "title": "고양창릉 공시송달 공고(이주 및 협의양도인주택 등 부적격 통보(2차))",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=731719&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

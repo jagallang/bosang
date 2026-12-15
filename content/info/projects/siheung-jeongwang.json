@@ -28,5 +28,18 @@
     "text": "보상 일정 미확인",
     "steps": []
   },
-  "operator": "한국토지주택공사"
+  "operator": "한국토지주택공사",
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "광명시흥사업본부 보상1팀",
+      "tel": "02-2026-9423",
+      "source": {
+        "date": "2026-08-07",
+        "title": "시흥정왕 공공주택지구 보상계획공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733376&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }

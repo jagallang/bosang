@@ -14,5 +14,18 @@
   "region": {
     "sido": "경기도",
     "sigungu": "평택시"
-  }
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "평택사업본부 보상판매팀",
+      "tel": "031-612-8705, 8963",
+      "source": {
+        "date": "2026-09-28",
+        "title": "평택(동부) 도시계획시설 중로1-105호선 등 3개노선(광역2A) 보상계획 및 열람공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734175&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ]
 }
