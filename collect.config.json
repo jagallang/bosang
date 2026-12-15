@@ -146,6 +146,7 @@
     "overwrite": false
   },
   "market": {
+    "provisionalMonths": 2,
     "rtms": {
       "_comment": "국토부 실거래가(collect.mjs rtms). 범위 = 수도권 + items.json 물건 PNU 앞 5자리 + extraRegions(법정동코드 앞 5자리). 받은 달은 건너뛰고 최근 refreshMonths개월은 다시 받는다",
       "months": 36,

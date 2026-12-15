@@ -674,8 +674,8 @@ p { margin: 0; }
 .op-why { color: var(--seal); }
 
 /* 보상투자 탭 (/invest/) */
-.iv-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border-bottom: 1px solid var(--rule); margin-bottom: 18px; }
-.iv-tabs [role="tab"] { font: inherit; font-size: 15px; font-weight: 600; padding: 9px 16px; border: 0; border-bottom: 3px solid transparent; background: none; cursor: pointer; color: var(--muted); }
+.iv-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; align-items: center; gap: 6px; border-bottom: 1px solid var(--rule); margin-bottom: 18px; }
+.iv-tabs [role="tab"] { flex: none; white-space: nowrap; font: inherit; font-size: 15px; font-weight: 600; padding: 9px 16px; border: 0; border-bottom: 3px solid transparent; background: none; cursor: pointer; color: var(--muted); }
 .iv-tabs [role="tab"][aria-selected="true"] { color: #1c2740; border-bottom-color: #b23a3a; }
 .iv-lock { margin-left: auto; }
 
@@ -715,3 +715,13 @@ p { margin: 0; }
 .eum-search .note { margin: 0; flex-basis: 100%; }
 .iv-open { margin: -8px 0 14px; color: var(--seal); }
 .iv-foot { margin-top: 24px; border-top: 1px solid var(--rule); padding-top: 10px; }
+/* 시장 지표 탭 (#17) */
+.iv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 4px 0 8px; }
+.iv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.iv-chips button { font: inherit; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); cursor: pointer; color: var(--ink); }
+.iv-chips button[aria-pressed="false"] { color: var(--muted); opacity: .6; }
+.iv-chips i { width: 14px; height: 3px; display: inline-block; }
+.iv-base { margin-left: auto; font-size: 13px; color: var(--muted); }
+.iv-prov { margin: 2px 0 4px; font-size: 13px; }
+.iv-caret { display: inline-block; width: 1em; color: var(--muted); }
+.iv-sub td { background: var(--hanji); font-size: 13px; }

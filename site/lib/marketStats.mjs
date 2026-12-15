@@ -215,3 +215,67 @@ export function lastChange(points) {
   const last = p.at(-1), prev = p.at(-2);
   return { x: last.x, value: last.y, diff: prev ? last.y - prev.y : null, pct: prev && prev.y ? ((last.y - prev.y) / Math.abs(prev.y)) * 100 : null };
 }
+
+/* ── 시장 지표 큰 그래프 (카드 #17) ─────────────────────────────── */
+
+/** 기준 달(baseX) 값을 100으로 바꾼다 → [{x, y(지수), raw}]. 기준 값이 없거나 0이면 null */
+export function indexSeries(points, baseX) {
+  const p = (points || []).filter((q) => q && q.x != null);
+  const b = p.find((q) => q.x === baseX);
+  if (!b || !Number.isFinite(b.y) || b.y === 0) return null;
+  return p.map((q) => ({ x: q.x, raw: Number.isFinite(q.y) ? q.y : null, y: Number.isFinite(q.y) ? Math.round((q.y / b.y) * 1000) / 10 : null }));
+}
+
+/** 거래량처럼 신고 기간 때문에 최근 달이 낮게 나오는 지표인지 (단위 '건') */
+export const isVolume = (data) => data?.unit === '건';
+
+/**
+ * 지표 하나를 지역 범위(scope)에 맞는 한 줄로. 규칙은 시장 탭 Feed와 같다:
+ * 전국이거나 지표 자체 범위와 같거나(예: 수도권 자료를 수도권으로) 지역 줄이 없으면 national,
+ * 아니면 범위 안 지역들을 달마다 더한 합계.
+ */
+export function feedPoints(data, scope) {
+  const regions = Object.entries(data?.regions || {}).filter(([k]) => inScope(k, scope));
+  if (!scope || scope === '전국' || scope === data?.scope || !regions.length) return data?.national || [];
+  const sum = new Map();
+  for (const [, pts] of regions) for (const q of pts || []) if (Number.isFinite(q.y)) sum.set(q.x, (sum.get(q.x) || 0) + q.y);
+  return [...sum.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0]))).map(([x, y]) => ({ x, y }));
+}
+
+/** 잠정 달을 빼고 확정된 마지막 두 달로 직전 대비 */
+export function confirmedChange(points, provisionalMonths = 0) {
+  const p = (points || []).filter((q) => Number.isFinite(q.y));
+  return lastChange(provisionalMonths > 0 ? p.slice(0, -provisionalMonths) : p);
+}
+
+/**
+ * 큰 그래프용: { xs, base, series: [{ id, name, unit, colorIndex, points:[{x,y,raw,provisional}], provisional }], off: [{id,name,need}], noBase: [id] }
+ * - 연결된 지표만 그린다. 연결 전은 off로(가짜 숫자 없음).
+ * - colorIndex = 전체 지표 목록 안의 순서 → 켜고 꺼도 색이 바뀌지 않는다.
+ * - base 기본값은 그래프 첫 달. 그 달 값이 없는 지표는 noBase로 빼고 그리지 않는다.
+ * - 거래량 지표의 최근 provisional개 달은 provisional: true.
+ */
+export function combineFeeds(feeds, scope, { base, provisional = 2 } = {}) {
+  const all = feeds || [];
+  const on = all.map((f, i) => ({ f, i })).filter(({ f }) => f.data);
+  const lines = on.map(({ f, i }) => ({ f, i, pts: feedPoints(f.data, scope) })).filter((l) => l.pts.length);
+  const xs = [...new Set(lines.flatMap((l) => l.pts.map((q) => q.x)))].sort((a, b) => String(a).localeCompare(String(b)));
+  const b = base && xs.includes(base) ? base : xs[0];
+  const series = [], noBase = [];
+  for (const { f, i, pts } of lines) {
+    const idx = indexSeries(pts, b);
+    if (!idx) { noBase.push(f.id); continue; }
+    const byX = new Map(idx.map((q) => [q.x, q]));
+    const n = isVolume(f.data) ? provisional : 0;
+    const tail = new Set(pts.filter((q) => Number.isFinite(q.y)).slice(-n || pts.length).map((q) => q.x));
+    series.push({
+      id: f.id, name: f.title, unit: f.data.unit || '', colorIndex: i,
+      provisional: n > 0,
+      points: xs.map((x) => {
+        const q = byX.get(x);
+        return { x, y: q ? q.y : null, raw: q ? q.raw : null, provisional: n > 0 && tail.has(x) };
+      }),
+    });
+  }
+  return { xs, base: b || null, series, noBase, off: all.filter((f) => !f.data).map((f) => ({ id: f.id, name: f.title, need: f.need || '' })) };
+}

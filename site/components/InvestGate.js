@@ -11,9 +11,12 @@ import { open } from '../lib/vault.mjs';
 import AuctionView from './AuctionView';
 import GongmaeView from './GongmaeView';
 import MarketView from './MarketView';
+import IndicatorsView from './IndicatorsView';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
-export const TABS = [['auction', '보상경매'], ['gongmae', '보상공매'], ['market', '시장']];
+export const TABS = [['auction', '보상경매'], ['gongmae', '보상공매'], ['market', '시장'], ['indicators', '시장 지표']];
+// 금고(자료) 파일은 세 곳뿐이다. 시장 지표 탭은 market 자료의 feeds를 쓴다
+const VAULTS = TABS.map(([k]) => k).filter((k) => k !== 'indicators');
 
 export default function InvestGate({ projects, ontology }) {
   const [pw, setPw] = useState('');
@@ -28,14 +31,14 @@ export default function InvestGate({ projects, ontology }) {
     let alive = true;
     (async () => {
       const got = {};
-      await Promise.all(TABS.map(async ([k]) => {
+      await Promise.all(VAULTS.map(async (k) => {
         try {
           const r = await fetch(`${BASE}/${k}/data.json`, { cache: 'no-store' });
           got[k] = r.ok ? await r.json() : null;
         } catch { got[k] = null; }
       }));
       if (!alive) return;
-      const any = TABS.some(([k]) => got[k]);
+      const any = VAULTS.some((k) => got[k]);
       setOpenMode(any);
       if (any) setVaults(got);
     })();
@@ -57,7 +60,7 @@ export default function InvestGate({ projects, ontology }) {
     try {
       const got = {};
       let present = 0, opened = 0;
-      await Promise.all(TABS.map(async ([k]) => {
+      await Promise.all(VAULTS.map(async (k) => {
         const r = await fetch(`${BASE}/${k}/vault.json`, { cache: 'no-store' });
         if (!r.ok) { got[k] = null; return; }
         present++;
@@ -75,7 +78,7 @@ export default function InvestGate({ projects, ontology }) {
   if (!vaults) return (
     <aside className="callout gate">
       <h3>관리자 전용</h3>
-      <p>관리자 비밀번호를 한 번 넣으면 보상경매·보상공매·시장을 모두 봅니다.</p>
+      <p>관리자 비밀번호를 한 번 넣으면 보상경매·보상공매·시장·시장 지표를 모두 봅니다.</p>
       <form onSubmit={submit} className="gate-form">
         <label htmlFor="invest-pw" className="sr-only">관리자 비밀번호</label>
         <input id="invest-pw" type="password" autoComplete="current-password" value={pw}
@@ -106,6 +109,9 @@ export default function InvestGate({ projects, ontology }) {
       </section>
       <section id="iv-market" role="tabpanel" aria-labelledby="iv-tab-market" hidden={tab !== 'market'}>
         {vaults.market ? <MarketView data={vaults.market} /> : missing('시장 대시보드')}
+      </section>
+      <section id="iv-indicators" role="tabpanel" aria-labelledby="iv-tab-indicators" hidden={tab !== 'indicators'}>
+        {vaults.market ? <IndicatorsView data={vaults.market} /> : missing('시장 지표')}
       </section>
       <p className="note iv-foot">출처: 금융위원회 공매자산 정보, 국토교통부 실거래가, 한국자산관리공사 온비드 통계(공공데이터포털). 참고용 분석이며 투자 권유가 아닙니다.</p>
     </div>

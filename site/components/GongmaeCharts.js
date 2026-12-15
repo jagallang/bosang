@@ -2,7 +2,7 @@
 // 보상공매 화면용 작은 SVG 차트 (의존성 없음). 너비는 상자에 맞추고, 가리키면 값이 뜬다.
 import { useEffect, useRef, useState } from 'react';
 
-const COLORS = ['var(--seal)', '#2f5f8a', '#c98a2b', '#5f7d3a', '#7a4f8a', '#3a7d7a'];
+export const COLORS = ['var(--seal)', '#2f5f8a', '#c98a2b', '#5f7d3a', '#7a4f8a', '#3a7d7a'];
 
 function useWidth() {
   const ref = useRef(null);
@@ -38,8 +38,9 @@ function Legend({ items }) {
 }
 
 /** series: [{name, points:[{x, y}]}] — x는 같은 순서의 문자열 */
-export function LineChart({ series, fmt, axisFmt = fmt, height = 260, label, xLabel = (x) => x, tipX = (x) => `${x}년`, boldFirst, colors }) {
+export function LineChart({ series, fmt, axisFmt = fmt, height = 260, label, xLabel = (x) => x, tipX = (x) => `${x}년`, boldFirst, colors, tipRow, legendExtra, noLegend }) {
   const [ref, W] = useWidth();
+  if (typeof height === 'function') height = height(W);
   const [hover, setHover] = useState(null);
   const xs = series[0]?.points.map((p) => p.x) || [];
   const vals = series.flatMap((s) => s.points.map((p) => p.y)).filter((v) => Number.isFinite(v));
@@ -58,7 +59,8 @@ export function LineChart({ series, fmt, axisFmt = fmt, height = 260, label, xLa
   };
   return (
     <div className="gm-chart" ref={ref}>
-      <Legend items={series.map((s, i) => ({ name: s.name, color: col(i), bold: boldFirst && i === 0 }))} />
+      {!noLegend && <Legend items={series.map((s, i) => ({ name: s.name, color: col(i), bold: boldFirst && i === 0 }))} />}
+      {legendExtra}
       <svg width={W} height={height} role="img" aria-label={label} onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
         {ticks.map((t) => (
           <g key={t}>
@@ -66,22 +68,39 @@ export function LineChart({ series, fmt, axisFmt = fmt, height = 260, label, xLa
             <text x={ml - 6} y={y(t)} dy="0.32em" textAnchor="end">{axisFmt(t)}</text>
           </g>
         ))}
-        {xs.map((v, i) => ((i % every === 0 || i === xs.length - 1) && xLabel(v) !== '' ? (
+        {xs.map((v, i) => ((i % every === 0 || (i === xs.length - 1 && i % every >= every / 2)) && xLabel(v) !== '' ? (
           <text key={v} x={x(i)} y={height - 7} textAnchor="middle">{xLabel(v)}</text>
         ) : null))}
         {series.map((s, si) => {
-          const d = s.points.map((p, i) => (Number.isFinite(p.y) ? `${x(i)},${y(p.y)}` : null)).filter(Boolean).join(' L ');
-          return <path key={s.name} d={`M ${d}`} fill="none" stroke={col(si)} strokeWidth={boldFirst && si === 0 ? 3 : 1.8} />;
+          // provisional인 점부터는 점선(앞 확정 점에서 이어서 그린다)
+          const ok = s.points.map((p, i) => (Number.isFinite(p.y) ? { i, p } : null)).filter(Boolean);
+          const cut = ok.findIndex((o) => o.p.provisional);
+          const solid = cut === -1 ? ok : ok.slice(0, cut);
+          const dash = cut === -1 ? [] : ok.slice(Math.max(0, cut - 1));
+          const line = (arr) => (arr.length ? `M ${arr.map((o) => `${x(o.i)},${y(o.p.y)}`).join(' L ')}` : '');
+          const w = boldFirst && si === 0 ? 3 : 1.8;
+          return (
+            <g key={s.name}>
+              {solid.length > 0 && <path d={line(solid)} fill="none" stroke={col(si)} strokeWidth={w} />}
+              {dash.length > 1 && <path d={line(dash)} fill="none" stroke={col(si)} strokeWidth={w} strokeDasharray="5 4" />}
+            </g>
+          );
         })}
         {hover && <line x1={x(hover.i)} x2={x(hover.i)} y1={mt} y2={height - mb} className="gm-guide" />}
         {hover && series.map((s, si) => (Number.isFinite(s.points[hover.i].y)
           ? <circle key={s.name} cx={x(hover.i)} cy={y(s.points[hover.i].y)} r={3.5} fill={col(si)} /> : null))}
       </svg>
       {hover && (
-        <div className="gm-tip" style={{ left: Math.min(x(hover.i) + 12, W - 170), top: Math.max(0, hover.top - 20) }}>
+        <div className="gm-tip" style={W < 480
+          // 좁은 화면: 상자 폭 안에서 줄바꿈 (잘리지 않게)
+          ? { left: 4, right: 4, top: Math.max(0, hover.top - 20), whiteSpace: 'normal' }
+          // 넓은 화면: 오른쪽 절반이면 세로선 왼쪽에 붙인다
+          : x(hover.i) > W / 2
+            ? { left: x(hover.i) - 12, transform: 'translateX(-100%)', top: Math.max(0, hover.top - 20) }
+            : { left: x(hover.i) + 12, top: Math.max(0, hover.top - 20) }}>
           <b>{tipX(xs[hover.i])}</b>
-          {series.map((s) => ({ n: s.name, v: s.points[hover.i].y })).filter((r) => Number.isFinite(r.v))
-            .sort((a, b) => b.v - a.v).map((r) => <div key={r.n}><span>{r.n}</span> {fmt(r.v)}</div>)}
+          {series.map((s) => ({ s, n: s.name, p: s.points[hover.i], v: s.points[hover.i].y })).filter((r) => Number.isFinite(r.v))
+            .sort((a, b) => b.v - a.v).map((r) => <div key={r.n}><span>{r.n}</span> {tipRow ? tipRow(r.s, r.p) : fmt(r.v)}</div>)}
         </div>
       )}
     </div>

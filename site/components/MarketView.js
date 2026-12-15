@@ -1,9 +1,9 @@
 'use client';
 // 시장 대시보드 (관리자 전용). 자료 모양은 scripts/lib/marketVault.mjs, 계산은 lib/marketStats.mjs.
-// 외부 지표 파일 모양(tools/market/data/<id>.json): { asOf, unit, source, national: [{x,y}], regions: { 서울: [{x,y}], ... } }
+// 외부 지표(feeds)는 시장 지표 탭(IndicatorsView.js)에서 그린다.
 import { useMemo, useState } from 'react';
-import { inScope, summarize, lastChange, CAPITAL } from '../lib/marketStats.mjs';
-import { BarChart, LineChart } from './GongmaeCharts';
+import { inScope, summarize, CAPITAL } from '../lib/marketStats.mjs';
+import { BarChart } from './GongmaeCharts';
 
 const eok = (n) => (Number.isFinite(+n) && n ? `${(n / 1e8).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}억` : '—');
 const pct = (v, d = 0) => (Number.isFinite(v) ? `${v.toFixed(d)}%` : '—');
@@ -17,19 +17,13 @@ const SORTS = {
   perM2: ['㎡당 감정가', (r) => r.perM2 ?? -1],
 };
 
-function Ticker({ s, feeds }) {
+function Ticker({ s }) {
   const tiles = [
     ['공매 토지', `${s.count.toLocaleString('ko-KR')}건`, `${s.areas}개 시군구`],
     ['최저입찰가율 70% 이하', `${s.low.toLocaleString('ko-KR')}건`, `전체의 ${pct(s.lowShare * 100, 1)}`],
     ['최저입찰가율 (물건 수 가중)', pct(s.ratio, 1), '낮을수록 많이 내려감'],
     ['㎡당 감정가 (가중)', `${man(s.perM2)}원`, '시군구 중앙값의 가중 평균'],
   ];
-  for (const f of feeds) {
-    const c = f.data ? lastChange(f.data.national) : null;
-    tiles.push(c
-      ? [f.title, `${c.value.toLocaleString('ko-KR')}${f.data.unit || ''}`, `${arrow(c.diff)} ${Number.isFinite(c.pct) ? `${c.pct > 0 ? '+' : ''}${c.pct.toFixed(1)}%` : ''} · ${c.x}`, c.diff > 0 ? 'up' : c.diff < 0 ? 'down' : '']
-      : [f.title, '연결 전', '키 신청 필요', 'off']);
-  }
   return (
     <div className="mk-ticker">
       {tiles.map(([t, v, sub, cls]) => (
@@ -48,46 +42,6 @@ function TradeCell({ t }) {
     <td className="num" title={`${t.month} ${t.count}건 · 1년 전 ${t.yearAgo ?? '—'}건`}>
       {t.count}건{d != null && <div className={d > 0 ? 'mk-up' : d < 0 ? 'mk-down' : 'muted'}>{arrow(d)} {Math.abs(d).toFixed(0)}%</div>}
     </td>
-  );
-}
-
-function Feed({ f, scope }) {
-  if (!f.data) {
-    return (
-      <div className="gm-card mk-off">
-        <div className="gm-card-head"><h3>{f.title}</h3><span className="mk-badge">연결 전</span></div>
-        <p className="muted">필요한 것: {f.need}</p>
-        <p className="muted">가짜 숫자로 채우지 않습니다. 키가 들어오면 수집해서 이 칸을 채웁니다.</p>
-      </div>
-    );
-  }
-  const regions = Object.entries(f.data.regions || {}).filter(([k]) => inScope(k, scope));
-  const series = scope === '전국' || !regions.length
-    ? [{ name: '전국', points: f.data.national || [] }]
-    : regions.slice(0, 6).map(([k, pts]) => ({ name: k, points: pts }));
-  return (
-    <div className="gm-card">
-      <div className="gm-card-head"><h3>{f.title}{f.data.scope ? ` (${f.data.scope})` : ''}</h3><span className="muted">{f.data.source} · {f.data.asOf} 기준</span></div>
-      {f.data.note && <p className="muted">{f.data.note}</p>}
-      <LineChart series={series} fmt={(v) => `${v.toLocaleString('ko-KR')}${f.data.unit || ''}`} axisFmt={(v) => v.toLocaleString('ko-KR')}
-        xLabel={(x) => String(x).slice(2)} tipX={(x) => String(x)} label={f.title} />
-      {regions.length > 0 && (
-        <div className="table-wrap">
-          <table className="table gm-table">
-            <thead><tr><th>지역</th><th className="num">최근</th><th className="num">직전 대비</th></tr></thead>
-            <tbody>
-              {regions.map(([k, pts]) => {
-                const c = lastChange(pts);
-                return (
-                  <tr key={k}><td>{k}</td><td className="num">{c ? `${c.value.toLocaleString('ko-KR')}${f.data.unit || ''}` : '—'}</td>
-                    <td className={`num ${c?.diff > 0 ? 'mk-up' : c?.diff < 0 ? 'mk-down' : ''}`}>{c && Number.isFinite(c.pct) ? `${arrow(c.diff)} ${c.pct.toFixed(1)}%` : '—'}</td></tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -121,7 +75,7 @@ function Dashboard({ data }) {
       </div>
       <p className="muted">공매: 금융위 공매자산 {g.basDt} 기준(하루치 사진) · 금고 {data.sealedAt} 생성. 공매 칸은 아직 전월 대비 변화가 없습니다.</p>
 
-      <Ticker s={s} feeds={data.feeds} />
+      <Ticker s={s} />
 
       <div className="gm-grid">
         <div className="gm-card">
@@ -193,10 +147,7 @@ function Dashboard({ data }) {
         <p className="muted">물건 줄을 누르면 시세 비교가 한 줄로 보입니다(국토교통부 토지 실거래, 최근 24개월, 같은 동·지목 → 같은 시군구·지목 순으로 5건 이상인 비교군). 추정 최저가 = 감정가 × 최저입찰가율. 실제 최저가와 입찰 일정은 공고문에서 확인합니다. '입찰준비중' 물건 중에는 오래된 것이 많습니다.</p>
       </div>
 
-      <h2 className="mk-h2">시장 지표</h2>
-      <div className="gm-grid">
-        {data.feeds.map((f) => <Feed key={f.id} f={f} scope={scope} />)}
-      </div>
+      <p className="muted">토지·아파트 거래량, 금리 같은 시장 지표는 <a href="#indicators">시장 지표</a> 탭에서 봅니다.</p>
       <p className="mk-foot">참고용 분석이며 투자 권유가 아닙니다. 공매는 금융위원회 공매자산정보, 실거래가는 국토교통부 공개자료입니다.</p>
     </div>
   );

@@ -34,6 +34,10 @@ function loadProjects(root) {
   }).filter(Boolean);
 }
 
+function provisionalMonths(root) {
+  try { const n = JSON.parse(readFileSync(join(root, 'collect.config.json'), 'utf8')).market?.provisionalMonths; return Number.isInteger(n) && n >= 0 ? n : 2; } catch { return 2; }
+}
+
 function loadWeights(root) {
   try { return JSON.parse(readFileSync(join(root, 'collect.config.json'), 'utf8')).market?.score || {}; } catch { return {}; }
 }
@@ -46,7 +50,7 @@ export function marketData(root, { today = kst() } = {}) {
     const p = join(root, 'tools', 'market', 'data', `${f.id}.json`);
     return existsSync(p) ? { ...f, data: JSON.parse(readFileSync(p, 'utf8')) } : { ...f, data: null };
   });
-  return { sealedAt: today, gongmae: withComps(root, buildGongmae(items, loadProjects(root), { today, weights: loadWeights(root) }), today), feeds };
+  return { sealedAt: today, provisionalMonths: provisionalMonths(root), gongmae: withComps(root, buildGongmae(items, loadProjects(root), { today, weights: loadWeights(root) }), today), feeds };
 }
 
 export async function writeMarketVault(root, dist, password, { log = console.log, open = false } = {}) {
