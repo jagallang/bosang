@@ -27,5 +27,16 @@
       },
       "checkedAt": "2026-12-15"
     }
-  ]
+  ],
+  "recognition": {
+    "basis": "도시재생법(주거재생혁신지구): 의제 시점 조문 확인 필요",
+    "confidence": "unknown",
+    "note": "고시일 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  }
 }

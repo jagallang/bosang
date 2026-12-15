@@ -27,5 +27,23 @@
       },
       "checkedAt": "2026-12-15"
     }
-  ]
+  ],
+  "recognition": {
+    "date": "2018-12-28",
+    "url": "https://kidd.co.kr/news/206419",
+    "basis": "산업입지법 제22조제2항: 산업단지 지정 고시를 사업인정·사업인정고시로 봄(산단절차간소화법의 산업단지계획 승인 고시 포함)",
+    "confidence": "news",
+    "note": "광명시흥 테크노밸리 일반산업단지계획 승인 고시(보도 기준, 고시번호 미확인)",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "name": "수도권 주택공급 확대방안 3기 신도시(광명·시흥)",
+    "notice": "국토교통부 공고 제2024-230호",
+    "from": "2024-03-02",
+    "to": "2027-03-01",
+    "url": "https://gris.gg.go.kr/gnPlan/selectLandTransactionZone.do",
+    "confidence": "official",
+    "note": "경기도 부동산포털 목록(2026-04-02 기준). 광명시흥 산단 부지가 구역 안인지 도면 확인 필요",
+    "checked": "2026-12-15"
+  }
 }

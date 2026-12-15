@@ -106,5 +106,25 @@
       },
       "checkedAt": "2026-12-15"
     }
-  ]
+  ],
+  "recognition": {
+    "date": "2022-11-29",
+    "notice": "국토교통부 고시 제2022-673호",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=540298",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "hearing": "2021-02-24",
+    "note": "2024-12-30 지정 변경(2차)으로 새로 편입된 땅은 그 고시일이 기준",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "name": "수도권 주택공급 확대방안 3기 신도시(광명·시흥)",
+    "notice": "국토교통부 공고 제2024-230호",
+    "from": "2024-03-02",
+    "to": "2027-03-01",
+    "url": "https://gris.gg.go.kr/gnPlan/selectLandTransactionZone.do",
+    "confidence": "official",
+    "note": "경기도 부동산포털 목록(2026-04-02 기준)",
+    "checked": "2026-12-15"
+  }
 }

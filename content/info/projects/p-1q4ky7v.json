@@ -27,5 +27,21 @@
       },
       "checkedAt": "2026-12-15"
     }
-  ]
+  ],
+  "recognition": {
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "unknown",
+    "note": "고양창릉 기업이전단지(고양현천): 편입 고시일 미확인 (고양창릉 지구 지정은 2020-03-06 보도 기준)",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "name": "고양현천 기업이전부지",
+    "notice": "경기도 공고 제2025-1557호",
+    "from": "2025-09-07",
+    "to": "2026-09-06",
+    "url": "https://gris.gg.go.kr/gnPlan/selectLandTransactionZone.do",
+    "confidence": "official",
+    "note": "목록상 기간 만료. 재지정 여부 미확인",
+    "checked": "2026-12-15"
+  }
 }

@@ -31,5 +31,18 @@
   "outlook": {
     "text": "보상계획 공고 뒤 감정평가 예정. 주민 반발로 기본조사 지연 이력",
     "steps": []
+  },
+  "recognition": {
+    "date": "2026-02-02",
+    "notice": "국토교통부 고시 제2026-54호",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=629072",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
   }
 }

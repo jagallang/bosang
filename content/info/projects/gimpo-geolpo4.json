@@ -50,5 +50,16 @@
       },
       "checkedAt": "2026-12-15"
     }
-  ]
+  ],
+  "recognition": {
+    "basis": "도시개발법 제22조제3항: 수용 대상 토지 세부목록을 고시한 때",
+    "confidence": "unknown",
+    "note": "세부목록 고시일 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  }
 }

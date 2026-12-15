@@ -26,5 +26,19 @@
   "outlook": {
     "text": "3기 신도시, 보상 진행 정도 미확인",
     "steps": []
+  },
+  "recognition": {
+    "date": "2019-10-15",
+    "notice": "국토교통부 고시 제2019-561호",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=43463",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "note": "2026-10-21 지정변경(4차)로 편입된 땅은 그 고시일",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
   }
 }

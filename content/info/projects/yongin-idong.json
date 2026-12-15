@@ -20,5 +20,23 @@
   "outlook": {
     "text": "보상 일정 미확인",
     "steps": []
+  },
+  "recognition": {
+    "date": "2025-01-24",
+    "notice": "국토교통부 고시 제2025-30호",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=603797",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "name": "주택공급활성화방안 신규택지(구리시 등 5개 시)",
+    "notice": "국토교통부 공고 제2023-1437호",
+    "from": "2023-11-20",
+    "to": "2028-11-19",
+    "url": "https://gris.gg.go.kr/gnPlan/selectLandTransactionZone.do",
+    "confidence": "official",
+    "note": "경기도 부동산포털 허가구역 목록(2026-04-02 기준)의 묶음 지정. 이 지구가 구역 안인지는 공고 도면으로 확인 필요",
+    "checked": "2026-12-15"
   }
 }

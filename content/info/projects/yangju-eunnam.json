@@ -41,5 +41,19 @@
   "outlook": {
     "text": "추가 보상계획 공고 뒤 단계 미확인",
     "steps": []
+  },
+  "recognition": {
+    "date": "2016-11-18",
+    "notice": "경기도 고시 제2016-5245호",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=37645",
+    "basis": "산업입지법 제22조제2항: 산업단지 지정 고시를 사업인정·사업인정고시로 봄(산단절차간소화법의 산업단지계획 승인 고시 포함)",
+    "confidence": "official",
+    "note": "2021-06-11 산업단지계획 변경(부지 약 30만㎡ 확대, 경기도 고시 제2021-5097호)으로 편입된 땅은 그 고시일",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
   }
 }

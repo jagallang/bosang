@@ -35,5 +35,18 @@
       },
       "checkedAt": "2026-12-15"
     }
-  ]
+  ],
+  "recognition": {
+    "date": "2020-03-06",
+    "notice": "국토교통부 고시 제2020-246호",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=47553",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  }
 }

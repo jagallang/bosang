@@ -63,5 +63,18 @@
       },
       "checkedAt": "2026-12-15"
     }
-  ]
+  ],
+  "recognition": {
+    "date": "2025-02-04",
+    "url": "https://www.kukinews.com/article/view/kuk202502040149",
+    "basis": "민간임대주택법(공급촉진지구): 촉진지구 지정 고시 — 조문 확인 필요",
+    "confidence": "news",
+    "note": "국토부 촉진지구 승인·고시 보도 기준. 고시번호 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  }
 }

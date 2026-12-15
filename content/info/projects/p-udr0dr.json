@@ -34,5 +34,20 @@
       },
       "checkedAt": "2026-12-15"
     }
-  ]
+  ],
+  "recognition": {
+    "date": "2022-06-17",
+    "notice": "국토교통부 고시 제2022-312호",
+    "url": "https://www.gm.go.kr/pt/user/bbs/BD_selectBbsList.do?q_bbsCode=2562",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "hearing": "2020-11-13",
+    "note": "2020-11-13 사업인정 의제를 위한 주민 등 의견청취(광명시 추진경과)",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  }
 }

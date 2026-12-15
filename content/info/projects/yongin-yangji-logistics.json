@@ -22,5 +22,18 @@
   "operatorUnknown": {
     "reason": "경기도 고시 제2026-5095호 쪽에는 시행자가 없고, 첨부 PDF는 사이트가 자동 내려받기를 막아 읽지 못함",
     "checkedAt": "2026-12-15"
+  },
+  "recognition": {
+    "date": "2026-10-15",
+    "notice": "경기도 고시 제2026-5095호",
+    "basis": "물류시설법: 물류단지 지정 고시를 사업인정·사업인정고시로 봄 — 조문 확인 필요",
+    "confidence": "official",
+    "note": "물류단지계획(지정 및 실시계획) 승인 고시",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
   }
 }

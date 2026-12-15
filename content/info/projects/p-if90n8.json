@@ -28,5 +28,16 @@
       },
       "checkedAt": "2026-12-15"
     }
-  ]
+  ],
+  "recognition": {
+    "basis": "도로법: 도로구역 결정·고시 — 조문 확인 필요",
+    "confidence": "unknown",
+    "note": "고시일 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  }
 }

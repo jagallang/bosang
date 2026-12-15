@@ -28,5 +28,16 @@
       },
       "checkedAt": "2026-12-15"
     }
-  ]
+  ],
+  "recognition": {
+    "basis": "산업입지법 제22조제2항: 산업단지 지정 고시를 사업인정·사업인정고시로 봄(산단절차간소화법의 산업단지계획 승인 고시 포함)",
+    "confidence": "unknown",
+    "note": "동두천 국가산단 추가편입지: 편입 고시일 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  }
 }

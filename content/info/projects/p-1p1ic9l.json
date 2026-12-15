@@ -73,5 +73,23 @@
       "name": "고양창릉",
       "at": "2026-12-15"
     }
-  ]
+  ],
+  "recognition": {
+    "date": "2020-03-06",
+    "url": "https://www.dailian.co.kr/news/view/873003/",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "news",
+    "note": "국토부 보도(3월 6일 지정 고시 예정). 고시번호 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "name": "수도권 주택공급 확대방안 3기 신도시(고양)",
+    "notice": "국토교통부 공고 제2024-635호",
+    "from": "2024-05-13",
+    "to": "2025-12-31",
+    "url": "https://gris.gg.go.kr/gnPlan/selectLandTransactionZone.do",
+    "confidence": "official",
+    "note": "2025-09-06 기준 목록에만 있고 2026-04-02 목록에는 없음 — 만료로 보임",
+    "checked": "2026-12-15"
+  }
 }

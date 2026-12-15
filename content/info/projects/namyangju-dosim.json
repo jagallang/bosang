@@ -25,5 +25,13 @@
   "operatorUnknown": {
     "reason": "후보지 단계라 사업시행자가 아직 정해지지 않음(8·13 발표 원문은 아직 못 읽음)",
     "checkedAt": "2026-12-15"
+  },
+  "permitZone": {
+    "name": "남양주도심 신규 공공주택지구 및 주변(와부읍 도곡·월문·덕소리)",
+    "from": "2026-08-18",
+    "to": "2031-08-17",
+    "url": "https://www.inews24.com/view/1995565",
+    "confidence": "news",
+    "checked": "2026-12-15"
   }
 }

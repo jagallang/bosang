@@ -32,5 +32,23 @@
         "label": "보상 마무리 목표(연말)"
       }
     ]
+  },
+  "recognition": {
+    "date": "2023-10-30",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=575000",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "note": "토지이음 고시 원문 기준. 고시번호 미확인. 2025-12-31 지정변경(1차) 편입분은 그 고시일",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "name": "구월2 공공주택지구 및 인근 개발제한구역(5.43㎢)",
+    "notice": "인천광역시 공고 제2026-1847호",
+    "from": "2026-09-21",
+    "to": "2027-09-20",
+    "url": "https://www.incheon.go.kr/IC010307/view?gosigbn=A&sno=67644",
+    "confidence": "official",
+    "note": "2026-09-01 재지정 공고. 주택은 2년 실거주 목적만 허가",
+    "checked": "2026-12-15"
   }
 }
