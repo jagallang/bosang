@@ -3,5 +3,5 @@ Allow: /
 Disallow: /app/data/
 Disallow: /auction/
 Disallow: /gongmae/
+Disallow: /market/
 
-Sitemap: https://www.cqcl.kr/bosang/preview/sitemap.xml
