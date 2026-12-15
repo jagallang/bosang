@@ -39,5 +39,9 @@
     "confidence": "unknown",
     "note": "허가구역 지정 여부 미조사",
     "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "광명 유통",
+    "checked": "2026-12-15"
   }
 }

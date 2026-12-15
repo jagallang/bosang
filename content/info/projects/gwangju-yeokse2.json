@@ -33,5 +33,10 @@
     "url": "https://www.inews24.com/view/1995565",
     "confidence": "news",
     "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "광주역세권2",
+    "checked": "2026-12-15",
+    "note": "토지이음 고시제목 검색 결과 없음(2026-12-15)"
   }
 }

@@ -41,5 +41,9 @@
     "confidence": "news",
     "note": "재지정(보도 기준)",
     "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "평택지제",
+    "checked": "2026-12-15"
   }
 }

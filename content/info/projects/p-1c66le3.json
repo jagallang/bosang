@@ -38,5 +38,9 @@
     "confidence": "unknown",
     "note": "허가구역 지정 여부 미조사",
     "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "수진1",
+    "checked": "2026-12-15"
   }
 }

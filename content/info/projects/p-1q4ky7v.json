@@ -43,5 +43,9 @@
     "confidence": "official",
     "note": "목록상 기간 만료. 재지정 여부 미확인",
     "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "고양창릉",
+    "checked": "2026-12-15"
   }
 }
