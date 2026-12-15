@@ -684,26 +684,26 @@ p { margin: 0; }
 .recog-dl dt { font-weight: 600; }
 .recog-dl dd { margin: 0; }
 .rec-badge { display: inline-block; margin-left: .5rem; padding: 0 .45rem; border-radius: 999px; font-size: .78em; border: 1px solid currentColor; }
-.rec-official { color: #1f6b3a; }
-.rec-news { color: #8a5a00; }
-.rec-unknown { color: #777; }
+.rec-official { color: var(--ok); }
+.rec-news { color: var(--muted); }
+.rec-unknown { color: var(--muted); }
 .rec-line { margin-top: .4rem; }
-.rec-phase.before { color: #1f6b3a; }
-.rec-phase.after { color: #b3261e; }
-.rec-phase.unknown { color: #777; }
+.rec-phase.before { color: var(--ok); }
+.rec-phase.after { color: var(--seal); }
+.rec-phase.unknown { color: var(--muted); }
 @media (max-width: 640px) { .recog-dl { grid-template-columns: 1fr; } .recog-dl dt { margin-top: .4rem; } }
 .projects td.num .prj-sub { display: block; font-size: .8em; }
 
 /* 단계별 토지 분석 */
 .land-steps { list-style: none; padding: 0; margin: .5rem 0 1.2rem; display: grid; gap: .6rem; }
-.land-step { border: 1px solid var(--line, #ddd); border-left-width: 4px; border-radius: 6px; padding: .6rem .8rem; }
-.land-step.ok { border-left-color: #1f6b3a; }
-.land-step.warn { border-left-color: #b23a3a; }
-.land-step.todo { border-left-color: #b08d3c; }
+.land-step { border: 1px solid var(--rule); border-left-width: 4px; border-radius: 6px; padding: .6rem .8rem; }
+.land-step.ok { border-left-color: var(--ok); }
+.land-step.warn { border-left-color: var(--seal); }
+.land-step.todo { border-left-color: var(--muted); }
 .land-step-head { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
-.land-step-no { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #1c2740; color: #fff; font-size: .8rem; }
+.land-step-no { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--ink); color: #fff; font-size: .8rem; }
 .land-step-tag { margin-left: auto; font-size: .78rem; padding: 0 .45rem; border-radius: 999px; border: 1px solid currentColor; }
-.land-step-tag.ok { color: #1f6b3a; } .land-step-tag.warn { color: #b23a3a; } .land-step-tag.todo { color: #8a6a1f; }
+.land-step-tag.ok { color: var(--ok); } .land-step-tag.warn { color: var(--seal); } .land-step-tag.todo { color: var(--muted); }
 .land-step-sum { margin: .3rem 0; }
 .land-step-list, .land-step-todo { margin: .2rem 0 .2rem 1.1rem; padding: 0; font-size: .92rem; }
 .land-step-todo li::marker { content: '□ '; }
