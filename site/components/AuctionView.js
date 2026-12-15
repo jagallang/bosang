@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { open } from '../lib/vault.mjs';
 import { currentStage, openDeadlines, untilText } from '../lib/infoModel.mjs';
 import { investmentReturn, maxBidFor } from '../lib/auctionCalc.mjs';
 import { matchItems, itemWarnings, calcDefaults } from '../lib/auctionView.mjs';
@@ -125,29 +124,13 @@ function Detail({ m, ontology, prefs, setPrefs }) {
   );
 }
 
-export default function AuctionGate({ projects, ontology }) {
-  const [pw, setPw] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState('');
-  const [data, setData] = useState(null);
+/** 보상경매 화면(잠금 해제 뒤). 비밀번호는 InvestGate에서 한 번만 받는다 */
+export default function AuctionView({ data, projects, ontology }) {
   const [selKey, setSelKey] = useState(null);
   const [filter, setFilter] = useState('all');
   const [prefs, setPrefsState] = useState({});
   useEffect(() => { setPrefsState(loadPrefs()); }, []);
   const setPrefs = (p) => { setPrefsState(p); savePrefs(p); };
-
-  const submit = async (e) => {
-    e.preventDefault();
-    setBusy(true); setMsg('');
-    try {
-      const r = await fetch('vault.json', { cache: 'no-store' });
-      if (!r.ok) { setMsg('이 배포본에는 경매 데이터가 없습니다. 빌드할 때 AUCTION_PASSWORD를 설정해야 합니다.'); return; }
-      const got = await open(await r.json(), pw);
-      if (!got) { setMsg('비밀번호가 틀렸습니다.'); return; }
-      setData(got); setPw('');
-    } catch { setMsg('데이터를 불러오지 못했습니다.'); }
-    finally { setBusy(false); }
-  };
 
   const allProjects = useMemo(() => [...projects, ...(data?.projects || []).map((p) => ({ ...p, vaultOnly: true }))], [projects, data]);
   const rows = useMemo(() => matchItems(data?.items, allProjects), [data, allProjects]);
@@ -155,26 +138,10 @@ export default function AuctionGate({ projects, ontology }) {
   const sel = rows.find((m) => m.key === selKey) || shown[0] || null;
   const counts = { hit: rows.filter((m) => m.hits.length).length, near: rows.filter((m) => !m.hits.length && m.near.length).length };
 
-  if (!data) return (
-    <aside className="callout gate">
-      <h3>관리자 전용</h3>
-      <p>관리자 비밀번호를 넣어야 들어갈 수 있습니다.</p>
-      <form onSubmit={submit} className="gate-form">
-        <label htmlFor="auction-pw" className="sr-only">관리자 비밀번호</label>
-        <input id="auction-pw" type="password" autoComplete="current-password" value={pw}
-          onChange={(e) => setPw(e.target.value)} placeholder="관리자 비밀번호" required />
-        <button type="submit" className="btn btn-ink sm" disabled={busy || !pw}>{busy ? '확인 중…' : '들어가기'}</button>
-      </form>
-      {msg && <p className="gate-msg" role="alert">{msg}</p>}
-      <p><Link href="/info/">공개 보상정보로 가기</Link></p>
-    </aside>
-  );
-
   return (
     <section>
       <div className="auc-bar">
         <p className="muted">{data.source} · {rows.length}건 (사업지구 안 {counts.hit} · 같은 시군구 {counts.near}) · {data.sealedAt} 기준</p>
-        <button type="button" className="btn btn-line sm" onClick={() => { setData(null); setSelKey(null); }}>잠그기</button>
       </div>
       {rows.length === 0 ? <p>물건이 없습니다.</p> : (
         <div className="auc-grid">

@@ -672,3 +672,9 @@ p { margin: 0; }
 .op-tel { font-variant-numeric: tabular-nums; font-weight: 600; }
 .op-tel-line { color: #1c2740; }
 .op-why { color: var(--seal); }
+
+/* 보상투자 탭 (/invest/) */
+.iv-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border-bottom: 1px solid var(--rule); margin-bottom: 18px; }
+.iv-tabs [role="tab"] { font: inherit; font-size: 15px; font-weight: 600; padding: 9px 16px; border: 0; border-bottom: 3px solid transparent; background: none; cursor: pointer; color: var(--muted); }
+.iv-tabs [role="tab"][aria-selected="true"] { color: #1c2740; border-bottom-color: #b23a3a; }
+.iv-lock { margin-left: auto; }

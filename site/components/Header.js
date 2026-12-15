@@ -6,9 +6,7 @@ const NAV = [
   { href: '/exam/', label: '보상관리사 시험' },
   { href: '/books/', label: '가격 문의' },
   { href: '/info/', label: '보상정보' },
-  { href: '/auction/', label: '보상경매', admin: true },
-  { href: '/gongmae/', label: '보상공매', admin: true },
-  { href: '/market/', label: '시장', admin: true },
+  { href: '/invest/', label: '보상투자', admin: true }, // 보상경매·보상공매·시장 (비밀번호 한 번)
 ];
 
 export default function Header() {

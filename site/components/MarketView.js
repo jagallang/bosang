@@ -2,8 +2,6 @@
 // 시장 대시보드 (관리자 전용). 자료 모양은 scripts/lib/marketVault.mjs, 계산은 lib/marketStats.mjs.
 // 외부 지표 파일 모양(tools/market/data/<id>.json): { asOf, unit, source, national: [{x,y}], regions: { 서울: [{x,y}], ... } }
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
-import { open } from '../lib/vault.mjs';
 import { inScope, summarize, lastChange, CAPITAL } from '../lib/marketStats.mjs';
 import { BarChart, LineChart } from './GongmaeCharts';
 
@@ -204,44 +202,7 @@ function Dashboard({ data }) {
   );
 }
 
-export default function MarketGate() {
-  const [pw, setPw] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState('');
-  const [data, setData] = useState(null);
-
-  const submit = async (e) => {
-    e.preventDefault();
-    setBusy(true); setMsg('');
-    try {
-      const r = await fetch('vault.json', { cache: 'no-store' });
-      if (!r.ok) { setMsg('이 배포본에는 대시보드 자료가 없습니다. 빌드할 때 AUCTION_PASSWORD를 설정해야 합니다.'); return; }
-      const got = await open(await r.json(), pw);
-      if (!got) { setMsg('비밀번호가 틀렸습니다.'); return; }
-      setData(got); setPw('');
-    } catch { setMsg('자료를 불러오지 못했습니다.'); }
-    finally { setBusy(false); }
-  };
-
-  if (!data) return (
-    <aside className="callout gate">
-      <h3>관리자 전용</h3>
-      <p>관리자 비밀번호를 넣어야 들어갈 수 있습니다. 보상경매·보상공매와 같은 비밀번호입니다.</p>
-      <form onSubmit={submit} className="gate-form">
-        <label htmlFor="market-pw" className="sr-only">관리자 비밀번호</label>
-        <input id="market-pw" type="password" autoComplete="current-password" value={pw}
-          onChange={(e) => setPw(e.target.value)} placeholder="관리자 비밀번호" required />
-        <button type="submit" className="btn btn-ink sm" disabled={busy || !pw}>{busy ? '확인 중…' : '들어가기'}</button>
-      </form>
-      {msg && <p className="gate-msg" role="alert">{msg}</p>}
-      <p><Link href="/info/">공개 보상정보로 가기</Link></p>
-    </aside>
-  );
-
-  return (
-    <div>
-      <div className="mk-top"><button type="button" className="btn btn-line sm" onClick={() => setData(null)}>잠그기</button></div>
-      <Dashboard data={data} />
-    </div>
-  );
+/** 시장 대시보드 화면(잠금 해제 뒤). 비밀번호는 InvestGate에서 한 번만 받는다 */
+export default function MarketView({ data }) {
+  return <Dashboard data={data} />;
 }

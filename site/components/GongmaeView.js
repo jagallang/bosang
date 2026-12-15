@@ -1,7 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { open } from '../lib/vault.mjs';
 import { currentStage } from '../lib/infoModel.mjs';
 import { matchItems } from '../lib/auctionView.mjs';
 import { METRICS, LAND_KINDS, seriesBy, regionBars, participantsByYear, headline, countByOrg, minRatio, yearsOf } from '../lib/gongmaeStats.mjs';
@@ -23,7 +22,7 @@ function Items({ data, projects, ontology }) {
     <section>
       <p className="muted">
         {data.source} · {rows.length}건 중 사업지구 필지 일치 {counts.hit}건, 같은 시군구 {counts.near}건 · {data.sealedAt} 기준.
-        {' '}수익 계산과 경고는 <Link href="/auction/">보상경매</Link>에서 봅니다.
+        {' '}수익 계산과 경고는 <a href="#auction">보상경매</a> 탭에서 봅니다.
       </p>
       <div className="gm-filter" role="group" aria-label="보기">
         {[['match', '매칭 있음'], ['hit', '사업지구 안'], ['all', '전체']].map(([k, t]) => (
@@ -205,42 +204,11 @@ function Guide() {
   );
 }
 
-export default function GongmaeGate({ projects, ontology }) {
-  const [pw, setPw] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState('');
-  const [data, setData] = useState(null);
+/** 보상공매 화면(잠금 해제 뒤). 비밀번호는 InvestGate에서 한 번만 받는다 */
+export default function GongmaeView({ data, projects, ontology }) {
   const [tab, setTab] = useState('items');
 
-  const submit = async (e) => {
-    e.preventDefault();
-    setBusy(true); setMsg('');
-    try {
-      const r = await fetch('vault.json', { cache: 'no-store' });
-      if (!r.ok) { setMsg('이 배포본에는 보상공매 자료가 없습니다. 빌드할 때 AUCTION_PASSWORD를 설정해야 합니다.'); return; }
-      const got = await open(await r.json(), pw);
-      if (!got) { setMsg('비밀번호가 틀렸습니다.'); return; }
-      setData(got); setPw('');
-    } catch { setMsg('자료를 불러오지 못했습니다.'); }
-    finally { setBusy(false); }
-  };
-
   const allProjects = useMemo(() => [...projects, ...(data?.projects || []).map((p) => ({ ...p, vaultOnly: true }))], [projects, data]);
-
-  if (!data) return (
-    <aside className="callout gate">
-      <h3>관리자 전용</h3>
-      <p>관리자 비밀번호를 넣어야 들어갈 수 있습니다. 보상경매와 같은 비밀번호입니다.</p>
-      <form onSubmit={submit} className="gate-form">
-        <label htmlFor="gongmae-pw" className="sr-only">관리자 비밀번호</label>
-        <input id="gongmae-pw" type="password" autoComplete="current-password" value={pw}
-          onChange={(e) => setPw(e.target.value)} placeholder="관리자 비밀번호" required />
-        <button type="submit" className="btn btn-ink sm" disabled={busy || !pw}>{busy ? '확인 중…' : '들어가기'}</button>
-      </form>
-      {msg && <p className="gate-msg" role="alert">{msg}</p>}
-      <p><Link href="/info/">공개 보상정보로 가기</Link></p>
-    </aside>
-  );
 
   return (
     <div>
@@ -248,7 +216,6 @@ export default function GongmaeGate({ projects, ontology }) {
         {TABS.map(([k, t]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{t}</button>
         ))}
-        <button type="button" className="btn btn-line sm gm-lock" onClick={() => setData(null)}>잠그기</button>
       </div>
       {tab === 'items' && <Items data={data} projects={allProjects} ontology={ontology} />}
       {tab === 'stats' && (data.stats?.use?.length ? <Stats stats={data.stats} /> : <p>통계 자료가 없습니다. content/onbid/에 CSV를 넣고 다시 빌드하세요.</p>)}
