@@ -4,8 +4,8 @@
     {
       "date": "2026-05-28",
       "stage": "plan",
-      "title": "보상계획 공고·열람",
-      "source": "2026-11-21-initial.csv",
+      "title": "경기 부천 원미 도심 공공주택 복합지구 보상계획공고",
+      "source": "2026-11-21-initial.csv, lh-comp",
       "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732536&seq=1",
       "period": {
         "from": "2026-05-28",
@@ -42,5 +42,12 @@
     "title": "경기 부천 원미 도심 공공주택 복합지구 보상계획공고(공익사업의 개요 표: 사업시행자)",
     "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732536&seq=1",
     "checkedAt": "2026-12-15"
-  }
+  },
+  "mergedFrom": [
+    {
+      "id": "p-yhsf4n",
+      "name": "경기 부천 원미 도심 공공주택 복합지구",
+      "at": "2026-12-15"
+    }
+  ]
 }

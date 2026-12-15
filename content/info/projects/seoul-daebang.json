@@ -6,14 +6,25 @@
       "stage": "designation",
       "title": "지구계획 승인(국토교통부 고시 제2023-855호)",
       "source": "2026-11-21-initial.csv",
-      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728308&seq=1"
+      "note": "고시 원문 링크 없음. 날짜·번호는 LH 보상계획 공고(2025-11-14) 본문 인용"
     },
     {
       "date": "2024-12-30",
       "stage": "designation",
       "title": "지구계획 변경승인(제2024-900호)",
       "source": "2026-11-21-initial.csv",
-      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728308&seq=1"
+      "note": "고시 원문 링크 없음. 날짜·번호는 LH 보상계획 공고(2025-11-14) 본문 인용"
+    },
+    {
+      "date": "2025-11-14",
+      "stage": "plan",
+      "title": "서울대방 공공주택지구 보상계획 및 열람 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728308&seq=1",
+      "period": {
+        "from": "2025-11-14",
+        "to": "2025-11-28"
+      }
     }
   ],
   "name": "서울대방 공공주택지구",
@@ -34,11 +45,17 @@
       "dept": "서울지역본부 보상팀",
       "tel": "02-2017-4416, 02-3496-4153",
       "source": {
-        "date": "2023-12-28",
-        "title": "LH 보상 공고 파일(자료의 공고 제목과 다름, 확인 필요)",
+        "date": "2025-11-14",
+        "title": "서울대방 공공주택지구 보상계획 및 열람 공고",
         "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728308&seq=1"
       },
       "checkedAt": "2026-12-15"
     }
-  ]
+  ],
+  "operatorSource": {
+    "date": "2025-11-14",
+    "title": "서울대방 공공주택지구 보상계획 및 열람 공고(공익사업의 개요: 사업시행자 한국토지주택공사, 국방부 위탁사업)",
+    "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728308&seq=1",
+    "checkedAt": "2026-12-15"
+  }
 }
