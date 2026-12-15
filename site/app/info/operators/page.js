@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { allProjects, summaries, buildDate, ontology } from '../../../lib/infoData';
 import { groupByOperator, stageLine } from '../../../lib/operatorStats.mjs';
+import { untilText } from '../../../lib/infoModel.mjs';
 
 export const metadata = {
   title: '시행사별 보상정보',
@@ -33,7 +34,7 @@ export default function Operators() {
         <section key={g.name} id={anchor(g.name)} className="op-group">
           <div className="op-head">
             <h2 className="h2">{g.name}</h2>
-            <span className="op-count">지구 {g.count}곳{g.deadlines ? ` · 열람 기한 남은 지구 ${g.deadlines}곳` : ''}</span>
+            <span className="op-count">지구 {g.count}곳{g.deadlines ? ` · 열람 중인 지구 ${g.deadlines}곳` : ''}</span>
           </div>
           {stageLine(g.projects, ontology.stages) && <p className="op-stages">{stageLine(g.projects, ontology.stages)}</p>}
           <dl className="op-meta">
@@ -71,7 +72,7 @@ export default function Operators() {
                         </span>
                       ) : p.candidate ? <span className="stage-cell">후보지 발표</span> : '—'}
                     </td>
-                    <td>{p.nextDeadline ? <span className="dday">D-{p.nextDeadline.daysLeft} <small>{p.nextDeadline.title}</small></span> : '—'}</td>
+                    <td>{p.nextDeadline ? <span className="dday">{untilText(p.nextDeadline.period?.to)} <small>{p.nextDeadline.title}</small></span> : '—'}</td>
                     <td className="num">{p.lastNotice?.date || '—'}{p.lastNotice?.title && <span className="prj-sub">{p.lastNotice.title}</span>}</td>
                   </tr>
                 ))}

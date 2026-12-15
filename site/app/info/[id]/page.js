@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { allProjects, ontology, buildDate } from '../../../lib/infoData';
-import { currentStage, openDeadlines, timeline, stageMap, articleUrl } from '../../../lib/infoModel.mjs';
+import { untilText, currentStage, openDeadlines, timeline, stageMap, articleUrl } from '../../../lib/infoModel.mjs';
 import { SITE } from '../../../lib/site';
 
 export const dynamicParams = false;
@@ -18,7 +18,6 @@ export async function generateMetadata({ params }) {
   return p ? { title: `${p.name} 보상 진행현황`, description: `${p.name}의 보상 단계, 고시, 열람 기한.` } : {};
 }
 
-const md = (s) => s.slice(5).replace('-', '/');
 
 export default async function ProjectPage({ params }) {
   const { id } = await params;
@@ -46,9 +45,9 @@ export default async function ProjectPage({ params }) {
 
       {deadlines.map((d) => (
         <aside key={d.date + d.title} className="deadline">
-          <span className="dday big">D-{d.daysLeft}</span>
+          <span className="dday big">{d.period.to.slice(5).replace('-', '.')}</span>
           <div>
-            <strong>{d.title} · {md(d.period.to)}까지</strong>
+            <strong>{d.title} · {untilText(d.period.to)}</strong>
             <p>{smap.get(d.stage)?.desc}</p>
           </div>
         </aside>

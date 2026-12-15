@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { open } from '../lib/vault.mjs';
-import { currentStage, openDeadlines } from '../lib/infoModel.mjs';
+import { currentStage, openDeadlines, untilText } from '../lib/infoModel.mjs';
 import { investmentReturn, maxBidFor } from '../lib/auctionCalc.mjs';
 import { matchItems, itemWarnings, calcDefaults } from '../lib/auctionView.mjs';
 
@@ -88,7 +88,7 @@ function Detail({ m, ontology, prefs, setPrefs }) {
       {hit ? (
         <div className="auc-match">
           <b><ProjectName p={hit.project} /></b> ({hit.by === 'pnu' ? 'PNU 일치' : '지번 일치'})<br />
-          현재 단계: {stage ? stage.name : '정보 없음'}{dl ? ` · ${dl.title} 열람 마감 D-${dl.daysLeft}` : ''}
+          현재 단계: {stage ? stage.name : '정보 없음'}{dl ? ` · ${dl.title} 열람 마감 ${untilText(dl.period?.to)}` : ''}
         </div>
       ) : near.length ? (
         <div className="auc-match near">

@@ -195,3 +195,11 @@ export function timelineRows(items, today, { from = '2024-01' } = {}) {
   for (let y = Math.ceil(start / 12); y * 12 < end; y++) years.push({ year: y, x: x(y * 12) });
   return { rows, years, today: x(dayIdx(today)) };
 }
+
+/** 열람 기한 문구: 'YYYY-MM-DD' → '2026.12.20.(일)까지'. 정적 사이트라 남은 날 수(D-day) 대신 날짜를 쓴다 */
+export function untilText(to) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(to || '')) return '';
+  const [y, m, d] = to.split('-').map(Number);
+  const w = '일월화수목금토'[new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay()];
+  return `${y}.${m}.${d}.(${w})까지`;
+}

@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { untilText } from '../lib/infoModel.mjs';
 
 /** 지구 목록. 지역 필터는 위(InfoBoard)에서 건다 */
 export default function ProjectTable({ items, stageCount }) {
@@ -29,7 +30,7 @@ export default function ProjectTable({ items, stageCount }) {
                     </span>
                   ) : p.candidate ? <span className="stage-cell">후보지 발표</span> : '—'}
                 </td>
-                <td>{p.nextDeadline ? <span className="dday">D-{p.nextDeadline.daysLeft} <small>{p.nextDeadline.title}</small></span> : '—'}</td>
+                <td>{p.nextDeadline ? <span className="dday">{untilText(p.nextDeadline.period?.to)} <small>{p.nextDeadline.title}</small></span> : '—'}</td>
                 <td className="num">{p.lastNotice?.date || '—'}</td>
               </tr>
             ))}

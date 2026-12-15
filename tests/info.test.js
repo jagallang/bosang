@@ -101,3 +101,11 @@ test('outlook·candidate 검증', () => {
   assert.deepEqual(validateProject({ id: 'x', name: 'X', outlook: { steps: [{ month: '2027-7', label: '' }] } }, ontology),
     ['outlook.steps[0].month 형식(YYYY-MM)', 'outlook.steps[0].label 없음']);
 });
+
+test('열람 기한은 D-day 대신 날짜로: 2026.12.20.(일)까지', async () => {
+  const { untilText } = await import('../site/lib/infoModel.mjs');
+  assert.equal(untilText('2026-12-20'), '2026.12.20.(일)까지');
+  assert.equal(untilText('2027-01-04'), '2027.1.4.(월)까지');
+  assert.equal(untilText(''), '');
+  assert.equal(untilText(undefined), '');
+});

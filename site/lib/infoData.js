@@ -68,7 +68,7 @@ export function mapItems() {
     return {
       id: p.id, name: p.name, type: s.type, sample: s.sample,
       region: `${s.sido} ${s.sigungu}`.trim(),
-      stage: s.stage, daysLeft: s.nextDeadline ? s.nextDeadline.daysLeft : null,
+      stage: s.stage, daysLeft: s.nextDeadline ? s.nextDeadline.daysLeft : null, deadlineTo: s.nextDeadline?.period?.to || null,
       precision, source, center, geometries,
     };
   }).filter((x) => x.center);

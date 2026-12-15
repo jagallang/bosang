@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import VMap from './VMap';
+import { untilText } from '../lib/infoModel.mjs';
 
 // 보상정보 지도 = 지도 틀(VMap: 배경·겹쳐 보기·OSM 대체) + 사업지구 점·경계·목록
 
@@ -113,7 +114,7 @@ export default function InfoMap({ items }) {
               <p className="imap-stage" style={{ color: sel.group.color }}>{sel.stage ? sel.stage.name : '단계 미확인'}</p>
               <h3>{sel.name}{sel.sample && <span className="badge-sample">예시</span>}</h3>
               <p className="imap-meta">{[sel.region, sel.type].filter(Boolean).join(' · ')}</p>
-              {sel.daysLeft != null && <p className="imap-due">열람 기한 {sel.daysLeft === 0 ? '오늘까지' : `${sel.daysLeft}일 남음`}</p>}
+              {sel.deadlineTo && <p className="imap-due">열람 기한 {untilText(sel.deadlineTo)}</p>}
               <p className="imap-prec">위치: {PRECISION[sel.precision]}<br /><small>{sel.source}</small></p>
               <Link href={`/info/${sel.id}/`} className="btn btn-ink sm">진행현황 보기</Link>
             </div>
