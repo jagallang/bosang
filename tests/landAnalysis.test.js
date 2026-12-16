@@ -81,3 +81,23 @@ test('실제 데이터: 모든 지구 permitZone 형식', () => {
     assert.deepEqual(e, [], `${p.id}: ${e.join(', ')}`);
   }
 });
+
+test('브이월드 실제 응답(2026-12-16): 두 필지의 지역지구를 읽고 나눈다 (카드 #4)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { parseLandUse } = await import('../scripts/collect/sources/vworld.mjs');
+  const load = (f) => parseLandUse(JSON.parse(readFileSync(new URL(`./fixtures/vworld/${f}.json`, import.meta.url), 'utf8')));
+  const sambong = load('landuse-sambong-715');
+  assert.deepEqual(sambong.map((z) => z.name).sort(), ['가축사육제한구역', '광구', '생산관리지역']);
+  assert.ok(sambong.every((z) => z.relation === '포함'));
+  assert.deepEqual(classifyZones(sambong).useArea, ['생산관리지역']);
+  const seondu = classifyZones(load('landuse-seondu-1053'));
+  assert.deepEqual(seondu.useArea, ['계획관리지역']);
+  assert.equal(seondu.permit, false);
+});
+
+test('classifyZones: 실제 이름 — 도로(소로2류)는 시설, 토지거래계약에관한허가구역은 허가', () => {
+  const c = classifyZones(['생산관리지역', '소로2류(폭 8m~10m)', '토지거래계약에관한허가구역'].map((name) => ({ name, relation: '포함' })));
+  assert.deepEqual(c.useArea, ['생산관리지역']);
+  assert.deepEqual(c.facility, ['소로2류(폭 8m~10m)(포함)']);
+  assert.equal(c.permit, true);
+});

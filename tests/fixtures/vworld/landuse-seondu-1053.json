@@ -1,0 +1,71 @@
+{
+ "landUses": {
+  "field": [
+   {
+    "cnflcAt": "1",
+    "ldCode": "2871033022",
+    "ldCodeNm": "인천광역시 강화군 길상면 선두리",
+    "mnnmSlno": "1053",
+    "prposAreaDstrcCodeNm": "성장관리권역",
+    "cnflcAtNm": "포함",
+    "pnu": "2871033022110530000",
+    "lastUpdtDt": "2026-12-06",
+    "regstrSeCodeNm": "토지대장",
+    "registDt": "2025-01-02",
+    "prposAreaDstrcCode": "UBA200",
+    "regstrSeCode": "1",
+    "manageNo": "16130002871020190000UBA2000001001"
+   },
+   {
+    "cnflcAt": "1",
+    "ldCode": "2871033022",
+    "ldCodeNm": "인천광역시 강화군 길상면 선두리",
+    "mnnmSlno": "1053",
+    "prposAreaDstrcCodeNm": "영농여건불리농지",
+    "cnflcAtNm": "포함",
+    "pnu": "2871033022110530000",
+    "lastUpdtDt": "2026-12-06",
+    "regstrSeCodeNm": "토지대장",
+    "registDt": "2025-01-02",
+    "prposAreaDstrcCode": "UEG100",
+    "regstrSeCode": "1",
+    "manageNo": "35700002871020101105UEG1000000091"
+   },
+   {
+    "cnflcAt": "1",
+    "ldCode": "2871033022",
+    "ldCodeNm": "인천광역시 강화군 길상면 선두리",
+    "mnnmSlno": "1053",
+    "prposAreaDstrcCodeNm": "가축사육제한구역",
+    "cnflcAtNm": "포함",
+    "pnu": "2871033022110530000",
+    "lastUpdtDt": "2026-12-06",
+    "regstrSeCodeNm": "토지대장",
+    "registDt": "2026-04-30",
+    "prposAreaDstrcCode": "UMZ100",
+    "regstrSeCode": "1",
+    "manageNo": "35700002871020260110UMZ1000001001"
+   },
+   {
+    "cnflcAt": "1",
+    "ldCode": "2871033022",
+    "ldCodeNm": "인천광역시 강화군 길상면 선두리",
+    "mnnmSlno": "1053",
+    "prposAreaDstrcCodeNm": "계획관리지역",
+    "cnflcAtNm": "포함",
+    "pnu": "2871033022110530000",
+    "lastUpdtDt": "2026-12-06",
+    "regstrSeCodeNm": "토지대장",
+    "registDt": "2025-01-02",
+    "prposAreaDstrcCode": "UQB100",
+    "regstrSeCode": "1",
+    "manageNo": "62800002871020080269UQB1000000246"
+   }
+  ],
+  "pageNo": "1",
+  "resultCode": "",
+  "totalCount": "4",
+  "numOfRows": "1000",
+  "resultMsg": ""
+ }
+}
