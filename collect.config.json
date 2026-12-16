@@ -2,6 +2,11 @@
   "_comment": "수집 설정. 인증키는 여기에 넣지 말고 환경변수 DATA_GO_KR_KEY로 준다.",
   "info": {
     "since": "2024-01-01",
+    "eumGosi": {
+      "_note": "지구별 토지이음 고시 목록(npm run collect:eum-gosi, 카드 #15, LK 승인 2026-12-15). 요청 간격은 1500ms보다 줄이지 않는다(코드에서도 막음). since 이전 고시는 버린다",
+      "since": "2010-01-01",
+      "delayMs": 1500
+    },
     "sources": [
       {
         "id": "eum-gosi",

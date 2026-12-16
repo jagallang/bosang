@@ -23,6 +23,7 @@
     "demo": "node scripts/demo/run-demo.mjs",
     "collect:zoning": "node scripts/collect/collect.mjs zoning",
     "collect:geo": "node scripts/collect/collect.mjs geo",
+    "collect:eum-gosi": "node scripts/collect/collect.mjs eum-gosi",
     "collect:rtms": "node scripts/collect/collect.mjs rtms",
     "vworld:probe": "node scripts/vworld/probe.mjs"
   },

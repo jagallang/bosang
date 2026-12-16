@@ -23,6 +23,7 @@ import { fscItemToAuction, keepRaw, SOURCE as FSC_SOURCE, DEFAULT_FILTER as FSC_
 import { infoDir } from './lib/paths.mjs';
 import { loadEnvLocal } from './lib/env.mjs';
 import { fetchEumRecent } from './sources/eumGosiWeb.mjs';
+import { collectEumGosi } from './sources/eumGosi.mjs';
 import { fetchBoard } from './sources/board.mjs';
 import { annotateItems } from './sources/vworld.mjs';
 import { findBoundary, toGeoFile } from './sources/vworldGeo.mjs';
@@ -286,11 +287,26 @@ async function geo() {
   console.log(`경계 ${found}곳 저장, ${missing}곳 못 찾음, ${skipped}곳은 이미 있어 건너뜀 → content/info/geo/projects/`);
 }
 
+/** 토지이음 고시 목록을 지구별로 받는다(카드 #15). 같은 날 받은 지구는 건너뛴다 (--force 로 다시 받기) */
+async function eumGosi() {
+  const e = cfg.info.eumGosi || {};
+  const out = join(INFO, 'eum-gosi.json');
+  const saved = existsSync(out) ? JSON.parse(readFileSync(out, 'utf8')) : { projects: {} };
+  const dir = join(INFO, 'projects');
+  const projects = readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')));
+  const r = await collectEumGosi({ projects, saved: saved.projects, today: daysAgo(0), since: e.since, delayMs: e.delayMs, force: flag('--force'), log: console.log });
+  writeFileSync(out, `${JSON.stringify({ source: '토지이음 고시정보(국토교통부)', projects: r.projects }, null, 1)}\n`);
+  const n = Object.values(r.projects).reduce((s, p) => s + p.items.length, 0);
+  console.log(`✓ 토지이음 고시: 요청 ${r.requests}번, 받은 줄 ${r.rows}, 오늘 이미 받아 건너뜀 ${r.skipped}곳, 실패 ${r.failed.length}곳 → 지구 ${Object.keys(r.projects).length}곳 ${n}건`);
+  if (r.failed.length) throw new Error(`받지 못한 지구(예전 자료 유지): ${r.failed.join(', ')}`);
+}
+
 try {
   if (cmd === 'geo') await geo();
   else if (cmd === 'info') await info();
   else if (cmd === 'zoning') await zoning();
   else if (cmd === 'auction') await auction();
   else if (cmd === 'rtms') await rtms();
-  else throw new Error(`모르는 명령: ${cmd} (info | auction | rtms | zoning | geo)`);
+  else if (cmd === 'eum-gosi') await eumGosi();
+  else throw new Error(`모르는 명령: ${cmd} (info | auction | rtms | zoning | geo | eum-gosi)`);
 } catch (e) { console.error(`✗ ${e.message}`); process.exit(1); }

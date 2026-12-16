@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { allProjects, ontology, buildDate } from '../../../lib/infoData';
+import { allProjects, ontology, buildDate, eumGosiOf } from '../../../lib/infoData';
 import { untilText, currentStage, openDeadlines, timeline, stageMap, articleUrl, recognitionOf, RECOGNITION_CONFIDENCE } from '../../../lib/infoModel.mjs';
 import { permitStatus, PERMIT_TEXT } from '../../../lib/landAnalysis.mjs';
 import { projectLinks } from '../../../lib/projectLinks.mjs';
@@ -31,7 +31,8 @@ export default async function ProjectPage({ params }) {
   const smap = stageMap(ontology);
   const rec = recognitionOf(p, ontology);
   const ps = permitStatus(p, today);
-  const links = projectLinks(p);
+  const gosi = eumGosiOf(p.id);
+  const links = projectLinks(p, gosi?.items);
   const meta = [`${p.region?.sido || ''} ${p.region?.sigungu || ''}`.trim(), p.type, p.operator,
     p.areaM2 ? `${(p.areaM2 / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}ha` : ''].filter(Boolean);
 
@@ -126,7 +127,7 @@ export default async function ProjectPage({ params }) {
             </ul>
           </div>
         ))}
-        <p className="note">출처: 토지이음(국토교통부), 국가법령정보센터. 필지 하나의 용도지역·행위제한은 토지이음 토지이용계획 열람에서 주소로 찾습니다. <Link href="/info/analysis/">토지 분석 절차</Link>에서 단계별로 무엇을 보는지 설명합니다.</p>
+        <p className="note">출처: 토지이음(국토교통부), 국가법령정보센터.{gosi?.items.length > 0 && <> 토지이음 고시 목록은 {gosi.fetched}에 검색어 &lsquo;{gosi.query}&rsquo;로 받은 것이며, 빠졌거나 다른 지구 고시가 섞였을 수 있습니다.</>} 필지 하나의 용도지역·행위제한은 토지이음 토지이용계획 열람에서 주소로 찾습니다. <Link href="/info/analysis/">토지 분석 절차</Link>에서 단계별로 무엇을 보는지 설명합니다.</p>
       </section>
 
       <h2 className="h2">보상 단계</h2>

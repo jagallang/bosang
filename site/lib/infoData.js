@@ -15,6 +15,12 @@ export function allProjects() {
     .map((f) => JSON.parse(readFileSync(join(DIR, 'projects', f), 'utf8')));
 }
 
+/** 지구별로 받아 둔 토지이음 고시 { query, fetched, items } (npm run collect:eum-gosi). 없으면 null */
+export function eumGosiOf(id) {
+  const file = join(DIR, 'eum-gosi.json');
+  return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).projects?.[id] || null : null;
+}
+
 /** 정적 사이트라 '오늘'은 빌드한 날이다. 매일 다시 빌드해야 기한이 맞다 */
 export const buildDate = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 
