@@ -7,14 +7,14 @@ import { writeAdmin } from './adminPublish.mjs';
 import { buildGongmae, FEEDS } from '../../site/lib/marketStats.mjs';
 import { cleanItemText } from '../collect/lib/mojibake.mjs';
 import { attachComps, codesByRegion } from '../../site/lib/landComps.mjs';
-import { CAPITAL_LAWD } from '../collect/sources/rtms.mjs';
+import { CAPITAL_LAWD, OLD_REGION_CODES } from '../collect/sources/rtms.mjs';
 import { openDb, landTradesSince } from './db.mjs';
 
 /** 후보마다 토지 실거래 시세 한 줄을 붙인다. DB(data/bosang.db)가 없으면 '거래 자료 없음'으로 */
 function withComps(root, g, today) {
   let dbPath = 'data/bosang.db';
   try { dbPath = JSON.parse(readFileSync(join(root, 'collect.config.json'), 'utf8')).market?.rtms?.db || dbPath; } catch { /* 기본값 */ }
-  const index = codesByRegion(CAPITAL_LAWD);
+  const index = { ...OLD_REGION_CODES, ...codesByRegion(CAPITAL_LAWD) };
   const codes = [...new Set(g.cands.flatMap((c) => index[`${c.sido} ${c.sigungu}`] || []))];
   let trades = [];
   if (existsSync(join(root, dbPath))) {

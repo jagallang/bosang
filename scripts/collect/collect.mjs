@@ -29,9 +29,9 @@ import { annotateItems } from './sources/vworld.mjs';
 import { findBoundary, toGeoFile } from './sources/vworldGeo.mjs';
 import { sigunguKeys } from '../../site/lib/geo.mjs';
 import { KINDS as RTMS, CAPITAL_LAWD, monthsBack, toRows, regionCodes } from './sources/rtms.mjs';
-import { openDb, insertTrades, logFetch, fetchedMonths, tradesFor, countTrades, addCalls, callsOn } from '../lib/db.mjs';
+import { openDb, replaceMonth, logFetch, fetchedMonths, fetchedSince, tradesFor, countTrades, addCalls, callsOn } from '../lib/db.mjs';
 import { planCalls } from './lib/quota.mjs';
-import { monthsToFetch, aggregateTrades, toFeed } from '../../site/lib/tradeStats.mjs';
+import { monthsToFetch, aggregateTrades, toFeed, completeCodes, coverageText } from '../../site/lib/tradeStats.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const argVal = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
@@ -193,24 +193,29 @@ async function rtms() {
   try {
     // 실행 전 계획: 종류별 예상 호출 수(시군구 × 받을 달)와 오늘 몫. 한도는 collect.config.json market.rtms.dailyLimit
     const fetched = Object.fromEntries(kinds.map((k) => [k, Object.fromEntries(codes.map((c) => [c, fetchedMonths(db, k, c)]))]));
+    const since = new Date(`${day}T00:00:00+09:00`).toISOString();
+    const fresh = Object.fromEntries(kinds.map((k) => [k, Object.fromEntries(codes.map((c) => [c, fetchedSince(db, k, c, since)]))]));
     const used = callsOn(db, day);
-    const plan = planCalls({ kinds, codes, months, fetched, refresh: r.refreshMonths, limit: r.dailyLimit, used, scope: r.limitScope });
+    const plan = planCalls({ kinds, codes, months, fetched, fresh, refresh: r.refreshMonths, limit: r.dailyLimit, used, scope: r.limitScope });
     console.log(`호출 계획 (하루 한도 ${r.dailyLimit}번, ${r.limitScope === 'perApi' ? 'API마다 따로' : '모든 종류 합쳐서'}, 오늘 이미 ${used.total}번 씀)`);
     console.log('  종류        필요   오늘   다음 날');
     for (const k of kinds) { const p = plan.kinds[k]; console.log(`  ${k.padEnd(6)} ${String(p.needed).padStart(9)} ${String(p.today).padStart(6)} ${String(p.later).padStart(8)}`); }
     if (flag('--plan')) return;
     let stopAll = false;
     for (const kind of kinds) {
-      let calls = 0, added = 0, fails = 0, budget = flag('--export') || stopAll ? 0 : plan.kinds[kind].today, stopped = '';
+      let calls = 0, added = 0, fails = 0, streak = 0, budget = flag('--export') || stopAll ? 0 : plan.kinds[kind].today, stopped = '';
       fetch: for (const code of codes) {
-        for (const ym of monthsToFetch(months, fetched[kind][code], r.refreshMonths)) {
+        for (const ym of monthsToFetch(months, fetched[kind][code], r.refreshMonths, fresh[kind][code])) {
           if (calls >= budget) break fetch;
           try {
-            const got = await fetchAllPages({ endpoint: RTMS[kind].endpoint, params: { LAWD_CD: code, DEAL_YMD: ym }, serviceKey: process.env.DATA_GO_KR_KEY, rows: r.rows, maxPages: 50, delayMs: r.delayMs,
+            const got = await fetchAllPages({ endpoint: RTMS[kind].endpoint, params: { LAWD_CD: code, DEAL_YMD: ym }, serviceKey: process.env.DATA_GO_KR_KEY, rows: r.rows, maxPages: 50, delayMs: r.delayMs, fetchImpl: (u) => fetch(u, { signal: AbortSignal.timeout(30000) }),
               onPage: () => addCalls(db, kind, day, 1) });
-            added += insertTrades(db, toRows(got, kind, code, ym));
+            const n = replaceMonth(db, kind, code, ym, toRows(got, kind, code, ym));
+            if (n === null) console.warn(`  ? ${kind} ${code} ${ym}: 있던 달이 0건으로 와서 예전 자료를 둡니다`);
+            else added += n;
             logFetch(db, kind, code, ym, got.length);
-            calls++;
+            calls++; streak = 0;
+            if (calls % 500 === 0) console.log(`  ${kind} ${calls}/${budget}번째 (${code} ${ym})`);
           } catch (e) {
             addCalls(db, kind, day, 1);
             // 키·승인·한도 문제는 이 종류의 다음 요청도 똑같이 실패하므로 이 종류는 멈추고, 받은 것까지 집계한다
@@ -221,22 +226,25 @@ async function rtms() {
             }
             fails++;
             console.warn(`  ✗ ${kind} ${code} ${ym}: ${e.message}`);
+            if (++streak >= 10) { stopped = `연달아 ${streak}번 실패 (${e.message})`; break fetch; }
           }
           await new Promise((res) => setTimeout(res, r.delayMs));
         }
       }
       if (stopped) console.log(`  ! ${RTMS[kind].title} 받기 멈춤: ${stopped}`);
+      const got = Object.fromEntries(codes.map((c) => [c, fetchedMonths(db, kind, c)]));
+      const done = completeCodes(codes, months, got, CAPITAL_LAWD);
       const agg = {};
-      const rows = tradesFor(db, kind, codes, months);
+      const rows = tradesFor(db, kind, done, months);
       const groups = new Map();
       for (const x of rows) { const k = `${x.sgg_cd}|${x.ym}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
       for (const [k, g] of groups) agg[k] = aggregateTrades(g);
-      const feed = toFeed({ title: RTMS[kind].title, agg, months, names: CAPITAL_LAWD, asOf: today, shareProvided: RTMS[kind].hasShare });
-      const done = codes.filter((c) => fetchedMonths(db, kind, c).size > 0);
-      feed.note += ` 지금까지 받은 시군구 ${done.length}/${codes.length}곳.`;
-      writeFileSync(join(outDir, `${kind}.json`), JSON.stringify(feed));
+      const feed = toFeed({ title: RTMS[kind].title, agg, months, names: CAPITAL_LAWD, asOf: today, shareProvided: RTMS[kind].hasShare, coverage: coverageText(done, CAPITAL_LAWD) });
+      feed.note += ` 집계 범위: ${feed.coverage || '없음'} (${r.months}개월을 다 받은 지역코드 ${done.length}/${codes.length}개).`;
+      // 다 받은 곳이 하나도 없으면 파일을 만들지 않는다(화면에는 '연결 전')
+      if (done.length) writeFileSync(join(outDir, `${kind}.json`), JSON.stringify(feed));
       const zero = done.filter((c) => !months.some((ym) => agg[`${c}|${ym}`]?.count));
-      console.log(`✓ ${RTMS[kind].title}: 호출 ${calls}번, 새 거래 ${added}건, 실패 ${fails}번, 수도권 ${feed.national.at(-1)?.x ?? '-'} ${feed.national.at(-1)?.y ?? 0}건 → tools/market/data/${kind}.json`);
+      console.log(`✓ ${RTMS[kind].title}: 호출 ${calls}번, 새 거래 ${added}건, 실패 ${fails}번, 수도권 ${feed.national.at(-1)?.x ?? '-'} ${feed.national.at(-1)?.y ?? 0}건 → ${done.length ? `tools/market/data/${kind}.json (${feed.coverage})` : '다 받은 시군구가 없어 파일을 만들지 않음'}`);
       if (zero.length) console.log(`  ? 받았는데 거래 0건인 코드 ${zero.length}개(코드 확인 필요): ${zero.join(', ')}`);
     }
     console.log(`DB 거래 행: ${JSON.stringify(countTrades(db))}`);

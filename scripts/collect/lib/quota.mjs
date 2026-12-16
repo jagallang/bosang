@@ -7,12 +7,12 @@
  */
 import { monthsToFetch } from '../../../site/lib/tradeStats.mjs';
 
-export function planCalls({ kinds, codes, months, fetched = {}, refresh = 2, limit, used = {}, scope = 'total' }) {
+export function planCalls({ kinds, codes, months, fetched = {}, fresh = {}, refresh = 2, limit, used = {}, scope = 'total' }) {
   let left = Math.max(0, limit - (used.total || 0));
   const out = {};
   let today = 0;
   for (const kind of kinds) {
-    const needed = codes.reduce((s, c) => s + monthsToFetch(months, fetched[kind]?.[c] || new Set(), refresh).length, 0);
+    const needed = codes.reduce((s, c) => s + monthsToFetch(months, fetched[kind]?.[c] || new Set(), refresh, fresh[kind]?.[c]).length, 0);
     const room = scope === 'perApi' ? Math.max(0, limit - (used[kind] || 0)) : left;
     const n = Math.min(needed, room);
     if (scope !== 'perApi') left -= n;

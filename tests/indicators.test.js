@@ -24,7 +24,8 @@ test('feedPoints: 전국·자체 범위는 national, 그 밖은 지역 합계', 
   assert.deepEqual(feedPoints(land.data, '경기').map((q) => q.y), [50, 60, 50, 15, 5]);
   const both = { ...land.data, scope: undefined };
   assert.deepEqual(feedPoints(both, '수도권').map((q) => q.y), [90, 110, 80, 25, 8]); // 서울+경기 합계
-  assert.equal(feedPoints(land.data, '제주'), land.data.national); // 지역 줄 없음
+  assert.deepEqual(feedPoints(land.data, '제주'), []); // 지역 자료는 있는데 제주는 없음 → 수도권 값을 대신 쓰지 않는다
+  assert.equal(feedPoints(rate.data, '서울'), rate.data.national); // 지역 구분이 없는 지표(금리)는 그대로
 });
 
 test('combineFeeds: 연결된 것만, 기준 첫 달, 잠정 2달, 연결 전은 off', () => {
@@ -64,4 +65,13 @@ test('confirmedChange: 잠정 달을 빼고 확정된 마지막 두 달', () => 
   assert.equal(c.x, '2026-03'); assert.equal(c.value, 90); assert.equal(c.diff, -30);
   assert.equal(confirmedChange(land.data.national, 0).x, '2026-05');
   assert.equal(confirmedChange(pts(1, 2), 2), null);
+});
+
+test('feedPoints·feedCoverage: 자료에 없는 지역은 다른 지역 값을 대신 보여 주지 않는다', async () => {
+  const { feedCoverage } = await import('../site/lib/marketStats.mjs');
+  const d = { scope: '수도권', coverage: '서울 3개 구', coverageBy: { 서울: '서울 3개 구' }, national: [{ x: '2026-01', y: 5 }], regions: { 서울: [{ x: '2026-01', y: 5 }] } };
+  assert.deepEqual(feedPoints(d, '인천'), []);
+  assert.equal(feedCoverage(d, '수도권'), '서울 3개 구');
+  assert.equal(feedCoverage(d, '서울'), '서울 3개 구');
+  assert.equal(feedCoverage(d, '인천'), '');
 });

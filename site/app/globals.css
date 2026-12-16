@@ -723,6 +723,8 @@ p { margin: 0; }
 .iv-chips button { font: inherit; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); cursor: pointer; color: var(--ink); }
 .iv-chips button[aria-pressed="false"] { color: var(--muted); opacity: .6; }
 .iv-chips i { width: 14px; height: 3px; display: inline-block; }
+.iv-off { font-size: 13px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px dashed var(--rule); border-radius: 999px; color: var(--muted); }
+.iv-off i { background: var(--rule); }
 .iv-base { margin-left: auto; font-size: 13px; color: var(--muted); }
 .iv-prov { margin: 2px 0 4px; font-size: 13px; }
 .iv-caret { display: inline-block; width: 1em; color: var(--muted); }

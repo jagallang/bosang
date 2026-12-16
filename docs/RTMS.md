@@ -1,7 +1,7 @@
 # 국토교통부 실거래가 API 명세 요약
 
 원본: 국토교통부 실거래가 정보 오픈API 활용 가이드 6종(상업업무용·오피스텔은 12-14 추가) (한국부동산원 운영, HWP). LK가 2026-12-14에 받아 둔 문서를 옮겨 적은 것이다.
-값은 문서 그대로다. **토지 매매는 2026-12-14 실제 응답으로 확인**했다(서울 4개 구 4,879건, 칸 이름 문서와 같음). 아파트·단독·아파트 상세·상업업무용·오피스텔은 아직 오류 30이라 미확인.
+값은 문서 그대로다. **토지 매매는 2026-12-14 실제 응답으로 확인**했다(서울 4개 구 4,879건, 칸 이름 문서와 같음). 아파트·단독·상업업무용·오피스텔은 **2026-12-16 실제 응답으로 확인**했다(강남구 2026-10, 칸 이름 문서와 같음). 아파트 상세는 쓰지 않아 미확인.
 
 코드: `scripts/collect/sources/rtms.mjs`(받기·변환), `scripts/lib/db.mjs`(SQLite `rtms_trade`·`rtms_fetch_log`), `site/lib/tradeStats.mjs`(집계), `npm run collect:rtms`. 아파트 상세(4번)는 아직 받지 않는다.
 
@@ -63,20 +63,22 @@
 - 필드: sggCd, sggNm, umdNm, buildingType(일반/집합), jibun, buildingUse(건물 주용도), landUse(용도지역), dealYear/Month/Day, floor, buildYear, dealAmount(만원), shareDealingType, plottageAr(대지면적), buildingAr(건물면적), cdealType, cdealDay, dealingGbn, estateAgentSggNm, slerGbn, buyerGbn
 - 명세 표에는 해제여부가 소문자 `cdealtype`, 예제 응답에는 `cdealType`으로 적혀 있다 → 둘 다 읽는다.
 - 집합건물은 대지면적이 비어 온다 → ㎡당 가격은 건물면적(buildingAr)으로 계산한다.
-- 2026-12-14 기준 오류 30(승인 반영 전). 실제 응답 미확인.
+- 2026-12-16 실제 응답 확인.
 
 ## 6. 오피스텔 매매
 
 - 주소: `.../1613000/RTMSDataSvcOffiTrade/getRTMSDataSvcOffiTrade` (수집 종류 이름 `offi`)
 - 필드: sggCd, sggNm, umdNm, jibun, offiNm(단지명), excluUseAr(전용면적), dealYear/Month/Day, dealAmount(만원), floor, buildYear, cdealType, cdealDay, dealingGbn, estateAgentSggNm, slerGbn, buyerGbn
 - ㎡당 가격은 전용면적으로 계산한다. 지분거래 칸은 없다.
-- 2026-12-14 기준 오류 30(승인 반영 전). 실제 응답 미확인.
+- 2026-12-16 실제 응답 확인.
 
 ## 쓸 때 주의
 
-- 하루 호출 한도: 개발계정 약 1,000번으로 본다(12-14 토지 API 실측 추정, 포털에서 확인 필요). `collect.config.json` market.rtms.dailyLimit·limitScope. `npm run collect:rtms -- --plan`으로 종류별 예상 호출 수(시군구 × 받을 달)와 오늘 몫을 먼저 본다. 넘치면 토지부터 받고 나머지는 다음 날. 쓴 호출 수는 DB `api_calls`에 날짜별로 쌓는다.
+- 하루 호출 한도: 아직 모른다. 12-14에 토지 137번 뒤 오류 22가 났지만 승인 반영 중이던 때다. 지금 설정(API마다 10,000)은 시험값이고, 오류 22가 나면 그때의 호출 수로 고친다(카드 #19). `collect.config.json` market.rtms.dailyLimit·limitScope. `npm run collect:rtms -- --plan`으로 종류별 예상 호출 수(시군구 × 받을 달)와 오늘 몫을 먼저 본다. 넘치면 토지부터 받고 나머지는 다음 날. 쓴 호출 수는 DB `api_calls`에 날짜별로 쌓는다.
 - 시군구 × 한 달 단위로만 받는다. 3년치는 시군구당 36번 호출 → 받은 달은 `rtms_fetch_log`에 저장해 두고 새 달 + 최근 2개월만 받는다.
-- 지역코드는 법정동코드 앞 5자리다(통계청 SGIS 코드와 다르다, 예 종로구 11110 vs 11010). 수도권 코드표는 `rtms.mjs`의 `CAPITAL_LAWD`. 부천·화성의 새 일반구 코드는 추정이라, 받았는데 0건인 코드는 수집기가 알려 준다.
+- 지역코드는 법정동코드 앞 5자리다(통계청 SGIS 코드와 다르다, 예 종로구 11110 vs 11010). 수도권 코드표는 `rtms.mjs`의 `CAPITAL_LAWD`. 부천·화성·인천의 새 구는 지난 달 거래까지 새 코드로만 나온다(12-16 확인). 인천 새 코드: 제물포구 28125, 영종구 28155, 서해구 28275, 검단구 28290. 옛 코드는 0건이라 뺐고, 받았는데 0건인 코드는 수집기가 알려 준다.
+- 집계에는 36개월을 다 받은 시군구만 넣는다(구가 여럿인 시는 모든 구). 덜 받은 곳이 섞이면 '기준 달 = 100' 지수가 틀어진다.
+- 같은 달을 다시 받으면 그 달을 통째로 바꿔 넣는다. 해제·등기일 칸이 나중에 채워져 같은 거래가 두 번 세어지는 것을 막는다.
 - 토지 지번이 가려져 있어 **특정 필지의 거래는 알 수 없다.** 같은 법정동·지목·용도지역의 최근 거래까지만 비교할 수 있다.
 - `dealAmount`는 쉼표를 빼고 숫자로 바꾼다. 단위는 만원.
 - 지분거래(`shareDealingType`)와 해제된 거래(`cdealType` 값 있음)는 시세 계산에서 뺀다.

@@ -2,7 +2,7 @@
 // 시장 지표 탭 (카드 #17): 연결된 지표를 큰 그래프 하나에 "기준 달 = 100" 지수로 그린다(축 하나).
 // 자료는 market 자료의 feeds(scripts/lib/marketVault.mjs), 계산은 lib/marketStats.mjs(combineFeeds·confirmedChange).
 import { Fragment, useMemo, useState } from 'react';
-import { combineFeeds, confirmedChange, feedPoints, inScope, isVolume, CAPITAL } from '../lib/marketStats.mjs';
+import { combineFeeds, confirmedChange, feedPoints, feedCoverage, inScope, isVolume, CAPITAL } from '../lib/marketStats.mjs';
 import { LineChart, COLORS } from './GongmaeCharts';
 
 const num = (v) => (Number.isFinite(v) ? v.toLocaleString('ko-KR') : '—');
@@ -47,9 +47,10 @@ export default function IndicatorsView({ data }) {
           <div className="iv-chips" role="group" aria-label="지표 켜고 끄기">
             {all.series.map((s) => (
               <button key={s.id} type="button" aria-pressed={!hidden.has(s.id)} onClick={() => toggle(s.id)}>
-                <i style={{ background: colorOf(s.colorIndex) }} />{s.name}
+                <i style={{ background: colorOf(s.colorIndex) }} />{s.name}{s.coverage ? ` — ${s.coverage}` : ''}
               </button>
             ))}
+            {all.off.map((f) => <span key={f.id} className="iv-off" title={`필요한 것: ${f.need}`}><i />{f.name} · 연결 전</span>)}
           </div>
           {all.xs.length > 0 && (
             <label className="iv-base">기준 달{' '}
@@ -95,7 +96,7 @@ export default function IndicatorsView({ data }) {
                 return (
                   <Fragment key={f.id}>
                     <tr onClick={() => regions.length && setOpenRow(open ? '' : f.id)} style={{ cursor: regions.length ? 'pointer' : 'default' }} aria-expanded={regions.length ? open : undefined}>
-                      <td>{regions.length > 0 && <span className="iv-caret">{open ? '−' : '+'}</span>}{f.title}{f.data.scope ? ` (${f.data.scope})` : ''}</td>
+                      <td>{regions.length > 0 && <span className="iv-caret">{open ? '−' : '+'}</span>}{f.title}{feedCoverage(f.data, scope) ? <div className="muted">{feedCoverage(f.data, scope)}</div> : null}</td>
                       <td className="num">{last ? `${num(last.y)}${f.data.unit || ''}` : '—'}{last && <div className="muted">{last.x}{n > 0 ? ' · 잠정' : ''}</div>}</td>
                       <Change c={confirmedChange(pts, n)} />
                       <td>{f.data.source}<div className="muted">{f.data.asOf} 기준</div></td>

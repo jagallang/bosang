@@ -176,3 +176,32 @@ test('DB: 오늘 쓴 호출 수를 API별로 쌓는다', () => {
   assert.deepEqual(callsOn(db, '2026-12-14'), { land: 5, apt: 1, total: 6 });
   db.close();
 });
+
+test('달 교체: 다시 받은 달에 해제 표시가 붙어도 거래가 두 번 세어지지 않고, 0건 응답은 예전 자료를 둔다', async () => {
+  const { replaceMonth, fetchedSince } = await import('../scripts/lib/db.mjs');
+  const db = openDb(':memory:');
+  const items = parseResponse(xml).items;
+  assert.equal(replaceMonth(db, 'land', '11110', '202407', toRows(items, 'land', '11110', '202407')), 5);
+  const changed = items.map((x, i) => (i ? x : { ...x, cdealType: 'O', cdealDay: '24.08.01' }));
+  assert.equal(replaceMonth(db, 'land', '11110', '202407', toRows(changed, 'land', '11110', '202407')), 0);
+  const rows = tradesFor(db, 'land', ['11110'], ['202407']);
+  assert.equal(rows.length, 5);
+  assert.equal(rows.filter((r) => r.cancelled).length, 2);
+  assert.equal(replaceMonth(db, 'land', '11110', '202407', []), null);
+  assert.equal(tradesFor(db, 'land', ['11110'], ['202407']).length, 5);
+  logFetch(db, 'land', '11110', '202407', 5, '2026-12-16T03:00:00.000Z');
+  assert.deepEqual([...fetchedSince(db, 'land', '11110', '2026-12-15T15:00:00.000Z')], ['202407']);
+  assert.equal(fetchedSince(db, 'land', '11110', '2026-12-16T15:00:00.000Z').size, 0);
+  assert.deepEqual(monthsToFetch(['202611', '202610'], new Set(['202611', '202610']), 2, new Set(['202611'])), ['202610']);
+  db.close();
+});
+
+test('집계 범위: 36개월을 다 받은 곳만, 구가 여럿인 시는 모두 받아야 넣는다', async () => {
+  const { completeCodes, coverageText } = await import('../site/lib/tradeStats.mjs');
+  const m = ['202611', '202610'], all = new Set(m);
+  const got = { 11110: all, 11140: new Set(['202611']), 41131: all, 41133: all, 41135: new Set(), 41210: all };
+  const done = completeCodes(Object.keys(got), m, got, CAPITAL_LAWD);
+  assert.deepEqual(done, ['11110', '41210']);
+  assert.deepEqual(coverageText(done, CAPITAL_LAWD), { all: '서울 1개 구, 경기 1개 시군구', by: { 서울: '서울 1개 구', 경기: '경기 1개 시군구' } });
+  assert.equal(coverageText(Object.keys(CAPITAL_LAWD), CAPITAL_LAWD).all, '수도권 전체');
+});

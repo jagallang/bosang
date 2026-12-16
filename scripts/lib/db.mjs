@@ -67,6 +67,24 @@ export function insertTrades(db, rows) {
   return n;
 }
 
+/**
+ * 한 달치를 통째로 바꿔 넣는다. 다시 받으면 해제·등기일 칸이 채워져 raw_hash가 달라지므로, 더하기만 하면 같은 거래가 두 번 세어진다.
+ * 있던 달이 0건으로 오면 일시 오류일 수 있어 그대로 두고 null을 돌려준다.
+ */
+export function replaceMonth(db, kind, sggCd, ym, rows) {
+  const had = db.prepare('SELECT COUNT(*) n FROM rtms_trade WHERE kind = ? AND sgg_cd = ? AND ym = ?').get(kind, sggCd, ym).n;
+  if (had && !rows.length) return null;
+  return db.transaction(() => {
+    db.prepare('DELETE FROM rtms_trade WHERE kind = ? AND sgg_cd = ? AND ym = ?').run(kind, sggCd, ym);
+    return insertTrades(db, rows) - had;
+  })();
+}
+
+/** at 이후(ISO 시각)에 받은 달 집합 — 같은 날 다시 돌릴 때 건너뛰려고 */
+export function fetchedSince(db, api, sggCd, at) {
+  return new Set(db.prepare('SELECT ym FROM rtms_fetch_log WHERE api = ? AND sgg_cd = ? AND fetched_at >= ?').all(api, sggCd, at).map((r) => r.ym));
+}
+
 export function logFetch(db, api, sggCd, ym, count, at = new Date().toISOString()) {
   db.prepare('INSERT OR REPLACE INTO rtms_fetch_log (api, sgg_cd, ym, count, fetched_at) VALUES (?, ?, ?, ?, ?)').run(api, sggCd, ym, count, at);
 }

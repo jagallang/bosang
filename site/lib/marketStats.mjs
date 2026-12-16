@@ -232,14 +232,21 @@ export const isVolume = (data) => data?.unit === '건';
 /**
  * 지표 하나를 지역 범위(scope)에 맞는 한 줄로. 규칙은 시장 탭 Feed와 같다:
  * 전국이거나 지표 자체 범위와 같거나(예: 수도권 자료를 수도권으로) 지역 줄이 없으면 national,
- * 아니면 범위 안 지역들을 달마다 더한 합계.
+ * 아니면 범위 안 지역들을 달마다 더한 합계. 지역 줄은 있는데 고른 지역이 없으면 빈 목록(다른 지역 값을 대신 보여 주지 않는다).
  */
 export function feedPoints(data, scope) {
   const regions = Object.entries(data?.regions || {}).filter(([k]) => inScope(k, scope));
-  if (!scope || scope === '전국' || scope === data?.scope || !regions.length) return data?.national || [];
+  if (!scope || scope === '전국' || scope === data?.scope || !Object.keys(data?.regions || {}).length) return data?.national || [];
   const sum = new Map();
   for (const [, pts] of regions) for (const q of pts || []) if (Number.isFinite(q.y)) sum.set(q.x, (sum.get(q.x) || 0) + q.y);
   return [...sum.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0]))).map(([x, y]) => ({ x, y }));
+}
+
+/** 지표가 실제로 담고 있는 범위 글(카드 #19). 예: '서울 3개 구', '수도권 전체' */
+export function feedCoverage(data, scope) {
+  const by = data?.coverageBy;
+  if (!by) return data?.scope || '';
+  return by[scope] || (scope && !['전국', data.scope].includes(scope) ? '' : data.coverage || '');
 }
 
 /** 잠정 달을 빼고 확정된 마지막 두 달로 직전 대비 */
@@ -269,7 +276,7 @@ export function combineFeeds(feeds, scope, { base, provisional = 2 } = {}) {
     const n = isVolume(f.data) ? provisional : 0;
     const tail = new Set(pts.filter((q) => Number.isFinite(q.y)).slice(-n || pts.length).map((q) => q.x));
     series.push({
-      id: f.id, name: f.title, unit: f.data.unit || '', colorIndex: i,
+      id: f.id, name: f.title, coverage: feedCoverage(f.data, scope), unit: f.data.unit || '', colorIndex: i,
       provisional: n > 0,
       points: xs.map((x) => {
         const q = byX.get(x);
