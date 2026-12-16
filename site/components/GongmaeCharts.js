@@ -68,7 +68,7 @@ export function LineChart({ series, fmt, axisFmt = fmt, height = 260, label, xLa
             <text x={ml - 6} y={y(t)} dy="0.32em" textAnchor="end">{axisFmt(t)}</text>
           </g>
         ))}
-        {xs.map((v, i) => ((i % every === 0 || (i === xs.length - 1 && i % every >= every / 2)) && xLabel(v) !== '' ? (
+        {xs.map((v, i) => ((i % every === 0 || (i === xs.length - 1 && i % every > every / 2)) && xLabel(v) !== '' ? (
           <text key={v} x={x(i)} y={height - 7} textAnchor="middle">{xLabel(v)}</text>
         ) : null))}
         {series.map((s, si) => {

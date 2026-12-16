@@ -165,6 +165,9 @@ test('호출 계획: 한도를 넘으면 토지 먼저, 나머지는 다음 날'
   // 한도를 API마다 따로 세는 설정
   const r = planCalls({ kinds: ['land', 'apt'], codes, months, fetched: {}, refresh: 2, limit: 100, used: { land: 30 }, scope: 'perApi' });
   assert.deepEqual([r.kinds.land.today, r.kinds.apt.today], [70, 100]);
+  // 한도가 다른 종류만 따로 적는다(토지 API는 하루 1,000번)
+  const s = planCalls({ kinds: ['land', 'apt'], codes, months, fetched: {}, refresh: 2, limit: 100, limits: { land: 20 }, used: { land: 5 }, scope: 'perApi' });
+  assert.deepEqual([s.kinds.land.today, s.kinds.apt.today], [15, 100]);
 });
 
 test('DB: 오늘 쓴 호출 수를 API별로 쌓는다', () => {

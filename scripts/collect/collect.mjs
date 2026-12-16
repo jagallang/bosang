@@ -196,8 +196,8 @@ async function rtms() {
     const since = new Date(`${day}T00:00:00+09:00`).toISOString();
     const fresh = Object.fromEntries(kinds.map((k) => [k, Object.fromEntries(codes.map((c) => [c, fetchedSince(db, k, c, since)]))]));
     const used = callsOn(db, day);
-    const plan = planCalls({ kinds, codes, months, fetched, fresh, refresh: r.refreshMonths, limit: r.dailyLimit, used, scope: r.limitScope });
-    console.log(`호출 계획 (하루 한도 ${r.dailyLimit}번, ${r.limitScope === 'perApi' ? 'API마다 따로' : '모든 종류 합쳐서'}, 오늘 이미 ${used.total}번 씀)`);
+    const plan = planCalls({ kinds, codes, months, fetched, fresh, refresh: r.refreshMonths, limit: r.dailyLimit, limits: r.dailyLimits, used, scope: r.limitScope });
+    console.log(`호출 계획 (하루 한도 ${r.dailyLimit}번${Object.entries(r.dailyLimits || {}).map(([k, n]) => `, ${k} ${n}번`).join('')}, ${r.limitScope === 'perApi' ? 'API마다 따로' : '모든 종류 합쳐서'}, 오늘 이미 ${used.total}번 씀)`);
     console.log('  종류        필요   오늘   다음 날');
     for (const k of kinds) { const p = plan.kinds[k]; console.log(`  ${k.padEnd(6)} ${String(p.needed).padStart(9)} ${String(p.today).padStart(6)} ${String(p.later).padStart(8)}`); }
     if (flag('--plan')) return;
