@@ -9,7 +9,11 @@ const MEMO = /investMemo\\*"\s*:/;
 /** 관리자 자료 평문 파일. publish.adminOpen이 켜졌을 때만 allow로 통과시킨다(scripts/lib/adminPublish.mjs) */
 export const ADMIN_OPEN_FILES = ['auction/data.json', 'gongmae/data.json', 'market/data.json'];
 
-export function findAuctionLeaks(dir, { allow = [] } = {}) {
+/**
+ * allow: 통과시킬 평문 관리자 파일. allowVault: 금고(vault.json)를 허용할지 — 내 컴퓨터에서만 볼 때(LOCAL_ADMIN=1)만 true.
+ * 공개 저장소에 한 번 올라간 금고는 커밋 기록에 남아 누구나 내려받아 비밀번호를 맞춰 볼 수 있다(카드 #16).
+ */
+export function findAuctionLeaks(dir, { allow = [], allowVault = false } = {}) {
   const leaks = [];
   const ok = new Set(allow);
   const walk = (d) => {
@@ -18,6 +22,7 @@ export function findAuctionLeaks(dir, { allow = [] } = {}) {
       if (statSync(p).isDirectory()) { walk(p); continue; }
       const rel = relative(dir, p).split(sep).join('/');
       if (ok.has(rel)) continue;
+      if (name === 'vault.json') { if (!allowVault) leaks.push(`${p} (관리자 금고 — 공개 배포본에 넣지 않음)`); continue; }
       if (ADMIN_OPEN_FILES.includes(rel)) { leaks.push(`${p} (관리자 자료 평문 — publish.adminOpen이 꺼져 있음)`); continue; }
       if (/^items(\.sample)?\.json$/.test(name)) { leaks.push(`${p} (물건 파일)`); continue; }
       if (!TEXT.has(extname(name))) continue;

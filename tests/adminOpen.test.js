@@ -43,3 +43,19 @@ test('배포본 검사: 관리자 평문 자료는 허용 목록에 있을 때�
   writeFileSync(join(d, 'x.js'), 'var a="2026타경1234"');
   assert.equal(findAuctionLeaks(d, { allow: ADMIN_OPEN_FILES }).length, 1); // 다른 검사는 그대로
 });
+
+test('distGuard: 금고(vault.json)가 dist/나 preview/에 있으면 공개 모드라도 실패한다 (카드 #16 C안)', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const script = new URL('../scripts/check-public.mjs', import.meta.url).pathname;
+  for (const name of ['dist', 'preview']) {
+    const d = join(tmp(), name);
+    mkdirSync(join(d, 'market'), { recursive: true });
+    writeFileSync(join(d, 'index.html'), '<p>ok</p>');
+    assert.equal(spawnSync(process.execPath, [script, d]).status, 0);
+    writeFileSync(join(d, 'market/vault.json'), '{"v":1}');
+    assert.equal(findAuctionLeaks(d).length, 1);
+    assert.equal(findAuctionLeaks(d, { allow: ADMIN_OPEN_FILES }).length, 1);
+    assert.equal(findAuctionLeaks(d, { allowVault: true }).length, 0); // 내 컴퓨터에서만 볼 때
+    assert.equal(spawnSync(process.execPath, [script, d]).status, 1);
+  }
+});
