@@ -5,7 +5,7 @@
  * 연 자료는 이 화면의 메모리에만 있다(저장하지 않음). 새로고침하거나 '잠그기'를 누르면 다시 비밀번호를 넣는다.
  * 공개 모드(collect.config.json publish.adminOpen, 카드 #7): 빌드가 평문 data.json을 내보내면 비밀번호 없이 바로 연다.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { open } from '../lib/vault.mjs';
 import AuctionView from './AuctionView';
@@ -18,13 +18,17 @@ export const TABS = [['auction', '보상경매'], ['gongmae', '보상공매'], [
 // 금고(자료) 파일은 세 곳뿐이다. 시장 지표 탭은 market 자료의 feeds를 쓴다
 const VAULTS = TABS.map(([k]) => k).filter((k) => k !== 'indicators');
 
-export default function InvestGate({ projects, ontology }) {
+export default function InvestGate({ projects: publicProjects, ontology }) {
   const [pw, setPw] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [vaults, setVaults] = useState(null); // { auction, gongmae, market } — 없는 금고는 null
   const [tab, setTab] = useState('auction');
   const [openMode, setOpenMode] = useState(null); // null 확인 중 · true 공개 자료 있음 · false 잠금
+
+  // 투자 메모(LK)는 관리자 자료에만 있다. 연 뒤에 지구 정보에 붙인다(카드 #18)
+  const memos = vaults?.market?.memos;
+  const projects = useMemo(() => (memos ? publicProjects.map((p) => (memos[p.id] ? { ...p, memo: memos[p.id] } : p)) : publicProjects), [publicProjects, memos]);
 
   // 공개 모드면 data.json이 있다 → 비밀번호 없이 바로 연다
   useEffect(() => {

@@ -714,6 +714,8 @@ p { margin: 0; }
 .eum-search { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
 .eum-search .note { margin: 0; flex-basis: 100%; }
 .iv-open { margin: -8px 0 14px; color: var(--seal); }
+.iv-memo { margin-top: 4px; padding-left: 8px; border-left: 2px solid var(--seal); color: var(--ink); font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.iv-memo small { color: var(--muted); }
 .iv-foot { margin-top: 24px; border-top: 1px solid var(--rule); padding-top: 10px; }
 /* 시장 지표 탭 (#17) */
 .iv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 4px 0 8px; }

@@ -137,6 +137,11 @@ export function validateProject(project, ontology) {
     if (typeof e.query !== 'string' || !e.query.trim()) errors.push('eum.query 없음');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(e.checked || '')) errors.push('eum.checked 형식');
   }
+  const memo = project.investMemo;
+  if (memo) {
+    if (typeof memo.text !== 'string' || !memo.text.trim()) errors.push('investMemo.text 없음');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(memo.checked || '')) errors.push('investMemo.checked 형식');
+  }
   return errors;
 }
 

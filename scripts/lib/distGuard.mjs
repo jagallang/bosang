@@ -4,6 +4,8 @@ import { join, extname, relative, sep } from 'node:path';
 
 const TEXT = new Set(['.html', '.js', '.json', '.txt', '.csv', '.xml']);
 const CASE_NO = /\d{4}타경\d+/;
+/** 투자 메모 자료(JSON 또는 페이지에 실린 이스케이프된 JSON). 코드 안의 이름만으로는 걸리지 않는다 */
+const MEMO = /investMemo\\*"\s*:/;
 /** 관리자 자료 평문 파일. publish.adminOpen이 켜졌을 때만 allow로 통과시킨다(scripts/lib/adminPublish.mjs) */
 export const ADMIN_OPEN_FILES = ['auction/data.json', 'gongmae/data.json', 'market/data.json'];
 
@@ -19,7 +21,9 @@ export function findAuctionLeaks(dir, { allow = [] } = {}) {
       if (ADMIN_OPEN_FILES.includes(rel)) { leaks.push(`${p} (관리자 자료 평문 — publish.adminOpen이 꺼져 있음)`); continue; }
       if (/^items(\.sample)?\.json$/.test(name)) { leaks.push(`${p} (물건 파일)`); continue; }
       if (!TEXT.has(extname(name))) continue;
-      if (CASE_NO.test(readFileSync(p, 'utf8'))) leaks.push(`${p} (사건번호)`);
+      const text = readFileSync(p, 'utf8');
+      if (CASE_NO.test(text)) leaks.push(`${p} (사건번호)`);
+      if (MEMO.test(text)) leaks.push(`${p} (투자 메모)`);
     }
   };
   walk(dir);

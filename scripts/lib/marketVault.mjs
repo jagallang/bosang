@@ -42,6 +42,12 @@ function loadWeights(root) {
   try { return JSON.parse(readFileSync(join(root, 'collect.config.json'), 'utf8')).market?.score || {}; } catch { return {}; }
 }
 
+/** 지구별 투자 메모(카드 #18). 투자 의견이라 공개 화면이 아니라 관리자 자료에만 싣는다: { 지구 id: { text, by, checked } } */
+export function investMemos(projects) {
+  return Object.fromEntries(projects.filter((p) => p.investMemo)
+    .map((p) => [p.id, { text: p.investMemo.text, by: p.investMemo.by || '', checked: p.investMemo.checked }]));
+}
+
 export function marketData(root, { today = kst() } = {}) {
   const real = join(root, 'tools', 'auction', 'data', 'items.json');
   const all = existsSync(real) ? JSON.parse(readFileSync(real, 'utf8')) : [];
@@ -50,7 +56,8 @@ export function marketData(root, { today = kst() } = {}) {
     const p = join(root, 'tools', 'market', 'data', `${f.id}.json`);
     return existsSync(p) ? { ...f, data: JSON.parse(readFileSync(p, 'utf8')) } : { ...f, data: null };
   });
-  return { sealedAt: today, provisionalMonths: provisionalMonths(root), gongmae: withComps(root, buildGongmae(items, loadProjects(root), { today, weights: loadWeights(root) }), today), feeds };
+  const projects = loadProjects(root);
+  return { sealedAt: today, provisionalMonths: provisionalMonths(root), memos: investMemos(projects), gongmae: withComps(root, buildGongmae(items, projects, { today, weights: loadWeights(root) }), today), feeds };
 }
 
 export async function writeMarketVault(root, dist, password, { log = console.log, open = false } = {}) {

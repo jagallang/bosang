@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { currentStage, openDeadlines, untilText, recognitionCheck, PHASE_TEXT, RECOGNITION_CONFIDENCE } from '../lib/infoModel.mjs';
 import { investmentReturn, maxBidFor } from '../lib/auctionCalc.mjs';
 import { matchItems, itemWarnings, calcDefaults } from '../lib/auctionView.mjs';
+import InvestMemo from './InvestMemo';
 import { analyzeLand } from '../lib/landAnalysis.mjs';
 
 const won = (n) => (n !== '' && n != null && Number.isFinite(+n) ? `${Math.round(+n).toLocaleString('ko-KR')}원` : '—');
@@ -131,11 +132,13 @@ function Detail({ m, ontology, prefs, setPrefs }) {
           <b><ProjectName p={hit.project} /></b> ({hit.by === 'pnu' ? 'PNU 일치' : '지번 일치'})<br />
           현재 단계: {stage ? stage.name : '정보 없음'}{dl ? ` · ${dl.title} 열람 마감 ${untilText(dl.period?.to)}` : ''}
           <RecognitionLine project={hit.project} acquireDate={f.acquireDate} ontology={ontology} />
+          <InvestMemo project={hit.project} />
         </div>
       ) : near.length ? (
         <div className="auc-match near">
           필지가 등록된 사업지구는 없고, 같은 시·군·구에 등록된 사업이 있습니다: {near.map((p, i) => <span key={p.id}>{i ? ', ' : ''}<ProjectName p={p} /></span>)}
           <br /><small>사업지구 경계 안인지는 토지이음 지형도면으로 직접 확인해야 합니다.</small>
+          {near.map((p) => <InvestMemo key={p.id} project={p} withName />)}
         </div>
       ) : <p className="muted">등록된 사업지구 필지와 맞는 것이 없습니다. 사업지구에 필지(PNU)를 추가하면 매칭됩니다.</p>}
 
