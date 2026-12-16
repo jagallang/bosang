@@ -75,6 +75,7 @@
 ## 쓸 때 주의
 
 - 하루 호출 한도: API마다 따로 센다. **토지는 하루 1,000번**(2026-12-16 실측: 1,000번 성공, 1,001번째에 오류 22). 아파트·단독·상업·오피스텔은 하루 약 3,000번까지 막히지 않았고 실제 한도는 모른다(설정 10,000은 시험값). `collect.config.json` market.rtms.dailyLimit·dailyLimits·limitScope. `npm run collect:rtms -- --plan`으로 종류별 예상 호출 수(시군구 × 받을 달)와 오늘 몫을 먼저 본다. 넘치면 토지부터 받고 나머지는 다음 날. 쓴 호출 수는 DB `api_calls`에 날짜별로 쌓는다.
+- 토지 이어 받기(카드 #19): 맥북 launchd `kr.bosang.rtms-land`가 매일 09:00에 `collect.mjs rtms --kind land`를 돌린다. 83개 지역코드를 다 받으면 스스로 지워진다. 기록 `~/Library/Logs/bosang/rtms-land.log`. 처음 한 번 macOS의 데스크탑 폴더 접근 허용이 필요하다. 미리 지우려면 `launchctl bootout gui/$(id -u)/kr.bosang.rtms-land` 뒤 `~/Library/LaunchAgents/kr.bosang.rtms-land.plist` 삭제.
 - 시군구 × 한 달 단위로만 받는다. 3년치는 시군구당 36번 호출 → 받은 달은 `rtms_fetch_log`에 저장해 두고 새 달 + 최근 2개월만 받는다.
 - 지역코드는 법정동코드 앞 5자리다(통계청 SGIS 코드와 다르다, 예 종로구 11110 vs 11010). 수도권 코드표는 `rtms.mjs`의 `CAPITAL_LAWD`. 부천·화성·인천의 새 구는 지난 달 거래까지 새 코드로만 나온다(12-16 확인). 인천 새 코드: 제물포구 28125, 영종구 28155, 서해구 28275, 검단구 28290. 옛 코드는 0건이라 뺐고, 받았는데 0건인 코드는 수집기가 알려 준다.
 - 집계에는 36개월을 다 받은 시군구만 넣는다(구가 여럿인 시는 모든 구). 덜 받은 곳이 섞이면 '기준 달 = 100' 지수가 틀어진다.
