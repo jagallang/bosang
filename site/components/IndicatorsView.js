@@ -1,13 +1,13 @@
 'use client';
-// 시장 지표 탭 (카드 #17): 연결된 지표를 큰 그래프 하나에 "기준 달 = 100" 지수로 그린다(축 하나).
+// 시장 지표 탭 (카드 #17, #19): 그래프 하나에 위는 가격 지수(기준 달 = 100) 선, 아래는 거래량(건) 막대. 그림은 MarketCombo.js.
 // 자료는 market 자료의 feeds(scripts/lib/marketVault.mjs), 계산은 lib/marketStats.mjs(combineFeeds·confirmedChange).
 import { Fragment, useMemo, useState } from 'react';
 import { combineFeeds, confirmedChange, feedPoints, feedCoverage, inScope, isProvisional, CAPITAL } from '../lib/marketStats.mjs';
-import { LineChart, COLORS } from './GongmaeCharts';
+import { MarketCombo, FEED_COLORS } from './MarketCombo';
 
 const num = (v) => (Number.isFinite(v) ? v.toLocaleString('ko-KR') : '—');
 const arrow = (v) => (!Number.isFinite(v) || v === 0 ? '' : v > 0 ? '▲' : '▼');
-const colorOf = (i) => COLORS[i % COLORS.length];
+const isCount = (s) => s.unit === '건';
 
 function Change({ c }) {
   if (!c || !Number.isFinite(c.pct)) return <td className="num muted">—</td>;
@@ -30,14 +30,7 @@ export default function IndicatorsView({ data }) {
   const choices = ['전국', '수도권', ...CAPITAL.filter((k) => regionNames.includes(k)), ...regionNames.filter((k) => !CAPITAL.includes(k))];
   const all = combineFeeds(feeds, scope, { base: base || undefined, provisional: prov });
   const shown = all.series.filter((s) => !hidden.has(s.id));
-  const anyProv = shown.some((s) => s.provisional);
   const toggle = (id) => setHidden((h) => { const n = new Set(h); n.has(id) ? n.delete(id) : n.add(id); return n; });
-
-  // 거래량은 폭이 커서 가격 선이 납작해 보인다 → 한 번에 가격만·거래량만 켜기
-  const volumeIds = on.filter((f) => f.data.unit === '건').map((f) => f.id);
-  const priceIds = on.filter((f) => f.data.unit !== '건').map((f) => f.id);
-  const presets = [['전체', []], ['가격만', volumeIds], ['거래량만', priceIds]];
-  const isPreset = (ids) => hidden.size === ids.length && ids.every((id) => hidden.has(id));
 
   return (
     <div>
@@ -48,47 +41,30 @@ export default function IndicatorsView({ data }) {
       <div className="gm-card">
         <div className="gm-card-head">
           <h3>시장 지표 한눈에</h3>
-          <span className="muted">{all.base ? `기준: ${all.base} = 100` : ''}</span>
+          <span className="muted">위: 가격 · 아래: 거래량</span>
         </div>
-        {volumeIds.length > 0 && priceIds.length > 0 && (
-          <div className="mk-bar" role="group" aria-label="지표 묶음">
-            {presets.map(([name, ids]) => <button key={name} type="button" aria-pressed={isPreset(ids)} onClick={() => setHidden(new Set(ids))}>{name}</button>)}
-          </div>
+        {shown.length ? (
+          <MarketCombo xs={all.xs} lines={shown.filter((s) => !isCount(s))} bars={shown.filter(isCount)} base={all.base} prov={prov} />
+        ) : (
+          <p className="muted">{all.series.length ? '켜 둔 지표가 없습니다. 위에서 지표를 눌러 켜세요.' : '아직 연결된 지표가 없습니다. 아래 표에 필요한 것을 적어 두었습니다.'}</p>
         )}
         <div className="iv-controls">
           <div className="iv-chips" role="group" aria-label="지표 켜고 끄기">
-            {all.series.map((s) => (
+            {[...all.series].sort((a, b) => isCount(a) - isCount(b)).map((s) => (
               <button key={s.id} type="button" aria-pressed={!hidden.has(s.id)} onClick={() => toggle(s.id)}>
-                <i style={{ background: colorOf(s.colorIndex) }} />{s.name}{s.coverage ? ` — ${s.coverage}` : ''}
+                <i style={{ background: FEED_COLORS[s.id], height: isCount(s) ? 10 : 3, width: isCount(s) ? 10 : 14 }} />{s.name}{s.coverage ? ` — ${s.coverage}` : ''}
               </button>
             ))}
             {all.off.map((f) => <span key={f.id} className="iv-off" title={`필요한 것: ${f.need}`}><i />{f.name} · 연결 전</span>)}
           </div>
           {all.xs.length > 0 && (
-            <label className="iv-base">기준 달{' '}
+            <label className="iv-base">가격 기준 달{' '}
               <select className="gm-select" value={all.base || ''} onChange={(e) => setBase(e.target.value)}>
                 {all.xs.map((x) => <option key={x} value={x}>{x}</option>)}
               </select>
             </label>
           )}
         </div>
-        {shown.length ? (
-          <LineChart
-            series={shown}
-            colors={shown.map((s) => colorOf(s.colorIndex))}
-            noLegend
-            height={(w) => (w < 600 ? 260 : 360)}
-            fmt={(v) => `지수 ${num(v)}`}
-            axisFmt={(v) => num(v)}
-            xLabel={(x) => String(x).slice(2)}
-            tipX={(x) => String(x)}
-            tipRow={(s, p) => `${num(p.raw)}${s.unit} · 지수 ${Math.round(p.y)}${p.provisional ? ' (잠정)' : ''}`}
-            label={`시장 지표 지수, 기준 ${all.base} = 100`}
-            legendExtra={anyProv ? <p className="muted iv-prov">점선: 최근 {prov}달은 신고 기간(계약 후 30일)이라 값이 바뀔 수 있습니다. 거래량은 낮게 나옵니다.</p> : null}
-          />
-        ) : (
-          <p className="muted">{all.series.length ? '켜 둔 지표가 없습니다. 위에서 지표를 눌러 켜세요.' : '아직 연결된 지표가 없습니다. 아래 표에 필요한 것을 적어 두었습니다.'}</p>
-        )}
         {all.noBase.length > 0 && <p className="muted">기준 달({all.base})에 값이 없어 그래프에서 뺀 지표: {all.noBase.map((id) => feeds.find((f) => f.id === id)?.title).join(', ')}. 기준 달을 바꿔 보세요.</p>}
       </div>
 

@@ -727,5 +727,13 @@ p { margin: 0; }
 .iv-off i { background: var(--rule); }
 .iv-base { margin-left: auto; font-size: 13px; color: var(--muted); }
 .iv-prov { margin: 2px 0 4px; font-size: 13px; }
+.mc svg { touch-action: pan-y; }
+.mc svg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.mc .mc-title { fill: var(--ink); font-weight: 600; font-size: 13px; }
+.mc .mc-end { fill: var(--ink); font-weight: 600; }
+.mc .mc-dot { stroke: var(--sheet); stroke-width: 2; }
+.mc .mc-band { fill: var(--ink); opacity: .07; }
+.mc-tip i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: middle; }
+.mc-tip .mc-sum { border-top: 1px solid var(--rule); margin-top: 4px; padding-top: 4px; }
 .iv-caret { display: inline-block; width: 1em; color: var(--muted); }
 .iv-sub td { background: var(--hanji); font-size: 13px; }
