@@ -33,6 +33,12 @@ export default function IndicatorsView({ data }) {
   const anyProv = shown.some((s) => s.provisional);
   const toggle = (id) => setHidden((h) => { const n = new Set(h); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
+  // 거래량은 폭이 커서 가격 선이 납작해 보인다 → 한 번에 가격만·거래량만 켜기
+  const volumeIds = on.filter((f) => f.data.unit === '건').map((f) => f.id);
+  const priceIds = on.filter((f) => f.data.unit !== '건').map((f) => f.id);
+  const presets = [['전체', []], ['가격만', volumeIds], ['거래량만', priceIds]];
+  const isPreset = (ids) => hidden.size === ids.length && ids.every((id) => hidden.has(id));
+
   return (
     <div>
       <div className="mk-bar" role="group" aria-label="지역">
@@ -44,6 +50,11 @@ export default function IndicatorsView({ data }) {
           <h3>시장 지표 한눈에</h3>
           <span className="muted">{all.base ? `기준: ${all.base} = 100` : ''}</span>
         </div>
+        {volumeIds.length > 0 && priceIds.length > 0 && (
+          <div className="mk-bar" role="group" aria-label="지표 묶음">
+            {presets.map(([name, ids]) => <button key={name} type="button" aria-pressed={isPreset(ids)} onClick={() => setHidden(new Set(ids))}>{name}</button>)}
+          </div>
+        )}
         <div className="iv-controls">
           <div className="iv-chips" role="group" aria-label="지표 켜고 끄기">
             {all.series.map((s) => (
