@@ -118,6 +118,14 @@ export function callsOn(db, day) {
   return out;
 }
 
+/** 시세 지수용 아파트 거래 (단지 이름·지번·거래 방식 포함) */
+export function aptTradesFor(db, codes, months) {
+  if (!codes.length || !months.length) return [];
+  const q = (xs) => xs.map(() => '?').join(',');
+  return db.prepare(`SELECT sgg_cd, umd_nm, jibun, json_extract(extra, '$.aptNm') AS name, area_m2, amount_won, ym, cancelled, dealing FROM rtms_trade
+    WHERE kind = 'apt' AND sgg_cd IN (${q(codes)}) AND ym IN (${q(months)})`).all(...codes, ...months);
+}
+
 /** 시세 비교용 토지 거래 (deal_date ≥ from). 시군구 코드 목록 안에서만 */
 export function landTradesSince(db, codes, from) {
   if (!codes.length) return [];

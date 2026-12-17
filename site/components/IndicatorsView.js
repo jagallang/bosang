@@ -2,7 +2,7 @@
 // 시장 지표 탭 (카드 #17): 연결된 지표를 큰 그래프 하나에 "기준 달 = 100" 지수로 그린다(축 하나).
 // 자료는 market 자료의 feeds(scripts/lib/marketVault.mjs), 계산은 lib/marketStats.mjs(combineFeeds·confirmedChange).
 import { Fragment, useMemo, useState } from 'react';
-import { combineFeeds, confirmedChange, feedPoints, feedCoverage, inScope, isVolume, CAPITAL } from '../lib/marketStats.mjs';
+import { combineFeeds, confirmedChange, feedPoints, feedCoverage, inScope, isProvisional, CAPITAL } from '../lib/marketStats.mjs';
 import { LineChart, COLORS } from './GongmaeCharts';
 
 const num = (v) => (Number.isFinite(v) ? v.toLocaleString('ko-KR') : '—');
@@ -19,8 +19,9 @@ export default function IndicatorsView({ data }) {
   const prov = Number.isInteger(data.provisionalMonths) ? data.provisionalMonths : 2;
   const on = feeds.filter((f) => f.data);
   // 기본 범위: 전국. 연결된 자료가 모두 한 범위(예: 수도권)뿐이면 그 범위
-  const scopes = [...new Set(on.map((f) => f.data.scope).filter(Boolean))];
-  const [scope, setScope] = useState(scopes.length === 1 && on.every((f) => f.data.scope) ? scopes[0] : '전국');
+  const main = on.filter((f) => f.data.additive !== false);
+  const scopes = [...new Set(main.map((f) => f.data.scope).filter(Boolean))];
+  const [scope, setScope] = useState(scopes.length === 1 && main.every((f) => f.data.scope) ? scopes[0] : '전국');
   const [base, setBase] = useState('');
   const [hidden, setHidden] = useState(() => new Set());
   const [openRow, setOpenRow] = useState('');
@@ -72,7 +73,7 @@ export default function IndicatorsView({ data }) {
             tipX={(x) => String(x)}
             tipRow={(s, p) => `${num(p.raw)}${s.unit} · 지수 ${Math.round(p.y)}${p.provisional ? ' (잠정)' : ''}`}
             label={`시장 지표 지수, 기준 ${all.base} = 100`}
-            legendExtra={anyProv ? <p className="muted iv-prov">점선: 최근 {prov}달은 신고 기간(계약 후 30일)이라 낮게 나옵니다.</p> : null}
+            legendExtra={anyProv ? <p className="muted iv-prov">점선: 최근 {prov}달은 신고 기간(계약 후 30일)이라 값이 바뀔 수 있습니다. 거래량은 낮게 나옵니다.</p> : null}
           />
         ) : (
           <p className="muted">{all.series.length ? '켜 둔 지표가 없습니다. 위에서 지표를 눌러 켜세요.' : '아직 연결된 지표가 없습니다. 아래 표에 필요한 것을 적어 두었습니다.'}</p>
@@ -88,7 +89,8 @@ export default function IndicatorsView({ data }) {
             <tbody>
               {feeds.map((f) => {
                 if (!f.data) return <tr key={f.id} className="muted"><td>{f.title}</td><td colSpan={3}>연결 전 — 필요한 것: {f.need}</td></tr>;
-                const n = isVolume(f.data) ? prov : 0;
+                const n = isProvisional(f.data) ? prov : 0;
+                const opt = { yearly: !!f.data.yearly };
                 const pts = feedPoints(f.data, scope);
                 const last = pts.filter((q) => Number.isFinite(q.y)).at(-1);
                 const regions = Object.entries(f.data.regions || {}).filter(([k]) => inScope(k, scope));
@@ -98,7 +100,7 @@ export default function IndicatorsView({ data }) {
                     <tr onClick={() => regions.length && setOpenRow(open ? '' : f.id)} style={{ cursor: regions.length ? 'pointer' : 'default' }} aria-expanded={regions.length ? open : undefined}>
                       <td>{regions.length > 0 && <span className="iv-caret">{open ? '−' : '+'}</span>}{f.title}{feedCoverage(f.data, scope) ? <div className="muted">{feedCoverage(f.data, scope)}</div> : null}</td>
                       <td className="num">{last ? `${num(last.y)}${f.data.unit || ''}` : '—'}{last && <div className="muted">{last.x}{n > 0 ? ' · 잠정' : ''}</div>}</td>
-                      <Change c={confirmedChange(pts, n)} />
+                      <Change c={confirmedChange(pts, n, opt)} />
                       <td>{f.data.source}<div className="muted">{f.data.asOf} 기준</div></td>
                     </tr>
                     {open && regions.map(([k, rp]) => {
@@ -106,7 +108,7 @@ export default function IndicatorsView({ data }) {
                       return (
                         <tr key={`${f.id}-${k}`} className="iv-sub">
                           <td>{k}</td><td className="num">{l ? `${num(l.y)}${f.data.unit || ''}` : '—'}</td>
-                          <Change c={confirmedChange(rp, n)} /><td />
+                          <Change c={confirmedChange(rp, n, opt)} /><td />
                         </tr>
                       );
                     })}

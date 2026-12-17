@@ -9,6 +9,7 @@ import { cleanItemText } from '../collect/lib/mojibake.mjs';
 import { attachComps, codesByRegion } from '../../site/lib/landComps.mjs';
 import { CAPITAL_LAWD, OLD_REGION_CODES } from '../collect/sources/rtms.mjs';
 import { openDb, landTradesSince } from './db.mjs';
+import { officialPriceFeed } from '../../site/lib/priceIndex.mjs';
 
 /** 후보마다 토지 실거래 시세 한 줄을 붙인다. DB(data/bosang.db)가 없으면 '거래 자료 없음'으로 */
 function withComps(root, g, today) {
@@ -48,11 +49,20 @@ export function investMemos(projects) {
     .map((p) => [p.id, { text: p.investMemo.text, by: p.investMemo.by || '', checked: p.investMemo.checked }]));
 }
 
+/** 표준지공시지가: 저장소의 변동률 원본으로 만든다. 마지막 달은 지난달 */
+function landPrice(root, today) {
+  const p = join(root, 'content', 'market', 'pyojunji.json');
+  if (!existsSync(p)) return null;
+  const [y, m] = today.split('-').map(Number);
+  return officialPriceFeed(JSON.parse(readFileSync(p, 'utf8')), m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`);
+}
+
 export function marketData(root, { today = kst() } = {}) {
   const real = join(root, 'tools', 'auction', 'data', 'items.json');
   const all = existsSync(real) ? JSON.parse(readFileSync(real, 'utf8')) : [];
   const items = all.filter((x) => x.source === '금융위 공매자산').map((x) => cleanItemText(x));
   const feeds = FEEDS.map((f) => {
+    if (f.id === 'landprice') return { ...f, data: landPrice(root, today) };
     const p = join(root, 'tools', 'market', 'data', `${f.id}.json`);
     return existsSync(p) ? { ...f, data: JSON.parse(readFileSync(p, 'utf8')) } : { ...f, data: null };
   });

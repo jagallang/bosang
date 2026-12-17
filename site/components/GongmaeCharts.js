@@ -2,7 +2,7 @@
 // 보상공매 화면용 작은 SVG 차트 (의존성 없음). 너비는 상자에 맞추고, 가리키면 값이 뜬다.
 import { useEffect, useRef, useState } from 'react';
 
-export const COLORS = ['var(--seal)', '#2f5f8a', '#c98a2b', '#5f7d3a', '#7a4f8a', '#3a7d7a'];
+export const COLORS = ['var(--seal)', '#2f5f8a', '#c98a2b', '#5f7d3a', '#7a4f8a', '#3a7d7a', '#b5507f', '#56616e', '#8a5a3a'];
 
 function useWidth() {
   const ref = useRef(null);

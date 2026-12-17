@@ -29,9 +29,10 @@ import { annotateItems } from './sources/vworld.mjs';
 import { findBoundary, toGeoFile } from './sources/vworldGeo.mjs';
 import { sigunguKeys } from '../../site/lib/geo.mjs';
 import { KINDS as RTMS, CAPITAL_LAWD, monthsBack, toRows, regionCodes } from './sources/rtms.mjs';
-import { openDb, replaceMonth, logFetch, fetchedMonths, fetchedSince, tradesFor, countTrades, addCalls, callsOn } from '../lib/db.mjs';
+import { openDb, replaceMonth, logFetch, fetchedMonths, fetchedSince, tradesFor, aptTradesFor, countTrades, addCalls, callsOn } from '../lib/db.mjs';
 import { planCalls } from './lib/quota.mjs';
 import { monthsToFetch, aggregateTrades, toFeed, completeCodes, coverageText } from '../../site/lib/tradeStats.mjs';
+import { aptPriceFeed } from '../../site/lib/priceIndex.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const argVal = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
@@ -243,6 +244,11 @@ async function rtms() {
       feed.note += ` 집계 범위: ${feed.coverage || '없음'} (${r.months}개월을 다 받은 지역코드 ${done.length}/${codes.length}개).`;
       // 다 받은 곳이 하나도 없으면 파일을 만들지 않는다(화면에는 '연결 전')
       if (done.length) writeFileSync(join(outDir, `${kind}.json`), JSON.stringify(feed));
+      if (kind === 'apt' && done.length) {
+        const price = aptPriceFeed({ trades: aptTradesFor(db, done, months), months, names: CAPITAL_LAWD, asOf: today, coverage: coverageText(done, CAPITAL_LAWD) });
+        writeFileSync(join(outDir, 'aptprice.json'), JSON.stringify(price));
+        console.log(`✓ 아파트 시세 지수: 수도권 ${price.national.at(-1)?.x} ${price.national.at(-1)?.y} (${price.national[0]?.x} = 100)`);
+      }
       const zero = done.filter((c) => !months.some((ym) => agg[`${c}|${ym}`]?.count));
       console.log(`✓ ${RTMS[kind].title}: 호출 ${calls}번, 새 거래 ${added}건, 실패 ${fails}번, 수도권 ${feed.national.at(-1)?.x ?? '-'} ${feed.national.at(-1)?.y ?? 0}건 → ${done.length ? `tools/market/data/${kind}.json (${feed.coverage})` : '다 받은 시군구가 없어 파일을 만들지 않음'}`);
       if (zero.length) console.log(`  ? 받았는데 거래 0건인 코드 ${zero.length}개(코드 확인 필요): ${zero.join(', ')}`);

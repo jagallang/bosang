@@ -203,7 +203,8 @@ export const FEEDS = [
   { id: 'house', title: '단독·다가구 매매 거래량', need: '공공데이터포털 — 국토교통부 단독/다가구 매매 실거래가 (승인 후 npm run collect:rtms)' },
   { id: 'nrg', title: '상업업무용 매매 거래량', need: '공공데이터포털 — 국토교통부 상업업무용 부동산 매매 실거래가 (승인 후 npm run collect:rtms)' },
   { id: 'offi', title: '오피스텔 매매 거래량', need: '공공데이터포털 — 국토교통부 오피스텔 매매 실거래가 (승인 후 npm run collect:rtms)' },
-  { id: 'landprice', title: '공시지가 변동', need: '브이월드 개발키 (vworld.kr) — 개별공시지가' },
+  { id: 'aptprice', title: '아파트 시세 지수', need: '공공데이터포털 — 국토교통부 아파트 매매 실거래가 (npm run collect:rtms)' },
+  { id: 'landprice', title: '표준지공시지가', need: '국토교통부 표준지공시지가 변동률 (content/market/pyojunji.json)' },
   { id: 'loan', title: '대출·금리', need: '한국은행 ECOS 인증키 (ecos.bok.or.kr) — 주택담보대출 잔액·금리' },
   { id: 'index', title: '지가변동률·토지 거래량 통계', need: '한국부동산원 R-ONE 인증키 (reb.or.kr)' },
 ];
@@ -218,6 +219,8 @@ export function lastChange(points) {
 
 /* ── 시장 지표 큰 그래프 (카드 #17) ─────────────────────────────── */
 
+const CAPITAL_OR_ALL = new Set(['전국', '수도권']);
+
 /** 기준 달(baseX) 값을 100으로 바꾼다 → [{x, y(지수), raw}]. 기준 값이 없거나 0이면 null */
 export function indexSeries(points, baseX) {
   const p = (points || []).filter((q) => q && q.x != null);
@@ -226,15 +229,17 @@ export function indexSeries(points, baseX) {
   return p.map((q) => ({ x: q.x, raw: Number.isFinite(q.y) ? q.y : null, y: Number.isFinite(q.y) ? Math.round((q.y / b.y) * 1000) / 10 : null }));
 }
 
-/** 거래량처럼 신고 기간 때문에 최근 달이 낮게 나오는 지표인지 (단위 '건') */
-export const isVolume = (data) => data?.unit === '건';
+/** 신고 기간 때문에 최근 달 값이 나중에 바뀌는 지표인지 (거래량 '건', 또는 자료에 provisional 표시) */
+export const isProvisional = (data) => data?.unit === '건' || data?.provisional === true;
 
 /**
  * 지표 하나를 지역 범위(scope)에 맞는 한 줄로. 규칙은 시장 탭 Feed와 같다:
  * 전국이거나 지표 자체 범위와 같거나(예: 수도권 자료를 수도권으로) 지역 줄이 없으면 national,
  * 아니면 범위 안 지역들을 달마다 더한 합계. 지역 줄은 있는데 고른 지역이 없으면 빈 목록(다른 지역 값을 대신 보여 주지 않는다).
+ * 지수처럼 더할 수 없는 지표(additive: false)는 지역을 고르면 그 지역 줄, 아니면 national.
  */
 export function feedPoints(data, scope) {
+  if (data?.additive === false) return CAPITAL_OR_ALL.has(scope || '전국') || scope === data.scope ? data.national || [] : data.regions?.[scope] || [];
   const regions = Object.entries(data?.regions || {}).filter(([k]) => inScope(k, scope));
   if (!scope || scope === '전국' || scope === data?.scope || !Object.keys(data?.regions || {}).length) return data?.national || [];
   const sum = new Map();
@@ -249,9 +254,10 @@ export function feedCoverage(data, scope) {
   return by[scope] || (scope && !['전국', data.scope].includes(scope) ? '' : data.coverage || '');
 }
 
-/** 잠정 달을 빼고 확정된 마지막 두 달로 직전 대비 */
-export function confirmedChange(points, provisionalMonths = 0) {
-  const p = (points || []).filter((q) => Number.isFinite(q.y));
+/** 잠정 달을 빼고 확정된 마지막 두 달로 직전 대비. yearly: 1년에 한 번 바뀌는 지표는 값이 바뀐 달끼리 비교 */
+export function confirmedChange(points, provisionalMonths = 0, { yearly = false } = {}) {
+  let p = (points || []).filter((q) => Number.isFinite(q.y));
+  if (yearly) p = p.filter((q, i) => i === 0 || q.y !== p[i - 1].y);
   return lastChange(provisionalMonths > 0 ? p.slice(0, -provisionalMonths) : p);
 }
 
@@ -273,7 +279,7 @@ export function combineFeeds(feeds, scope, { base, provisional = 2 } = {}) {
     const idx = indexSeries(pts, b);
     if (!idx) { noBase.push(f.id); continue; }
     const byX = new Map(idx.map((q) => [q.x, q]));
-    const n = isVolume(f.data) ? provisional : 0;
+    const n = isProvisional(f.data) ? provisional : 0;
     const tail = new Set(pts.filter((q) => Number.isFinite(q.y)).slice(-n || pts.length).map((q) => q.x));
     series.push({
       id: f.id, name: f.title, coverage: feedCoverage(f.data, scope), unit: f.data.unit || '', colorIndex: i,
