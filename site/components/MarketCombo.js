@@ -9,15 +9,25 @@ export const FEED_COLORS = {
   aptprice: '#2f6fb0', landprice: '#d9822b', loan: '#b23a3a', index: '#5d6474',
   apt: '#2f6fb0', land: '#d9822b', offi: '#1f9a86', nrg: '#c9a227', house: '#8a5bb0',
 };
+/** 서울 권역 선(카드 #20): 바닥 막대 색과 겹치지 않게 고른 3색. dataviz 검사 통과 */
+export const GROUP_COLORS = ['#b23a3a', '#5b6fd6', '#7a8a2e'];
+/** 공식 지수 비교선은 회색 */
+export const COMPARE_COLOR = '#8a8f99';
 const STACK = ['apt', 'land', 'offi', 'nrg', 'house'];
 const SHORT = { aptprice: '아파트 시세', landprice: '공시지가', loan: '대출·금리', index: '지가변동률', apt: '아파트', land: '토지', offi: '오피스텔', nrg: '상업업무용', house: '단독·다가구' };
 
 const num = (v) => Math.round(v).toLocaleString('ko-KR');
 const axisNum = (v) => (v >= 10000 ? `${Number((v / 10000).toFixed(1))}만` : num(v));
 const finite = (p) => Number.isFinite(p?.y);
+const colorOf = (s) => s.color || FEED_COLORS[s.id];
+const nameOf = (s) => s.short || SHORT[s.id] || s.name;
+const weak = (p) => p.provisional || p.low;
 
-/** lines·bars: combineFeeds의 series (points: [{x, y 지수, raw, provisional}]) */
-export function MarketCombo({ xs, lines, bars, base, prov }) {
+/**
+ * lines·bars: combineFeeds의 series (points: [{x, y 지수, raw, provisional, n 표본 수, low 표본 적음}]). s.color·s.short로 색·이름을 바꿀 수 있다.
+ * unit: '월' | '주'. 주 단위는 막대 없이 선만 그린다.
+ */
+export function MarketCombo({ xs, lines, bars, base, prov, unit = '월' }) {
   const [ref, W] = useWidth();
   const [hover, setHover] = useState(null);
   const narrow = W < 600;
@@ -61,9 +71,9 @@ export function MarketCombo({ xs, lines, bars, base, prov }) {
   return (
     <div className="gm-chart mc" ref={ref}>
       <svg width={W} height={H} role="img" tabIndex={0} onKeyDown={key} onBlur={() => setHover(null)} onPointerMove={move} onPointerDown={move} onPointerLeave={() => setHover(null)}
-        aria-label={`시장 지표: ${hasL ? `가격 지수 선(${base} = 100)` : ''}${hasL && hasB ? ', ' : ''}${hasB ? '월별 거래량 누적 막대' : ''}. 값은 아래 표에 있습니다.`}>
+        aria-label={`시장 지표${unit === '주' ? '(주 단위)' : ''}: ${hasL ? `가격 지수 선(${base} = 100)` : ''}${hasL && hasB ? ', ' : ''}${hasB ? '월별 거래량 누적 막대' : ''}. 값은 아래 표에 있습니다.`}>
         {h != null && <rect x={ml + step * h} width={step} y={hasL ? topL : topB} height={bottom - (hasL ? topL : topB)} className="mc-band" />}
-        {hasL && <text x={0} y={14} className="mc-title">가격 ({base} = 100)</text>}
+        {hasL && <text x={0} y={14} className="mc-title">가격 ({base}{unit === '주' ? ' 주' : ''} = 100{unit === '주' ? ', 4주 이동평균' : ''})</text>}
         {hasL && tL.map((t) => (
           <g key={`l${t}`}><line x1={ml} x2={W - mr} y1={yL(t)} y2={yL(t)} className="gm-grid" /><text x={ml - 8} y={yL(t)} dy="0.32em" textAnchor="end">{num(t)}</text></g>
         ))}
@@ -84,35 +94,41 @@ export function MarketCombo({ xs, lines, bars, base, prov }) {
           );
         })}
         {lines.map((s) => {
+          // 잠정·표본 적음 점에 닿는 구간은 점선. 같은 모양끼리 이어 그린다
           const ok = s.points.map((p, i) => ({ p, i })).filter((o) => finite(o.p));
-          const cut = ok.findIndex((o) => o.p.provisional);
-          const solid = cut < 0 ? ok : ok.slice(0, cut), dash = cut < 0 ? [] : ok.slice(Math.max(0, cut - 1));
+          const runs = [];
+          for (let k = 1; k < ok.length; k++) {
+            const d = weak(ok[k].p) || weak(ok[k - 1].p);
+            if (runs.length && runs.at(-1).d === d) runs.at(-1).pts.push(ok[k]); else runs.push({ d, pts: [ok[k - 1], ok[k]] });
+          }
           return (
-            <g key={s.id} fill="none" stroke={FEED_COLORS[s.id]} strokeWidth={2.2} strokeLinejoin="round">
-              {solid.length > 0 && <path d={path(solid)} />}
-              {dash.length > 1 && <path d={path(dash)} strokeDasharray="5 4" />}
+            <g key={s.id} fill="none" stroke={colorOf(s)} strokeWidth={s.thin ? 1.6 : 2.2} strokeLinejoin="round">
+              {runs.map((r, k) => <path key={k} d={path(r.pts)} strokeDasharray={r.d ? '5 4' : undefined} />)}
             </g>
           );
         })}
         {!narrow && ends.map((e) => (
           <g key={e.s.id}>
-            <circle cx={cx(e.i)} cy={yL(e.v)} r={4} fill={FEED_COLORS[e.s.id]} className="mc-dot" />
-            <text x={W - mr + 6} y={e.y - 3} className="mc-end">{SHORT[e.s.id] || e.s.name}</text>
+            <circle cx={cx(e.i)} cy={yL(e.v)} r={4} fill={colorOf(e.s)} className="mc-dot" />
+            <text x={W - mr + 6} y={e.y - 3} className="mc-end">{nameOf(e.s)}</text>
             <text x={W - mr + 6} y={e.y + 12}>{e.v.toFixed(1)}</text>
           </g>
         ))}
-        {h != null && lines.map((s) => (finite(s.points[h]) ? <circle key={s.id} cx={cx(h)} cy={yL(s.points[h].y)} r={4} fill={FEED_COLORS[s.id]} className="mc-dot" /> : null))}
+        {h != null && lines.map((s) => (finite(s.points[h]) ? <circle key={s.id} cx={cx(h)} cy={yL(s.points[h].y)} r={4} fill={colorOf(s)} className="mc-dot" /> : null))}
         {xs.map((x, i) => (i % every === 0 ? <text key={x} x={cx(i)} y={H - 8} textAnchor="middle">{x.slice(2)}</text> : null))}
       </svg>
       {h != null && (
         <div className="gm-tip mc-tip" style={cx(h) > W / 2 ? { right: W - cx(h) + step, top: 20 } : { left: cx(h) + step, top: 20 }}>
-          <b>{xs[h]}{isProv ? ' · 잠정' : ''}</b>
-          {lines.filter((s) => finite(s.points[h])).map((s) => <div key={s.id}><i style={{ background: FEED_COLORS[s.id], height: 3 }} /><span>{SHORT[s.id] || s.name}</span> {s.points[h].y.toFixed(1)}</div>)}
+          <b>{unit === '주' ? `${xs[h]} 주` : xs[h]}{isProv ? ' · 잠정' : ''}</b>
+          {lines.filter((s) => finite(s.points[h])).map((s) => { const p = s.points[h]; return <div key={s.id}><i style={{ background: colorOf(s), height: 3 }} /><span>{nameOf(s)}</span> {p.y.toFixed(1)}{Number.isFinite(p.n) ? <small className="muted"> · {num(p.n)}건{p.low ? ' 표본 적음' : ''}</small> : null}</div>; })}
+          {isProv && <div className="muted mc-note">신고 기한 30일, 더 늘어날 수 있음</div>}
           {[...stack].reverse().map((s) => <div key={s.id}><i style={{ background: FEED_COLORS[s.id] }} /><span>{SHORT[s.id]} 거래</span> {Number.isFinite(s.points[h]?.raw) ? `${num(s.points[h].raw)}건` : '—'}</div>)}
           {stack.length > 1 && <div className="mc-sum"><span>거래 합계</span> {num(totals[h])}건</div>}
         </div>
       )}
-      {[...lines, ...bars].some((s) => s.provisional) && <p className="muted iv-prov">점선과 흐린 막대: 최근 {prov}달은 신고 기간(계약 후 30일)이라 아직 바뀔 수 있습니다.</p>}
+      {unit === '주'
+        ? <p className="muted iv-prov">점선: 최근 {prov}주는 신고 기간(계약 후 30일)이라 더 늘어날 수 있고, 한 주 거래가 30건 미만인 곳은 표본이 적습니다.</p>
+        : [...lines, ...bars].some((s) => s.provisional) && <p className="muted iv-prov">점선과 흐린 막대: 최근 {prov}달은 신고 기간(계약 후 30일)이라 아직 바뀔 수 있습니다.</p>}
     </div>
   );
 }

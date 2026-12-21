@@ -2,8 +2,8 @@
 // 시장 지표 탭 (카드 #17, #19): 그래프 하나에 위는 가격 지수(기준 달 = 100) 선, 아래는 거래량(건) 막대. 그림은 MarketCombo.js.
 // 자료는 market 자료의 feeds(scripts/lib/marketVault.mjs), 계산은 lib/marketStats.mjs(combineFeeds·confirmedChange).
 import { Fragment, useMemo, useState } from 'react';
-import { combineFeeds, confirmedChange, feedPoints, feedCoverage, inScope, isProvisional, CAPITAL } from '../lib/marketStats.mjs';
-import { MarketCombo, FEED_COLORS } from './MarketCombo';
+import { combineFeeds, confirmedChange, feedPoints, feedCoverage, inScope, isProvisional, namedSeries, weeklyLines, CAPITAL } from '../lib/marketStats.mjs';
+import { MarketCombo, FEED_COLORS, GROUP_COLORS, COMPARE_COLOR } from './MarketCombo';
 
 const num = (v) => (Number.isFinite(v) ? v.toLocaleString('ko-KR') : '—');
 const arrow = (v) => (!Number.isFinite(v) || v === 0 ? '' : v > 0 ? '▲' : '▼');
@@ -27,9 +27,33 @@ export default function IndicatorsView({ data }) {
   const [openRow, setOpenRow] = useState('');
 
   const regionNames = useMemo(() => [...new Set(on.flatMap((f) => Object.keys(f.data.regions || {})))], [on]);
-  const choices = ['전국', '수도권', ...CAPITAL.filter((k) => regionNames.includes(k)), ...regionNames.filter((k) => !CAPITAL.includes(k))];
-  const all = combineFeeds(feeds, scope, { base: base || undefined, provisional: prov });
-  const shown = all.series.filter((s) => !hidden.has(s.id));
+  const [unit, setUnit] = useState('월');
+  const apt = on.find((f) => f.id === 'aptprice')?.data;
+  const groupNames = Object.keys(apt?.groups || {});
+  const choices = ['전국', '수도권', ...CAPITAL.filter((k) => regionNames.includes(k)), ...groupNames, ...regionNames.filter((k) => !CAPITAL.includes(k))];
+  const isGroup = groupNames.includes(scope);
+  // 권역(카드 #20)은 아파트 시세를 권역별 선으로, 거래량 막대는 그 권역이 속한 시·도(예: 서울)로
+  const all = combineFeeds(feeds, isGroup ? scope.split(' ')[0] : scope, { base: base || undefined, provisional: prov });
+  if (isGroup) {
+    const keep = all.series.filter((s) => s.unit === '건');
+    all.series = [...namedSeries(apt.groups[scope], all.xs, { base: all.base, provisional: prov, idPrefix: 'grp', colors: GROUP_COLORS }), ...keep];
+  }
+  // 주 단위: 아파트 시세 선만(거래량 막대는 월 단위 자료뿐), 첫 주 = 100. 공식 주간 지수는 연결되면 회색 비교선
+  const wk = apt?.weekly;
+  const official = on.find((f) => f.id === 'roneweekly')?.data;
+  const weekView = useMemo(() => {
+    if (!wk) return null;
+    const lines = weeklyLines(wk, scope);
+    const xs = wk.weeks.filter((w) => Object.values(lines).some((p) => p.some((q) => q.x === w)));
+    const series = namedSeries(lines, xs, { base: xs[0], idPrefix: 'wk', colors: isGroup ? GROUP_COLORS : [FEED_COLORS.aptprice] });
+    // 공식 비교선: 서울 권역이면 서울 동남권(강남4구와 같은 범위), 시·도면 그 지역, 그 밖은 수도권
+    const offKey = isGroup ? '서울 동남권' : official?.regions?.[scope] ? scope : official?.scope;
+    const offPts = official ? (official.regions?.[offKey] || official.national || []) : [];
+    const offS = offPts.length ? namedSeries({ [`공식 주간 지수 — 한국부동산원 ${offKey}`]: offPts }, xs, { base: offPts.find((q) => xs.includes(q.x))?.x, idPrefix: 'off', colors: [COMPARE_COLOR] }) : [];
+    return { xs, series: [...series, ...offS.map((x) => ({ ...x, short: `공식 ${offKey}`, thin: true }))] };
+  }, [wk, scope, isGroup, official]);
+  const weekly = unit === '주' && weekView;
+  const shown = (weekly ? weekView.series : all.series).filter((s) => !hidden.has(s.id));
   const toggle = (id) => setHidden((h) => { const n = new Set(h); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
   return (
@@ -37,27 +61,34 @@ export default function IndicatorsView({ data }) {
       <div className="mk-bar" role="group" aria-label="지역">
         {choices.map((k) => <button key={k} type="button" aria-pressed={scope === k} onClick={() => setScope(k)}>{k}</button>)}
       </div>
+      {wk && (
+        <div className="mk-bar" role="group" aria-label="단위">
+          {['월', '주'].map((u) => <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)}>{u} 단위</button>)}
+        </div>
+      )}
 
       <div className="gm-card">
         <div className="gm-card-head">
           <h3>시장 지표 한눈에</h3>
-          <span className="muted">위: 가격 · 아래: 거래량</span>
+          <span className="muted">{weekly ? '아파트 시세 주 단위(4주 이동평균)' : '위: 가격 · 아래: 거래량'}</span>
         </div>
         {shown.length ? (
-          <MarketCombo xs={all.xs} lines={shown.filter((s) => !isCount(s))} bars={shown.filter(isCount)} base={all.base} prov={prov} />
+          weekly
+            ? <MarketCombo xs={weekView.xs} lines={shown} bars={[]} base={weekView.xs[0]} prov={wk.provisionalWeeks} unit="주" />
+            : <MarketCombo xs={all.xs} lines={shown.filter((s) => !isCount(s))} bars={shown.filter(isCount)} base={all.base} prov={prov} />
         ) : (
           <p className="muted">{all.series.length ? '켜 둔 지표가 없습니다. 위에서 지표를 눌러 켜세요.' : '아직 연결된 지표가 없습니다. 아래 표에 필요한 것을 적어 두었습니다.'}</p>
         )}
         <div className="iv-controls">
           <div className="iv-chips" role="group" aria-label="지표 켜고 끄기">
-            {[...all.series].sort((a, b) => isCount(a) - isCount(b)).map((s) => (
+            {[...(weekly ? weekView.series : all.series)].sort((a, b) => isCount(a) - isCount(b)).map((s) => (
               <button key={s.id} type="button" aria-pressed={!hidden.has(s.id)} onClick={() => toggle(s.id)}>
-                <i style={{ background: FEED_COLORS[s.id], height: isCount(s) ? 10 : 3, width: isCount(s) ? 10 : 14 }} />{s.name}{s.coverage ? ` — ${s.coverage}` : ''}
+                <i style={{ background: s.color || FEED_COLORS[s.id], height: isCount(s) ? 10 : 3, width: isCount(s) ? 10 : 14 }} />{s.name}{s.coverage ? ` — ${s.coverage}` : ''}
               </button>
             ))}
-            {all.off.map((f) => <span key={f.id} className="iv-off" title={`필요한 것: ${f.need}`}><i />{f.name} · 연결 전</span>)}
+            {(weekly ? all.off.filter((f) => f.id === 'roneweekly') : all.off).map((f) => <span key={f.id} className="iv-off" title={`필요한 것: ${f.need}`}><i />{f.name} · 연결 전</span>)}
           </div>
-          {all.xs.length > 0 && (
+          {!weekly && all.xs.length > 0 && (
             <label className="iv-base">가격 기준 달{' '}
               <select className="gm-select" value={all.base || ''} onChange={(e) => setBase(e.target.value)}>
                 {all.xs.map((x) => <option key={x} value={x}>{x}</option>)}
