@@ -44,10 +44,10 @@ export function matchedIndex(rows, months, { iterations = 200, tol = 1e-7 } = {}
  * 아파트 거래 → 시세 지수 지표 파일. 해제된 거래와 직거래(가족 간 거래 등 시세와 다른 가격이 섞임)는 뺀다.
  * trades: [{ sgg_cd, umd_nm, jibun, name, area_m2, amount_won, ym, cancelled, dealing }]
  */
-export function aptPriceFeed({ trades, months, names, asOf, coverage = null }) {
+export function aptPriceFeed({ trades, months, names, asOf, coverage = null, groups = {}, weekly = null }) {
   const asc = [...months].sort();
   const rows = trades.filter((t) => !t.cancelled && t.dealing !== '직거래' && t.name && t.area_m2 > 0 && t.amount_won > 0 && names[t.sgg_cd])
-    .map((t) => ({ sido: names[t.sgg_cd][0], ym: t.ym, price: t.amount_won / t.area_m2, unit: `${t.sgg_cd}|${t.umd_nm}|${t.jibun}|${t.name}|${Math.round(t.area_m2)}` }));
+    .map((t) => ({ sgg: t.sgg_cd, sido: names[t.sgg_cd][0], ym: t.ym, wk: t.deal_date ? weekOf(t.deal_date) : null, price: t.amount_won / t.area_m2, unit: `${t.sgg_cd}|${t.umd_nm}|${t.jibun}|${t.name}|${Math.round(t.area_m2)}` }));
   const points = (xs) => { const { index } = matchedIndex(xs, asc); return asc.filter((m) => index[m] != null).map((m) => ({ x: label(m), y: index[m] })); };
   const sidos = [...new Set(Object.values(names).map(([s]) => s))];
   const regions = Object.fromEntries(sidos.map((s) => [s, points(rows.filter((r) => r.sido === s))]).filter(([, p]) => p.length));
@@ -58,6 +58,58 @@ export function aptPriceFeed({ trades, months, names, asOf, coverage = null }) {
     ...(coverage ? { coverage: coverage.all, coverageBy: coverage.by } : {}), asOf, source: '국토교통부 실거래가로 직접 계산(공식 지수 아님)',
     note: `${label(asc[0])} = 100. 같은 단지·같은 면적의 거래끼리 비교해 계산했습니다. 해제된 거래와 직거래는 뺐습니다. 거래가 많은 지역의 움직임이 더 크게 들어갑니다. ${label(last)} 전용 ㎡당 중위가격: 수도권 ${won(rows)}${sidos.map((s) => `, ${s} ${won(rows.filter((r) => r.sido === s))}`).join('')}.`,
     national: points(rows), regions,
+    ...(Object.keys(groups).length ? { groups: mapGroups(groups, (codes) => points(rows.filter((r) => codes.includes(r.sgg)))) } : {}),
+    ...(weekly ? { weekly: weeklyFeed(rows, { ...weekly, groups, sidos }) } : {}),
+  };
+}
+
+/** groups: { 묶음 이름: { 선 이름: [시군구 코드] } } → 같은 모양에 선마다 fn(코드들) */
+const mapGroups = (groups, fn) => Object.fromEntries(Object.entries(groups).map(([g, lines]) => [g, Object.fromEntries(Object.entries(lines).map(([k, codes]) => [k, fn(codes)]))]));
+
+/** 'YYYY-MM-DD' → 그 주 월요일 'YYYY-MM-DD' */
+export function weekOf(date) {
+  const d = new Date(`${date.slice(0, 10)}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
+/** from~to 사이 주(월요일) 목록, 오래된 주부터 */
+export function weeksBetween(from, to) {
+  const out = [];
+  for (let d = new Date(`${weekOf(from)}T00:00:00Z`); d.toISOString().slice(0, 10) <= to; d.setUTCDate(d.getUTCDate() + 7)) out.push(d.toISOString().slice(0, 10));
+  return out;
+}
+
+/**
+ * 주 단위 시세 지수: 계약일이 속한 주끼리 같은 물건 비교(matchedIndex), 그 위에 ma주 이동평균.
+ * rows: [{ unit, wk, price }], weeks: 오래된 주부터. 점: { x: 주 월요일, y: 이동평균 지수(첫 주 = 100), n: 그 주 거래 수, low: n < minN, provisional: 마지막 provisionalWeeks주 }
+ * 이동평균은 창 안에 값이 절반 이상 있을 때만 낸다.
+ */
+export function weeklyIndex(rows, weeks, { ma = 4, minN = 30, provisionalWeeks = 4 } = {}) {
+  const { index } = matchedIndex(rows.filter((r) => r.wk).map((r) => ({ unit: r.unit, ym: r.wk, price: r.price })), weeks);
+  const n = new Map();
+  for (const r of rows) if (r.wk) n.set(r.wk, (n.get(r.wk) || 0) + 1);
+  const pts = [];
+  weeks.forEach((w, i) => {
+    const win = weeks.slice(Math.max(0, i - ma + 1), i + 1).map((x) => index[x]).filter(Number.isFinite);
+    if (!Number.isFinite(index[w]) || win.length < Math.ceil(ma / 2)) return;
+    const k = n.get(w) || 0;
+    pts.push({ x: w, y: r1(win.reduce((a, b) => a + b, 0) / win.length), n: k, low: k < minN, provisional: i >= weeks.length - provisionalWeeks });
+  });
+  return pts;
+}
+
+/** 주 단위 지표 묶음: 수도권·시도·묶음(권역)마다 weeklyIndex */
+function weeklyFeed(rows, { from, to, ma = 4, minN = 30, provisionalWeeks = 4, groups = {}, sidos = [] }) {
+  const weeks = weeksBetween(from, to);
+  const opt = { ma, minN, provisionalWeeks };
+  const line = (xs) => weeklyIndex(xs, weeks, opt);
+  return {
+    weeks, ma, minN, provisionalWeeks,
+    note: `계약일이 속한 주(월요일 시작)끼리 같은 단지·같은 면적을 비교해 계산하고 ${ma}주 이동평균으로 그렸습니다. 한 주 거래가 ${minN}건 미만이면 점선(표본 적음)입니다. 최근 ${provisionalWeeks}주는 신고 기한(계약 후 30일) 안이라 더 늘어날 수 있습니다.`,
+    national: line(rows),
+    regions: Object.fromEntries(sidos.map((s) => [s, line(rows.filter((r) => r.sido === s))]).filter(([, p]) => p.length)),
+    groups: mapGroups(groups, (codes) => line(rows.filter((r) => codes.includes(r.sgg)))),
   };
 }
 

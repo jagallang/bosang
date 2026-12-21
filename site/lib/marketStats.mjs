@@ -207,6 +207,8 @@ export const FEEDS = [
   { id: 'landprice', title: '표준지공시지가', need: '국토교통부 표준지공시지가 변동률 (content/market/pyojunji.json)' },
   { id: 'loan', title: '대출·금리', need: '한국은행 ECOS 인증키 (ecos.bok.or.kr) — 주택담보대출 잔액·금리' },
   { id: 'index', title: '지가변동률·토지 거래량 통계', need: '한국부동산원 R-ONE 인증키 (reb.or.kr)' },
+  // 주 단위 자료: 월 그래프에는 넣지 않고 '주 단위' 화면의 회색 비교선으로만 쓴다(카드 #20)
+  { id: 'roneweekly', title: '공식 주간 아파트 매매가격지수', need: '한국부동산원 R-ONE 인증키(REB_RONE_KEY) — 주간 아파트 매매가격지수', weekly: true },
 ];
 
 /** 지표 한 줄 [{x, y}] → 최근값과 직전 대비 변화 */
@@ -270,7 +272,7 @@ export function confirmedChange(points, provisionalMonths = 0, { yearly = false 
  */
 export function combineFeeds(feeds, scope, { base, provisional = 2 } = {}) {
   const all = feeds || [];
-  const on = all.map((f, i) => ({ f, i })).filter(({ f }) => f.data);
+  const on = all.map((f, i) => ({ f, i })).filter(({ f }) => f.data && !f.weekly);
   const lines = on.map(({ f, i }) => ({ f, i, pts: feedPoints(f.data, scope) })).filter((l) => l.pts.length);
   const xs = [...new Set(lines.flatMap((l) => l.pts.map((q) => q.x)))].sort((a, b) => String(a).localeCompare(String(b)));
   const b = base && xs.includes(base) ? base : xs[0];
@@ -291,4 +293,33 @@ export function combineFeeds(feeds, scope, { base, provisional = 2 } = {}) {
     });
   }
   return { xs, base: b || null, series, noBase, off: all.filter((f) => !f.data).map((f) => ({ id: f.id, name: f.title, need: f.need || '' })) };
+}
+
+/**
+ * 이름 붙은 선 묶음({ 이름: 점들 }) → combineFeeds series 모양(같은 xs에 맞춤, base = 100).
+ * 점의 provisional·n·low는 그대로 둔다. provisional(n달)을 주면 각 선의 마지막 n개 점을 잠정으로 표시한다.
+ */
+export function namedSeries(lines, xs, { base, provisional = 0, idPrefix = 'g', colors = [] } = {}) {
+  return Object.entries(lines || {}).map(([name, pts], k) => {
+    const ok = (pts || []).filter((q) => Number.isFinite(q.y));
+    const b = ok.find((q) => q.x === base);
+    if (!b || !b.y) return null;
+    const tail = new Set(provisional ? ok.slice(-provisional).map((q) => q.x) : []);
+    const byX = new Map(ok.map((q) => [q.x, q]));
+    return {
+      id: `${idPrefix}${k}`, name, short: name, color: colors[k], unit: '', provisional: provisional > 0 || ok.some((q) => q.provisional),
+      points: xs.map((x) => {
+        const q = byX.get(x);
+        return q ? { x, y: Math.round((q.y / b.y) * 1000) / 10, raw: q.y, n: q.n, low: !!q.low, provisional: !!q.provisional || tail.has(x) } : { x, y: null, raw: null };
+      }),
+    };
+  }).filter(Boolean);
+}
+
+/** 주 단위 아파트 시세 선 고르기: '서울 권역' = 권역 선, 시·도 = 그 지역, 그 밖 = 수도권 */
+export function weeklyLines(weekly, scope) {
+  if (!weekly) return {};
+  if (weekly.groups?.[scope]) return weekly.groups[scope];
+  if (weekly.regions?.[scope]) return { [`아파트 시세 (${scope})`]: weekly.regions[scope] };
+  return { '아파트 시세 (수도권)': weekly.national || [] };
 }

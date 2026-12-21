@@ -122,7 +122,7 @@ export function callsOn(db, day) {
 export function aptTradesFor(db, codes, months) {
   if (!codes.length || !months.length) return [];
   const q = (xs) => xs.map(() => '?').join(',');
-  return db.prepare(`SELECT sgg_cd, umd_nm, jibun, json_extract(extra, '$.aptNm') AS name, area_m2, amount_won, ym, cancelled, dealing FROM rtms_trade
+  return db.prepare(`SELECT sgg_cd, umd_nm, jibun, json_extract(extra, '$.aptNm') AS name, area_m2, amount_won, ym, deal_date, cancelled, dealing FROM rtms_trade
     WHERE kind = 'apt' AND sgg_cd IN (${q(codes)}) AND ym IN (${q(months)})`).all(...codes, ...months);
 }
 

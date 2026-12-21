@@ -89,4 +89,12 @@
 ## 시세 지표 (카드 #19, LK 2026-12-17)
 
 - **아파트 시세 지수** `aptprice.json`: 아파트를 집계할 때 DB 거래로 같이 만든다(추가 호출 없음). 같은 단지·같은 면적끼리 비교한 지수(첫 달 = 100, `site/lib/priceIndex.mjs` `matchedIndex`). 단순 중위가격은 그달에 팔린 단지 구성에 따라 크게 흔들려서 쓰지 않는다. 해제·직거래는 뺀다. 공식 지수가 아니라 자체 계산이다.
-- **표준지공시지가**: `content/market/pyojunji.json`에 시·도별 변동률과 출처를 적으면 빌드가 지수로 바꾼다. 매년 1월 말 공시 뒤 한 줄을 더한다. 확인 안 된 값은 null(선을 잇지 않음). 2026년 인천은 확인 필요.
+- **표준지공시지가**: `content/market/pyojunji.json`에 시·도별 변동률과 출처를 적으면 빌드가 지수로 바꾼다. 매년 1월 말 공시 뒤 한 줄을 더한다. 확인 안 된 값은 null(선을 잇지 않음). 2026년 인천 1.33은 국토부 발표를 옮긴 기사 기준(원표 미대조).
+
+## 주 단위·권역·공식 지수 (카드 #20, LK 2026-12-21)
+
+- **이번 달도 받기**: `market.rtms.currentMonthKinds`(지금 `apt`)는 36개월 + 최근 2달에 더해 이번 달도 매번 받는다(시군구당 1번, 오늘 이미 받은 곳은 건너뜀). 월 집계·거래량에는 넣지 않고 주 단위 지수에만 쓴다.
+- **매일 다시 받기**: 맥북 launchd `kr.bosang.rtms-apt`가 매일 09:30에 `collect.mjs rtms --kind apt`를 돌린다(약 250번 호출). 기록 `~/Library/Logs/bosang/rtms-apt.log`. 끄기: `launchctl bootout gui/$(id -u)/kr.bosang.rtms-apt` 뒤 `~/Library/LaunchAgents/kr.bosang.rtms-apt.plist` 삭제.
+- **권역 선**: `market.rtms.priceGroups`. 서울 권역 = 강남4구(강남·서초·송파·강동), 한강벨트(마포·용산·성동·광진·동작·영등포·양천), 그 밖의 서울(`{ "rest": "서울" }` = 나머지 구). `aptprice.json`의 `groups`에 월 선, `weekly.groups`에 주 선. 화면 지역 버튼 "서울 권역".
+- **주 단위 지수**: 계약일(`deal_date`)이 속한 주(월요일 시작)끼리 같은 단지·같은 면적 비교(`matchedIndex` 그대로), 그 위에 4주 이동평균(`priceIndex.mjs` `weeklyIndex`). 창 안에 값이 절반 이상일 때만 점을 낸다. 한 주 거래 30건 미만은 점선·툴팁 "표본 적음", 최근 4주는 잠정(점선). 설정 `market.rtms.weekly`(weeks 104, ma 4, minN 30, provisionalWeeks 4). 화면 "월 / 주" 단위 버튼(기본 월). 주 단위는 거래량 막대 없이 선만.
+- **공식 비교선(R-ONE)**: `npm run collect:rone` → `tools/market/data/roneweekly.json`. 키 `REB_RONE_KEY`(.env.local). 통계표 `T244183132827305`(주간 매매가격지수, 아파트), 지역 CLS_ID는 `market.rone`에. 지역마다 한 번 부르면 2012년부터 약 760행이 온다. 키가 안 먹으면 sample 모드(5건)로 오므로 수집기가 멈춘다. API가 CORS를 지원하지 않아 수집기에서만 부른다. 화면에서는 주 단위 그래프의 회색 선이고, 서울 권역에서는 강남4구와 같은 범위인 '서울 동남권'을 보여 준다.

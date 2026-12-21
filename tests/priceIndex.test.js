@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { matchedIndex, aptPriceFeed, officialPriceFeed } from '../site/lib/priceIndex.mjs';
+import * as mod from '../site/lib/priceIndex.mjs';
+const { matchedIndex, aptPriceFeed, officialPriceFeed } = mod;
 import { feedPoints, feedCoverage, confirmedChange, combineFeeds } from '../site/lib/marketStats.mjs';
 
 test('matchedIndex: 비싼 단지가 많이 팔려도 값이 그대로면 100, 같은 물건이 오르면 그만큼', () => {
@@ -48,4 +49,52 @@ test('표준지공시지가 원본: 해마다 출처가 있고 숫자이거나 n
     assert.ok(y.urls.length);
     for (const v of Object.values(y.rates)) assert.ok(v === null || (Number.isFinite(v) && Math.abs(v) < 20));
   }
+});
+
+test('weekOf·weeksBetween: 월요일 시작 주', () => {
+  const { weekOf, weeksBetween } = mod;
+  assert.equal(weekOf('2026-12-21'), '2026-12-21'); // 월요일
+  assert.equal(weekOf('2026-12-27'), '2026-12-21'); // 일요일
+  assert.deepEqual(weeksBetween('2026-12-02', '2026-12-21'), ['2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21']);
+});
+
+test('weeklyIndex: 이동평균, 표본 적음, 잠정 구간', () => {
+  const weeks = ['2026-11-02', '2026-11-09', '2026-11-16', '2026-11-23', '2026-11-30', '2026-12-07'];
+  const price = [100, 100, 104, 108, 112, 116];
+  const rows = weeks.flatMap((wk, i) => Array.from({ length: i === 2 ? 3 : 40 }, (_, k) => ({ unit: `u${k % 3}`, wk, price: price[i] })));
+  const p = mod.weeklyIndex(rows, weeks, { ma: 4, minN: 30, provisionalWeeks: 2 });
+  assert.equal(p[0].x, '2026-11-09'); // 창 4주 중 절반(2주) 이상 있어야 값
+  assert.deepEqual(p.map((q) => q.y), [100, 101.3, 103, 106, 110]); // (100+100)/2, (100+100+104)/3, …
+  assert.deepEqual(p.map((q) => q.low), [false, true, false, false, false]); // 11-16 주는 3건
+  assert.deepEqual(p.map((q) => q.provisional), [false, false, false, true, true]);
+  assert.equal(p[1].n, 3);
+});
+
+test('aptPriceFeed: 권역 묶음 선과 주 단위 선', () => {
+  const names = { 11680: ['서울', '강남구'], 11110: ['서울', '종로구'] };
+  const t = (sgg_cd, ym, deal_date, amount_won) => ({ sgg_cd, umd_nm: '가동', jibun: '1', name: '단지', area_m2: 10, amount_won, ym, deal_date, cancelled: 0, dealing: '중개거래' });
+  const f = aptPriceFeed({ names, asOf: 'd', months: ['202602', '202601'],
+    groups: { '서울 권역': { 강남4구: ['11680'], '그 밖의 서울': ['11110'] } },
+    weekly: { from: '2026-01-05', to: '2026-02-09', ma: 1, minN: 1, provisionalWeeks: 1 },
+    trades: [t('11680', '202601', '2026-01-05', 1000), t('11680', '202602', '2026-02-09', 900), t('11110', '202601', '2026-01-06', 500), t('11110', '202602', '2026-02-10', 600)] });
+  assert.deepEqual(f.groups['서울 권역'].강남4구.map((p) => p.y), [100, 90]);
+  assert.deepEqual(f.groups['서울 권역']['그 밖의 서울'].map((p) => p.y), [100, 120]);
+  assert.deepEqual(f.weekly.groups['서울 권역'].강남4구.map((p) => [p.x, p.y]), [['2026-01-05', 100], ['2026-02-09', 90]]);
+  assert.equal(f.weekly.groups['서울 권역'].강남4구.at(-1).provisional, true);
+  assert.ok(f.weekly.national.length && f.weekly.regions.서울.length);
+});
+
+test('namedSeries·weeklyLines: 기준 = 100으로 맞추고 표본·잠정 표시를 지킨다', async () => {
+  const { namedSeries, weeklyLines } = await import('../site/lib/marketStats.mjs');
+  const lines = { 강남4구: [{ x: 'a', y: 200 }, { x: 'b', y: 220, n: 5, low: true }], 기타: [{ x: 'b', y: 50 }] };
+  const s = namedSeries(lines, ['a', 'b'], { base: 'a', provisional: 1, colors: ['#111'] });
+  assert.equal(s.length, 1); // 기준 점이 없는 선은 뺀다
+  assert.deepEqual(s[0].points.map((p) => p.y), [100, 110]);
+  assert.equal(s[0].points[1].low, true);
+  assert.equal(s[0].points[1].provisional, true);
+  assert.equal(s[0].color, '#111');
+  const w = { national: [1], regions: { 서울: [2] }, groups: { '서울 권역': { 강남4구: [3] } } };
+  assert.deepEqual(Object.values(weeklyLines(w, '서울 권역')), [[3]]);
+  assert.deepEqual(Object.values(weeklyLines(w, '서울')), [[2]]);
+  assert.deepEqual(Object.values(weeklyLines(w, '전국')), [[1]]);
 });

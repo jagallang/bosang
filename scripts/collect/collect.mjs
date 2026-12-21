@@ -23,6 +23,7 @@ import { fscItemToAuction, keepRaw, SOURCE as FSC_SOURCE, DEFAULT_FILTER as FSC_
 import { infoDir } from './lib/paths.mjs';
 import { loadEnvLocal } from './lib/env.mjs';
 import { fetchEumRecent } from './sources/eumGosiWeb.mjs';
+import { fetchRoneSeries, roneWeeklyFeed } from './sources/rone.mjs';
 import { collectEumGosi } from './sources/eumGosi.mjs';
 import { fetchBoard } from './sources/board.mjs';
 import { annotateItems } from './sources/vworld.mjs';
@@ -185,6 +186,7 @@ async function rtms() {
   const today = daysAgo(0);
   const lastMonth = monthsBack(today.slice(0, 7).replace('-', ''), 2)[1];
   const months = monthsBack(lastMonth, r.months);
+  const thisMonth = today.slice(0, 7).replace('-', '');
   const only = flagVal('--kind');
   const outDir = join(ROOT, 'tools', 'market', 'data');
   mkdirSync(outDir, { recursive: true });
@@ -204,9 +206,14 @@ async function rtms() {
     if (flag('--plan')) return;
     let stopAll = false;
     for (const kind of kinds) {
-      let calls = 0, added = 0, fails = 0, streak = 0, budget = flag('--export') || stopAll ? 0 : plan.kinds[kind].today, stopped = '';
+      // 이번 달도 받는 종류(currentMonthKinds): 시군구마다 한 번 더. 오늘 이미 받은 시군구는 건너뛴다
+      const cur = (r.currentMonthKinds || []).includes(kind) ? thisMonth : null;
+      const curTodo = (code) => (cur && !fresh[kind][code]?.has(cur) ? [cur] : []);
+      const extra = cur ? codes.filter((c) => curTodo(c).length).length : 0;
+      let calls = 0, added = 0, fails = 0, streak = 0, budget = flag('--export') || stopAll ? 0 : plan.kinds[kind].today + Math.min(extra, Math.max(0, (r.dailyLimits?.[kind] ?? r.dailyLimit) - plan.kinds[kind].today - (used[kind] || 0))), stopped = '';
+      if (cur && extra) console.log(`  ${kind}: 이번 달(${cur})도 받음 — 시군구 ${extra}곳`);
       fetch: for (const code of codes) {
-        for (const ym of monthsToFetch(months, fetched[kind][code], r.refreshMonths, fresh[kind][code])) {
+        for (const ym of [...monthsToFetch(months, fetched[kind][code], r.refreshMonths, fresh[kind][code]), ...curTodo(code)]) {
           if (calls >= budget) break fetch;
           try {
             const got = await fetchAllPages({ endpoint: RTMS[kind].endpoint, params: { LAWD_CD: code, DEAL_YMD: ym }, serviceKey: process.env.DATA_GO_KR_KEY, rows: r.rows, maxPages: 50, delayMs: r.delayMs, fetchImpl: (u) => fetch(u, { signal: AbortSignal.timeout(30000) }),
@@ -245,7 +252,9 @@ async function rtms() {
       // 다 받은 곳이 하나도 없으면 파일을 만들지 않는다(화면에는 '연결 전')
       if (done.length) writeFileSync(join(outDir, `${kind}.json`), JSON.stringify(feed));
       if (kind === 'apt' && done.length) {
-        const price = aptPriceFeed({ trades: aptTradesFor(db, done, months), months, names: CAPITAL_LAWD, asOf: today, coverage: coverageText(done, CAPITAL_LAWD) });
+        const groups = priceGroups(r.priceGroups, done, CAPITAL_LAWD);
+        const wk = r.weekly ? { ...r.weekly, to: today, from: daysAgo(7 * (r.weekly.weeks || 104)) } : null;
+        const price = aptPriceFeed({ trades: aptTradesFor(db, done, [...months, thisMonth]), months, names: CAPITAL_LAWD, asOf: today, coverage: coverageText(done, CAPITAL_LAWD), groups, weekly: wk });
         writeFileSync(join(outDir, 'aptprice.json'), JSON.stringify(price));
         console.log(`✓ 아파트 시세 지수: 수도권 ${price.national.at(-1)?.x} ${price.national.at(-1)?.y} (${price.national[0]?.x} = 100)`);
       }
@@ -255,6 +264,39 @@ async function rtms() {
     }
     console.log(`DB 거래 행: ${JSON.stringify(countTrades(db))}`);
   } finally { db.close(); }
+}
+
+/**
+ * 한국부동산원 R-ONE 공식 지수(카드 #20). 지금은 주간 아파트 매매가격지수만: 지역마다 한 번(전 기간 약 760행) 받아 최근 weeks주를 지표 파일로.
+ * 키 REB_RONE_KEY. 화면에서는 '주 단위' 그래프의 회색 비교선.
+ */
+async function rone() {
+  const key = process.env.REB_RONE_KEY;
+  if (!key) throw new Error('REB_RONE_KEY 환경변수(한국부동산원 R-ONE 인증키)가 없습니다 (.env.local)');
+  const r = { delayMs: 500, ...(cfg.market?.rone || {}) };
+  const w = r.weeklyApt;
+  const outDir = join(ROOT, 'tools', 'market', 'data');
+  mkdirSync(outDir, { recursive: true });
+  const rows = [];
+  for (const [name, clsId] of Object.entries(w.regions)) {
+    const got = await fetchRoneSeries({ key, statblId: w.statblId, cycle: 'WK', clsId, delayMs: r.delayMs });
+    console.log(`  ${name}(${clsId}): ${got.length}행, 마지막 ${got.at(-1)?.WRTTIME_DESC ?? '-'}`);
+    rows.push(...got);
+    await new Promise((res) => setTimeout(res, r.delayMs));
+  }
+  const feed = roneWeeklyFeed(rows, { regions: w.regions, from: daysAgo(7 * (w.weeks || 104) + 7), asOf: daysAgo(0), title: w.title });
+  writeFileSync(join(outDir, 'roneweekly.json'), JSON.stringify(feed));
+  console.log(`✓ ${w.title}: ${feed.scope} ${feed.national.at(-1)?.x} ${feed.national.at(-1)?.y} → tools/market/data/roneweekly.json`);
+}
+
+/** 설정의 권역 묶음 → { 묶음: { 선: [다 받은 시군구 코드] } }. { rest: '서울' } = 그 시·도에서 다른 선에 없는 나머지 */
+function priceGroups(cfgGroups = {}, done, names) {
+  const ok = new Set(done);
+  return Object.fromEntries(Object.entries(cfgGroups).filter(([k]) => !k.startsWith('_')).map(([g, lines]) => {
+    const listed = new Set(Object.values(lines).filter(Array.isArray).flat());
+    const out = Object.fromEntries(Object.entries(lines).map(([k, v]) => [k, (Array.isArray(v) ? v : Object.keys(names).filter((c) => names[c][0] === v.rest && !listed.has(c))).filter((c) => ok.has(c))]));
+    return [g, out];
+  }));
 }
 
 async function zoningFor(items) {
@@ -321,6 +363,7 @@ try {
   else if (cmd === 'zoning') await zoning();
   else if (cmd === 'auction') await auction();
   else if (cmd === 'rtms') await rtms();
+  else if (cmd === 'rone') await rone();
   else if (cmd === 'eum-gosi') await eumGosi();
   else throw new Error(`모르는 명령: ${cmd} (info | auction | rtms | zoning | geo | eum-gosi)`);
 } catch (e) { console.error(`✗ ${e.message}`); process.exit(1); }

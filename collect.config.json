@@ -152,6 +152,16 @@
   },
   "market": {
     "provisionalMonths": 2,
+    "rone": {
+      "_comment": "한국부동산원 R-ONE Open API(collect.mjs rone, 키 REB_RONE_KEY). 통계표 ID는 R-ONE 통계표 목록 API(SttsApiTbl.do)로 확인(2026-12-21). 지역 CLS_ID: 수도권 50002, 서울 50008, 경기 50016, 인천 50124, 서울 동남권(강남·서초·송파·강동) 50015",
+      "delayMs": 500,
+      "weeklyApt": {
+        "title": "공식 주간 아파트 매매가격지수",
+        "statblId": "T244183132827305",
+        "weeks": 104,
+        "regions": { "수도권": 50002, "서울": 50008, "경기": 50016, "인천": 50124, "서울 동남권": 50015 }
+      }
+    },
     "rtms": {
       "_comment": "국토부 실거래가(collect.mjs rtms). 범위 = 수도권 + items.json 물건 PNU 앞 5자리 + extraRegions(법정동코드 앞 5자리). 받은 달은 건너뛰고 최근 refreshMonths개월은 다시 받는다",
       "months": 36,
@@ -164,6 +174,17 @@
       "dailyLimit": 10000,
       "dailyLimits": { "land": 1000 },
       "limitScope": "perApi",
+      "currentMonthKinds": ["apt"],
+      "_currentMonthNote": "이 종류는 이번 달도 매번 받는다(주 단위 지수용, 카드 #20). 월 집계에는 넣지 않는다",
+      "priceGroups": {
+        "서울 권역": {
+          "강남4구": ["11680", "11650", "11710", "11740"],
+          "한강벨트": ["11440", "11170", "11200", "11215", "11590", "11560", "11470"],
+          "그 밖의 서울": { "rest": "서울" }
+        }
+      },
+      "_priceGroupsNote": "아파트 시세 지수 권역 선(카드 #20). 강남4구 = 강남·서초·송파·강동, 한강벨트 = 마포·용산·성동·광진·동작·영등포·양천. rest = 그 시·도의 나머지 시군구",
+      "weekly": { "weeks": 104, "ma": 4, "minN": 30, "provisionalWeeks": 4 },
       "_limitNote": "공공데이터포털 하루 호출 한도(API마다 따로). 토지 1000은 실측(2026-12-16, 1000번 성공 뒤 1001번째에 오류 22). 나머지 4종은 하루 약 3000번까지 막히지 않음을 확인했고 실제 한도는 모른다(10000은 시험값). dailyLimits = 한도가 다른 종류만. total = 모든 종류가 나눠 씀, perApi = 종류마다 따로"
     },
     "_comment": "시장 대시보드(/market/) 투자 후보 점수. 비워 둔 칸은 site/lib/marketStats.mjs의 DEFAULT_WEIGHTS. 보상 연계 가점은 LK 결정(2026-12-13)",

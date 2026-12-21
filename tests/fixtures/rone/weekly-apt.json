@@ -1,0 +1,123 @@
+{
+  "SttsApiTblData": [
+    {
+      "head": [
+        {
+          "list_total_count": 6
+        },
+        {
+          "RESULT": {
+            "CODE": "INFO-000",
+            "MESSAGE": "정상 처리되었습니다."
+          }
+        }
+      ]
+    },
+    {
+      "row": [
+        {
+          "STATBL_ID": "T244183132827305",
+          "DTACYCLE_CD": "WK",
+          "WRTTIME_IDTFR_ID": "202650",
+          "GRP_ID": null,
+          "GRP_NM": null,
+          "CLS_ID": 50002,
+          "CLS_NM": "수도권",
+          "ITM_ID": 10001,
+          "ITM_NM": "지수",
+          "DTA_VAL": 103.328456687012,
+          "UI_NM": "지수",
+          "GRP_FULLNM": null,
+          "CLS_FULLNM": "수도권",
+          "ITM_FULLNM": "지수",
+          "WRTTIME_DESC": "2026-12-07"
+        },
+        {
+          "STATBL_ID": "T244183132827305",
+          "DTACYCLE_CD": "WK",
+          "WRTTIME_IDTFR_ID": "202650",
+          "GRP_ID": null,
+          "GRP_NM": null,
+          "CLS_ID": 50015,
+          "CLS_NM": "동남권",
+          "ITM_ID": 10001,
+          "ITM_NM": "지수",
+          "DTA_VAL": 97.3585093991055,
+          "UI_NM": "지수",
+          "GRP_FULLNM": null,
+          "CLS_FULLNM": "서울>강남지역>동남권",
+          "ITM_FULLNM": "지수",
+          "WRTTIME_DESC": "2026-12-07"
+        },
+        {
+          "STATBL_ID": "T244183132827305",
+          "DTACYCLE_CD": "WK",
+          "WRTTIME_IDTFR_ID": "202650",
+          "GRP_ID": null,
+          "GRP_NM": null,
+          "CLS_ID": 50008,
+          "CLS_NM": "서울",
+          "ITM_ID": 10001,
+          "ITM_NM": "지수",
+          "DTA_VAL": 103.262348026463,
+          "UI_NM": "지수",
+          "GRP_FULLNM": null,
+          "CLS_FULLNM": "서울",
+          "ITM_FULLNM": "지수",
+          "WRTTIME_DESC": "2026-12-07"
+        },
+        {
+          "STATBL_ID": "T244183132827305",
+          "DTACYCLE_CD": "WK",
+          "WRTTIME_IDTFR_ID": "202651",
+          "GRP_ID": null,
+          "GRP_NM": null,
+          "CLS_ID": 50002,
+          "CLS_NM": "수도권",
+          "ITM_ID": 10001,
+          "ITM_NM": "지수",
+          "DTA_VAL": 103.340684151265,
+          "UI_NM": "지수",
+          "GRP_FULLNM": null,
+          "CLS_FULLNM": "수도권",
+          "ITM_FULLNM": "지수",
+          "WRTTIME_DESC": "2026-12-14"
+        },
+        {
+          "STATBL_ID": "T244183132827305",
+          "DTACYCLE_CD": "WK",
+          "WRTTIME_IDTFR_ID": "202651",
+          "GRP_ID": null,
+          "GRP_NM": null,
+          "CLS_ID": 50015,
+          "CLS_NM": "동남권",
+          "ITM_ID": 10001,
+          "ITM_NM": "지수",
+          "DTA_VAL": 96.9292743789801,
+          "UI_NM": "지수",
+          "GRP_FULLNM": null,
+          "CLS_FULLNM": "서울>강남지역>동남권",
+          "ITM_FULLNM": "지수",
+          "WRTTIME_DESC": "2026-12-14"
+        },
+        {
+          "STATBL_ID": "T244183132827305",
+          "DTACYCLE_CD": "WK",
+          "WRTTIME_IDTFR_ID": "202651",
+          "GRP_ID": null,
+          "GRP_NM": null,
+          "CLS_ID": 50008,
+          "CLS_NM": "서울",
+          "ITM_ID": 10001,
+          "ITM_NM": "지수",
+          "DTA_VAL": 103.161894753598,
+          "UI_NM": "지수",
+          "GRP_FULLNM": null,
+          "CLS_FULLNM": "서울",
+          "ITM_FULLNM": "지수",
+          "WRTTIME_DESC": "2026-12-14"
+        }
+      ]
+    }
+  ]
+}

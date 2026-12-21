@@ -25,6 +25,7 @@
     "collect:geo": "node scripts/collect/collect.mjs geo",
     "collect:eum-gosi": "node scripts/collect/collect.mjs eum-gosi",
     "collect:rtms": "node scripts/collect/collect.mjs rtms",
+    "collect:rone": "node scripts/collect/collect.mjs rone",
     "vworld:probe": "node scripts/vworld/probe.mjs"
   },
   "engines": {
