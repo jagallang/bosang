@@ -63,3 +63,23 @@ export function roneWeeklyFeed(rows, { regions, from = '', asOf, title, source =
     regions: Object.fromEntries(rest.map(([k, id]) => [k, line(id)]).filter(([, p]) => p.length)),
   };
 }
+
+/**
+ * 월간 지수 행(예: 지역별 지가지수) → 지표 파일. regions 첫 이름이 national. 점 x = 'YYYY-MM'(WRTTIME_IDTFR_ID 'YYYYMM'에서).
+ * from: 이 달('YYYY-MM') 이후만.
+ */
+export function roneMonthlyFeed(rows, { regions, from = '', asOf, title, source = '한국부동산원 지가동향' }) {
+  const ym = (id) => `${String(id).slice(0, 4)}-${String(id).slice(4, 6)}`;
+  const line = (id) => rows.filter((r) => r.CLS_ID === id && Number.isFinite(r.DTA_VAL) && ym(r.WRTTIME_IDTFR_ID) >= from)
+    .sort((a, b) => String(a.WRTTIME_IDTFR_ID).localeCompare(String(b.WRTTIME_IDTFR_ID)))
+    .map((r) => ({ x: ym(r.WRTTIME_IDTFR_ID), y: Math.round(r.DTA_VAL * 1000) / 1000 }));
+  const [first, ...rest] = Object.entries(regions);
+  const nat = line(first[1]);
+  return {
+    title, unit: '', scope: first[0], additive: false, asOf, source,
+    coverage: `${first[0]} 평균`, coverageBy: Object.fromEntries(Object.keys(regions).map((k) => [k, `${k} 평균`])),
+    note: `${source} ${title}(공식). 매달 발표되며 마지막 달은 ${nat.at(-1)?.x || '없음'}입니다. 실거래가 아니라 표본 필지의 감정 가격으로 만든 지수입니다.`,
+    national: nat,
+    regions: Object.fromEntries(rest.map(([k, id]) => [k, line(id)]).filter(([, p]) => p.length)),
+  };
+}

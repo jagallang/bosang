@@ -206,7 +206,7 @@ export const FEEDS = [
   { id: 'aptprice', title: '아파트 시세 지수', need: '공공데이터포털 — 국토교통부 아파트 매매 실거래가 (npm run collect:rtms)' },
   { id: 'landprice', title: '표준지공시지가', need: '국토교통부 표준지공시지가 변동률 (content/market/pyojunji.json)' },
   { id: 'loan', title: '대출·금리', need: '한국은행 ECOS 인증키 (ecos.bok.or.kr) — 주택담보대출 잔액·금리' },
-  { id: 'index', title: '지가변동률·토지 거래량 통계', need: '한국부동산원 R-ONE 인증키 (reb.or.kr)' },
+  { id: 'index', title: '지가지수 (한국부동산원)', need: '한국부동산원 R-ONE 인증키(REB_RONE_KEY) — npm run collect:rone' },
   // 주 단위 자료: 월 그래프에는 넣지 않고 '주 단위' 화면의 회색 비교선으로만 쓴다(카드 #20)
   { id: 'roneweekly', title: '공식 주간 아파트 매매가격지수', need: '한국부동산원 R-ONE 인증키(REB_RONE_KEY) — 주간 아파트 매매가격지수', weekly: true },
 ];
@@ -275,7 +275,9 @@ export function combineFeeds(feeds, scope, { base, provisional = 2 } = {}) {
   const on = all.map((f, i) => ({ f, i })).filter(({ f }) => f.data && !f.weekly);
   const lines = on.map(({ f, i }) => ({ f, i, pts: feedPoints(f.data, scope) })).filter((l) => l.pts.length);
   const xs = [...new Set(lines.flatMap((l) => l.pts.map((q) => q.x)))].sort((a, b) => String(a).localeCompare(String(b)));
-  const b = base && xs.includes(base) ? base : xs[0];
+  // 기준 달을 고르지 않았으면 모든 선에 값이 있는 첫 달(자료마다 시작 달이 달라도 선이 빠지지 않게)
+  const has = (l, x) => l.pts.some((q) => q.x === x && Number.isFinite(q.y));
+  const b = base && xs.includes(base) ? base : xs.find((x) => lines.every((l) => has(l, x))) || xs[0];
   const series = [], noBase = [];
   for (const { f, i, pts } of lines) {
     const idx = indexSeries(pts, b);

@@ -35,3 +35,13 @@ test('roneWeeklyFeed: 지역별 주 선 (첫 지역 = national)', () => {
   assert.ok(f.regions['서울 동남권'][1].y < f.regions['서울 동남권'][0].y); // 실제 자료: 동남권 하락
   assert.equal(roneWeeklyFeed([], { regions: { 수도권: 1 }, asOf: 'd', title: 't' }).national.length, 0);
 });
+
+test('roneMonthlyFeed: 월 지가지수, x = YYYY-MM, from 이후만', async () => {
+  const { roneMonthlyFeed } = await import('../scripts/collect/sources/rone.mjs');
+  const rows = parseRone(fx('monthly-land-index')).rows;
+  const f = roneMonthlyFeed(rows, { regions: { 수도권: 500002, 서울: 500007 }, asOf: 'd', title: '지가지수' });
+  assert.deepEqual(f.national.map((p) => p.x), ['2026-09', '2026-10']);
+  assert.equal(f.regions.서울.length, 2);
+  assert.equal(f.additive, false);
+  assert.equal(roneMonthlyFeed(rows, { regions: { 수도권: 500002 }, from: '2026-10', asOf: 'd', title: 't' }).national.length, 1);
+});

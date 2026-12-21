@@ -98,3 +98,11 @@ test('namedSeries·weeklyLines: 기준 = 100으로 맞추고 표본·잠정 표�
   assert.deepEqual(Object.values(weeklyLines(w, '서울')), [[2]]);
   assert.deepEqual(Object.values(weeklyLines(w, '전국')), [[1]]);
 });
+
+test('combineFeeds: 기준 달을 안 고르면 모든 선에 값이 있는 첫 달', () => {
+  const a = { id: 'a', title: 'a', data: { unit: '', additive: false, scope: '수도권', national: [{ x: '2023-11', y: 1 }, { x: '2023-12', y: 2 }] } };
+  const b = { id: 'b', title: 'b', data: { unit: '', additive: false, scope: '수도권', national: [{ x: '2023-12', y: 5 }] } };
+  const r = combineFeeds([a, b], '수도권');
+  assert.equal(r.base, '2023-12');
+  assert.equal(r.series.length, 2);
+});

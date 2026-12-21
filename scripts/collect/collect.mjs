@@ -23,7 +23,7 @@ import { fscItemToAuction, keepRaw, SOURCE as FSC_SOURCE, DEFAULT_FILTER as FSC_
 import { infoDir } from './lib/paths.mjs';
 import { loadEnvLocal } from './lib/env.mjs';
 import { fetchEumRecent } from './sources/eumGosiWeb.mjs';
-import { fetchRoneSeries, roneWeeklyFeed } from './sources/rone.mjs';
+import { fetchRoneSeries, roneWeeklyFeed, roneMonthlyFeed } from './sources/rone.mjs';
 import { collectEumGosi } from './sources/eumGosi.mjs';
 import { fetchBoard } from './sources/board.mjs';
 import { annotateItems } from './sources/vworld.mjs';
@@ -287,6 +287,24 @@ async function rone() {
   const feed = roneWeeklyFeed(rows, { regions: w.regions, from: daysAgo(7 * (w.weeks || 104) + 7), asOf: daysAgo(0), title: w.title });
   writeFileSync(join(outDir, 'roneweekly.json'), JSON.stringify(feed));
   console.log(`✓ ${w.title}: ${feed.scope} ${feed.national.at(-1)?.x} ${feed.national.at(-1)?.y} → tools/market/data/roneweekly.json`);
+  // 지역별 지가지수(월): 시장 지표 'index' 칸
+  const m = r.landIndex;
+  if (m) {
+    const mrows = [];
+    for (const [name, clsId] of Object.entries(m.regions)) {
+      const got = await fetchRoneSeries({ key, statblId: m.statblId, cycle: 'MM', clsId, delayMs: r.delayMs });
+      console.log(`  ${name}(${clsId}): ${got.length}행, 마지막 ${got.at(-1)?.WRTTIME_IDTFR_ID ?? '-'}`);
+      mrows.push(...got);
+      await new Promise((res) => setTimeout(res, r.delayMs));
+    }
+    // 실거래 지표와 같은 첫 달(이번 달에서 months개월 전)부터: 첫 달이 다르면 화면의 '기준 달 = 100'이 어긋난다
+    const [ty, tm] = daysAgo(0).split('-').map(Number);
+    const back = ty * 12 + (tm - 1) - (m.months || 36);
+    const from = `${Math.floor(back / 12)}-${String((back % 12) + 1).padStart(2, '0')}`;
+    const lf = roneMonthlyFeed(mrows, { regions: m.regions, from, asOf: daysAgo(0), title: m.title });
+    writeFileSync(join(outDir, 'index.json'), JSON.stringify(lf));
+    console.log(`✓ ${m.title}: ${lf.scope} ${lf.national.at(-1)?.x} ${lf.national.at(-1)?.y} → tools/market/data/index.json`);
+  }
 }
 
 /** 설정의 권역 묶음 → { 묶음: { 선: [다 받은 시군구 코드] } }. { rest: '서울' } = 그 시·도에서 다른 선에 없는 나머지 */

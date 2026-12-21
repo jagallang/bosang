@@ -14,7 +14,7 @@ export const GROUP_COLORS = ['#b23a3a', '#5b6fd6', '#7a8a2e'];
 /** 공식 지수 비교선은 회색 */
 export const COMPARE_COLOR = '#8a8f99';
 const STACK = ['apt', 'land', 'offi', 'nrg', 'house'];
-const SHORT = { aptprice: '아파트 시세', landprice: '공시지가', loan: '대출·금리', index: '지가변동률', apt: '아파트', land: '토지', offi: '오피스텔', nrg: '상업업무용', house: '단독·다가구' };
+const SHORT = { aptprice: '아파트 시세', landprice: '공시지가', loan: '대출·금리', index: '지가지수', apt: '아파트', land: '토지', offi: '오피스텔', nrg: '상업업무용', house: '단독·다가구' };
 
 const num = (v) => Math.round(v).toLocaleString('ko-KR');
 const axisNum = (v) => (v >= 10000 ? `${Number((v / 10000).toFixed(1))}만` : num(v));
