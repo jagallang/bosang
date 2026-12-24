@@ -1,0 +1,65 @@
+{
+  "id": "p-bdmrge",
+  "notices": [
+    {
+      "date": "2025-11-27",
+      "stage": "plan",
+      "title": "광명하안2 공공주택지구 대토보상계획 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728306&seq=1"
+    },
+    {
+      "date": "2026-08-27",
+      "stage": "plan",
+      "title": "광명하안2 공공주택지구 대토보상계획 추가(2차) 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733661&seq=1"
+    },
+    {
+      "date": "2026-11-05",
+      "stage": "plan",
+      "title": "광명하안2 공공주택지구 대토보상계획 추가(3차) 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734900&seq=1"
+    }
+  ],
+  "name": "광명하안2 공공주택지구",
+  "type": "공공주택",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "광명시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "광명시흥사업본부 보상1팀",
+      "tel": "02-2026-9482",
+      "source": {
+        "date": "2026-11-05",
+        "title": "광명하안2 공공주택지구 대토보상계획 추가(3차) 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734900&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "date": "2022-06-17",
+    "notice": "국토교통부 고시 제2022-312호",
+    "url": "https://www.gm.go.kr/pt/user/bbs/BD_selectBbsList.do?q_bbsCode=2562",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "hearing": "2020-11-13",
+    "note": "2020-11-13 사업인정 의제를 위한 주민 등 의견청취(광명시 추진경과)",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "광명하안2",
+    "checked": "2026-12-15"
+  }
+}

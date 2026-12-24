@@ -1,0 +1,59 @@
+{
+  "id": "guri-topyeong2",
+  "notices": [
+    {
+      "date": "2025-12-31",
+      "stage": "designation",
+      "title": "공공주택지구 지정",
+      "source": "2026-11-21-gyeonggi.csv",
+      "url": "https://biz.sbs.co.kr/amp/article/20000281760"
+    }
+  ],
+  "name": "구리토평2 공공주택지구",
+  "type": "공공주택",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "구리시"
+  },
+  "outlook": {
+    "text": "2027 지구계획 승인 예정. 구리시 일정상 2026 보상 절차 추진, 2027 본격 보상",
+    "steps": [
+      {
+        "month": "2027-07",
+        "label": "지구계획 승인 예정(2027년 중)"
+      }
+    ]
+  },
+  "operatorUnknown": {
+    "reason": "근거가 기사뿐이고 공고 원문 링크가 없음",
+    "checkedAt": "2026-12-15"
+  },
+  "recognition": {
+    "date": "2025-12-31",
+    "url": "https://biz.sbs.co.kr/amp/article/20000281760",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "news",
+    "note": "국토부 보도 기준. 고시번호 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "name": "주택공급활성화방안 신규택지(구리시 등 5개 시)",
+    "notice": "국토교통부 공고 제2023-1437호",
+    "from": "2023-11-20",
+    "to": "2028-11-19",
+    "url": "https://gris.gg.go.kr/gnPlan/selectLandTransactionZone.do",
+    "confidence": "official",
+    "note": "경기도 부동산포털 허가구역 목록(2026-04-02 기준)의 묶음 지정. 이 지구가 구역 안인지는 공고 도면으로 확인 필요",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "구리토평2",
+    "checked": "2026-12-15"
+  },
+  "investMemo": {
+    "text": "보상 1~2년 전",
+    "by": "LK",
+    "source": "수도권 토지보상계획 표(시트)",
+    "checked": "2026-12-15"
+  }
+}

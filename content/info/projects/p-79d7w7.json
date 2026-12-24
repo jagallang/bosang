@@ -1,0 +1,47 @@
+{
+  "id": "p-79d7w7",
+  "notices": [
+    {
+      "date": "2026-10-28",
+      "stage": "appraisal",
+      "title": "광명유통 도시개발사업 재평가 감정평가법인등 추천요청 공시송달 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734689&seq=1"
+    }
+  ],
+  "name": "광명유통 도시개발사업",
+  "type": "도시개발",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "광명시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "광명시흥사업본부 보상1팀",
+      "tel": "02-2027-9635",
+      "source": {
+        "date": "2026-10-28",
+        "title": "광명유통 도시개발사업 재평가 감정평가법인등 추천요청 공시송달 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734689&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "basis": "도시개발법 제22조제3항: 수용 대상 토지 세부목록을 고시한 때",
+    "confidence": "unknown",
+    "note": "세부목록 고시일 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "광명 유통",
+    "checked": "2026-12-15"
+  }
+}

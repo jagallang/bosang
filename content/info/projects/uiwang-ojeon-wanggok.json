@@ -1,0 +1,62 @@
+{
+  "id": "uiwang-ojeon-wanggok",
+  "notices": [
+    {
+      "date": "2026-09-22",
+      "stage": "designation",
+      "title": "공공주택지구 지정 및 지형도면 등(국토교통부 고시 제2026-499호)",
+      "source": "2026-11-21-gyeonggi.csv",
+      "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?pageNo=89&seq=641571"
+    }
+  ],
+  "name": "의왕오전왕곡 공공주택지구",
+  "type": "공공주택",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "의왕시"
+  },
+  "dongs": "오전동·왕곡동 일원",
+  "areaM2": 1876000,
+  "operator": "한국토지주택공사",
+  "outlook": {
+    "text": "2027 상반기 지구계획 승인 신청 → 하반기 인허가 완료 → 보상, 2029 주택 착공 목표",
+    "steps": [
+      {
+        "month": "2027-04",
+        "label": "지구계획 승인 신청(2027 상반기)"
+      },
+      {
+        "month": "2029-01",
+        "label": "주택 착공 목표(2029)"
+      }
+    ]
+  },
+  "recognition": {
+    "date": "2026-09-22",
+    "notice": "국토교통부 고시 제2026-499호",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=641571",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "name": "8·8 주택공급활성화방안 신규택지(성남시 등 5개 시)",
+    "notice": "국토교통부 공고 제2024-1506호",
+    "from": "2024-11-10",
+    "to": "2029-11-09",
+    "url": "https://gris.gg.go.kr/gnPlan/selectLandTransactionZone.do",
+    "confidence": "official",
+    "note": "경기도 부동산포털 허가구역 목록(2026-04-02 기준)의 묶음 지정. 이 지구가 구역 안인지는 공고 도면으로 확인 필요",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "의왕오전왕곡",
+    "checked": "2026-12-15"
+  },
+  "investMemo": {
+    "text": "보상 1~2년 전",
+    "by": "LK",
+    "source": "수도권 토지보상계획 표(시트)",
+    "checked": "2026-12-15"
+  }
+}

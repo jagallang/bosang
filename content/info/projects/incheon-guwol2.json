@@ -1,0 +1,64 @@
+{
+  "id": "incheon-guwol2",
+  "notices": [
+    {
+      "date": "2025-12-31",
+      "stage": "designation",
+      "title": "지구계획 승인",
+      "source": "2026-12-14-수도권표",
+      "url": "https://www.fntoday.co.kr/news/articleView.html?idxno=373354"
+    },
+    {
+      "date": "2026-10-12",
+      "stage": "negotiation",
+      "title": "토지·지장물 손실보상 협의 착수",
+      "source": "2026-12-14-수도권표",
+      "url": "https://www.g-enews.com/article/General-News/2026/10/202610121008326819ae5042aca_1"
+    }
+  ],
+  "name": "인천구월2 공공주택지구",
+  "type": "공공주택",
+  "operator": "인천도시공사",
+  "region": {
+    "sido": "인천광역시",
+    "sigungu": "남동구"
+  },
+  "areaM2": 2200000,
+  "outlook": {
+    "text": "연말 보상 목표, 대토보상 신청 11-11까지",
+    "steps": [
+      {
+        "month": "2026-12",
+        "label": "보상 마무리 목표(연말)"
+      }
+    ]
+  },
+  "recognition": {
+    "date": "2023-10-30",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=575000",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "note": "토지이음 고시 원문 기준. 고시번호 미확인. 2025-12-31 지정변경(1차) 편입분은 그 고시일",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "name": "구월2 공공주택지구 및 인근 개발제한구역(5.43㎢)",
+    "notice": "인천광역시 공고 제2026-1847호",
+    "from": "2026-09-21",
+    "to": "2027-09-20",
+    "url": "https://www.incheon.go.kr/IC010307/view?gosigbn=A&sno=67644",
+    "confidence": "official",
+    "note": "2026-09-01 재지정 공고. 주택은 2년 실거주 목적만 허가",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "인천구월2",
+    "checked": "2026-12-15"
+  },
+  "investMemo": {
+    "text": "보상가 확정 단계",
+    "by": "LK",
+    "source": "수도권 토지보상계획 표(시트)",
+    "checked": "2026-12-15"
+  }
+}

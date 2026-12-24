@@ -1,0 +1,55 @@
+{
+  "id": "p-el4k5u",
+  "notices": [
+    {
+      "date": "2025-12-03",
+      "stage": "plan",
+      "title": "용인 첨단시스템반도체 클러스터 국가산업단지 대토보상계획 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728301&seq=1"
+    }
+  ],
+  "name": "용인 첨단시스템반도체 클러스터 국가산업단지",
+  "type": "산업단지",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "용인시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "용인반도체산단사업본부",
+      "tel": "031-338-4766, 4770",
+      "source": {
+        "date": "2025-12-03",
+        "title": "용인 첨단시스템반도체 클러스터 국가산업단지 대토보상계획 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728301&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "date": "2024-12-31",
+    "notice": "국토교통부 고시 제2024-853호",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=604757",
+    "basis": "산업입지법 제22조제2항: 산업단지 지정 고시를 사업인정·사업인정고시로 봄(산단절차간소화법의 산업단지계획 승인 고시 포함)",
+    "confidence": "official",
+    "note": "산업단지계획 승인(국가산단 지정) 고시",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "name": "국가첨단산업단지 및 그 인근(용인)",
+    "notice": "국토교통부 공고 제2026-312호",
+    "from": "2026-03-20",
+    "to": "2028-03-19",
+    "url": "https://gris.gg.go.kr/gnPlan/selectLandTransactionZone.do",
+    "confidence": "official",
+    "note": "경기도 부동산포털 목록(2026-04-02 기준)",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "용인 첨단시스템",
+    "checked": "2026-12-15"
+  }
+}

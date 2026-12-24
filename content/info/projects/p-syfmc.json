@@ -1,0 +1,47 @@
+{
+  "id": "p-syfmc",
+  "notices": [
+    {
+      "date": "2026-06-30",
+      "stage": "negotiation",
+      "title": "고양장항 지구외도로(시도57호선 및 시도105호선 도로개설공사) 보상협의공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732906&seq=1"
+    }
+  ],
+  "name": "고양장항 지구외도로",
+  "type": "도로",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "고양시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "고양사업본부 보상팀",
+      "tel": "031-960-9856",
+      "source": {
+        "date": "2026-06-30",
+        "title": "고양장항 지구외도로(시도57호선 및 시도105호선 도로개설공사) 보상협의공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732906&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "basis": "국토계획법 제96조제2항: 도시·군계획시설사업 실시계획 고시",
+    "confidence": "unknown",
+    "note": "실시계획(또는 지구 밖 사업 승인) 고시일 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "고양장항",
+    "checked": "2026-12-15"
+  }
+}

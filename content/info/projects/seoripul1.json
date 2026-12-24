@@ -1,0 +1,58 @@
+{
+  "id": "seoripul1",
+  "notices": [
+    {
+      "date": "2026-02-02",
+      "stage": "designation",
+      "title": "공공주택지구 지정",
+      "source": "2026-11-21-initial.csv",
+      "url": "https://biz.heraldcorp.com/article/10927458"
+    },
+    {
+      "date": "2026-10-30",
+      "stage": "plan",
+      "title": "보상계획 공고(LH·SH 공동)",
+      "source": "2026-11-21-initial.csv",
+      "url": "https://biz.heraldcorp.com/article/10927458",
+      "period": {
+        "from": "2026-10-30",
+        "to": "2026-11-13"
+      }
+    }
+  ],
+  "name": "서리풀1 공공주택지구",
+  "type": "공공주택",
+  "operator": "한국토지주택공사·서울주택도시공사",
+  "region": {
+    "sido": "서울특별시",
+    "sigungu": "서초구"
+  },
+  "dongs": "원지·신원·염곡·내곡·우면동 일대(1·2지구 합 221만㎡)",
+  "outlook": {
+    "text": "보상계획 공고 뒤 감정평가 예정. 주민 반발로 기본조사 지연 이력",
+    "steps": []
+  },
+  "recognition": {
+    "date": "2026-02-02",
+    "notice": "국토교통부 고시 제2026-54호",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=629072",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "서리풀1",
+    "checked": "2026-12-15"
+  },
+  "investMemo": {
+    "text": "감정평가 전 — 주민 반발로 기본조사 지연 이력",
+    "by": "LK",
+    "source": "수도권 토지보상계획 표(시트)",
+    "checked": "2026-12-15"
+  }
+}

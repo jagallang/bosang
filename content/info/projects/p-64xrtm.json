@@ -1,0 +1,57 @@
+{
+  "id": "p-64xrtm",
+  "notices": [
+    {
+      "date": "2026-04-15",
+      "stage": "plan",
+      "title": "군포대야미 공공주택지구 밖의 사업(전기공급설비 신설 및 이설공사) 보상계획 및 열람..",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=731817&seq=1"
+    },
+    {
+      "date": "2026-07-13",
+      "stage": "negotiation",
+      "title": "군포대야미 공공주택지구 밖의 사업(전기공급설비 신설 및 이설공사) 보상협의 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733002&seq=1"
+    }
+  ],
+  "name": "군포대야미 공공주택지구",
+  "type": "공공주택",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "군포시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "의왕과천사업본부 보상2팀",
+      "tel": "02-6177-4536",
+      "source": {
+        "date": "2026-07-13",
+        "title": "군포대야미 공공주택지구 밖의 사업(전기공급설비 신설 및 이설공사) 보상협의 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733002&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "date": "2018-07-02",
+    "notice": "국토교통부 고시 제2018-390호",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=32705",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "note": "원 지구 지정 고시일과 다를 수 있음: 추가 편입·지구 밖 사업은 해당 변경 고시일이 기준 (이 공고는 지구 밖 전기공급설비 사업)",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "군포대야미",
+    "checked": "2026-12-15"
+  }
+}

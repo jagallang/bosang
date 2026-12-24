@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 오피스텔 매매 실거래가 기술문서 예제 응답 그대로. 실제 응답을 받으면 바꾼다 -->
+<response> <header> <resultCode>000</resultCode> <resultMsg>OK</resultMsg> </header> <body> <items> <item> <buildYear>2004</buildYear> <buyerGbn>개인</buyerGbn> <cdealDay> </cdealDay> <cdealType> </cdealType> <dealAmount>25,200</dealAmount> <dealDay>17</dealDay> <dealMonth>7</dealMonth> <dealYear>2024</dealYear> <dealingGbn>중개거래</dealingGbn> <estateAgentSggNm>서울 종로구</estateAgentSggNm> <excluUseAr>28.19</excluUseAr> <floor>9</floor> <jibun>75</jibun> <offiNm>용비어천가</offiNm> <sggCd>11110</sggCd> <sggNm>종로구</sggNm> <slerGbn>개인</slerGbn> <umdNm>내수동</umdNm> </item> </items> <numOfRows>1</numOfRows> <pageNo>1</pageNo> <totalCount>27</totalCount> </body> </response>

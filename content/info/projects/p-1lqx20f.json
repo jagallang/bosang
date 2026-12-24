@@ -1,0 +1,46 @@
+{
+  "id": "p-1lqx20f",
+  "notices": [
+    {
+      "date": "2026-03-05",
+      "stage": "negotiation",
+      "title": "남양주왕숙 추가편입(진건) 공시송달 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=731107&seq=1"
+    }
+  ],
+  "name": "남양주왕숙 추가편입",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "남양주시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "남양주사업본부 보상1팀",
+      "tel": "031-524-0231, 0249",
+      "source": {
+        "date": "2026-03-05",
+        "title": "남양주왕숙 추가편입(진건) 공시송달 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=731107&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "unknown",
+    "note": "남양주왕숙 추가편입(진건) 땅: 추가 편입 지정변경 고시일 미확인 (원 지구 지정은 2019-10-15, 국토교통부 고시 제2019-559호)",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "남양주왕숙 공공주택",
+    "checked": "2026-12-15"
+  }
+}

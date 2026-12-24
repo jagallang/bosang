@@ -1,0 +1,50 @@
+{
+  "id": "p-1ebrfcp",
+  "notices": [
+    {
+      "date": "2026-04-29",
+      "stage": "plan",
+      "title": "성남금토 공공주택지구 토지 등의 보상계획 통지",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732099&seq=1"
+    }
+  ],
+  "name": "성남금토 공공주택지구",
+  "type": "공공주택",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "성남시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "경기남부지역본부 보상팀",
+      "tel": "031-250-6035",
+      "source": {
+        "date": "2026-04-29",
+        "title": "성남금토 공공주택지구 토지 등의 보상계획 통지",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732099&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "date": "2018-08-07",
+    "notice": "국토교통부 고시 제2018-489호",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=54758",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "note": "지구계획 승인 고시문에 적힌 최초 지정 고시",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "성남금토",
+    "checked": "2026-12-15"
+  }
+}

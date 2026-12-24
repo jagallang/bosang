@@ -1,0 +1,46 @@
+{
+  "id": "road383-jingeon-onam",
+  "notices": [
+    {
+      "date": "2026-07-06",
+      "stage": "negotiation",
+      "title": "토지 보상(협의) 시작",
+      "source": "2026-11-21-gyeonggi.csv",
+      "url": "https://m.go.seoul.co.kr/news/2026/07/03/20260703500037"
+    }
+  ],
+  "name": "지방도383호선 진건~오남 도로확포장공사",
+  "type": "도로",
+  "operator": "경기도건설본부",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "남양주시"
+  },
+  "dongs": "진건읍 신월리~오남읍 오남리 4.96km",
+  "outlook": {
+    "text": "2029년 개통 목표",
+    "steps": []
+  },
+  "recognition": {
+    "basis": "도로법: 도로구역 결정·고시 — 조문 확인 필요",
+    "confidence": "unknown",
+    "note": "도로구역 결정 고시일 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "진건",
+    "checked": "2026-12-15",
+    "note": "지방도 383호선 진건~오남 도로구역 고시"
+  },
+  "investMemo": {
+    "text": "노선에 편입되는 필지만 해당",
+    "by": "LK",
+    "source": "수도권 토지보상계획 표(시트)",
+    "checked": "2026-12-15"
+  }
+}

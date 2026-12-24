@@ -1,0 +1,63 @@
+{
+  "id": "p-1drdyzj",
+  "notices": [
+    {
+      "date": "2025-08-20",
+      "stage": "negotiation",
+      "title": "남양주왕숙2 공공주택지구 보상협의 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728342&seq=1"
+    },
+    {
+      "date": "2026-05-20",
+      "stage": "negotiation",
+      "title": "남양주왕숙2 공공주택지구 보상협의 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732400&seq=1"
+    },
+    {
+      "date": "2026-11-16",
+      "stage": "plan",
+      "title": "남양주왕숙2 공공주택지구 생활대책 시행공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=735053&seq=1"
+    }
+  ],
+  "name": "남양주왕숙2 공공주택지구",
+  "type": "공공주택",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "남양주시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "남양주사업본부 보상2팀",
+      "tel": "031-524-0271",
+      "source": {
+        "date": "2026-05-20",
+        "title": "남양주왕숙2 공공주택지구 보상협의 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732400&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "date": "2019-10-15",
+    "notice": "국토교통부 고시 제2019-560호",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=43468",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "남양주왕숙2",
+    "checked": "2026-12-15"
+  }
+}

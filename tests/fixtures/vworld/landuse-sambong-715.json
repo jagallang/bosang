@@ -1,0 +1,56 @@
+{
+ "landUses": {
+  "field": [
+   {
+    "cnflcAt": "1",
+    "ldCode": "4427032023",
+    "ldCodeNm": "충청남도 당진시 석문면 삼봉리",
+    "mnnmSlno": "715",
+    "prposAreaDstrcCodeNm": "광구",
+    "cnflcAtNm": "포함",
+    "pnu": "4427032023107150000",
+    "lastUpdtDt": "2026-12-07",
+    "regstrSeCodeNm": "토지대장",
+    "registDt": "2024-05-02",
+    "prposAreaDstrcCode": "ULD100",
+    "regstrSeCode": "1",
+    "manageNo": "15000004427000000000ULD1000046000"
+   },
+   {
+    "cnflcAt": "1",
+    "ldCode": "4427032023",
+    "ldCodeNm": "충청남도 당진시 석문면 삼봉리",
+    "mnnmSlno": "715",
+    "prposAreaDstrcCodeNm": "가축사육제한구역",
+    "cnflcAtNm": "포함",
+    "pnu": "4427032023107150000",
+    "lastUpdtDt": "2026-12-07",
+    "regstrSeCodeNm": "토지대장",
+    "registDt": "2024-12-18",
+    "prposAreaDstrcCode": "UMZ100",
+    "regstrSeCode": "1",
+    "manageNo": "56800004427020240285UMZ1000001004"
+   },
+   {
+    "cnflcAt": "1",
+    "ldCode": "4427032023",
+    "ldCodeNm": "충청남도 당진시 석문면 삼봉리",
+    "mnnmSlno": "715",
+    "prposAreaDstrcCodeNm": "생산관리지역",
+    "cnflcAtNm": "포함",
+    "pnu": "4427032023107150000",
+    "lastUpdtDt": "2026-12-07",
+    "regstrSeCodeNm": "토지대장",
+    "registDt": "2024-05-02",
+    "prposAreaDstrcCode": "UQB200",
+    "regstrSeCode": "1",
+    "manageNo": "64400004427020100188UQB2000019000"
+   }
+  ],
+  "pageNo": "1",
+  "resultCode": "",
+  "totalCount": "3",
+  "numOfRows": "1000",
+  "resultMsg": ""
+ }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "p-if90n8",
+  "notices": [
+    {
+      "date": "2026-10-19",
+      "stage": "plan",
+      "title": "부천대장 광역도로 건설공사(오정로_서울시구간) 보상계획 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734557&seq=1"
+    }
+  ],
+  "name": "부천대장 광역도로",
+  "type": "도로",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "부천시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "계양부천사업본부 보상팀",
+      "tel": "032-712-6563, 6543, 6562, 6560, 6566",
+      "source": {
+        "date": "2026-10-19",
+        "title": "부천대장 광역도로 건설공사(오정로_서울시구간) 보상계획 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734557&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "basis": "도로법: 도로구역 결정·고시 — 조문 확인 필요",
+    "confidence": "unknown",
+    "note": "고시일 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "부천대장",
+    "checked": "2026-12-15"
+  }
+}

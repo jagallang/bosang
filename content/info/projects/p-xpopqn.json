@@ -1,0 +1,55 @@
+{
+  "id": "p-xpopqn",
+  "notices": [
+    {
+      "date": "2026-08-31",
+      "stage": "plan",
+      "title": "부천대장 공공주택지구 이주대책 등 시행 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733665&seq=1"
+    }
+  ],
+  "name": "부천대장 공공주택지구",
+  "type": "공공주택",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "부천시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "계양부천사업본부 보상팀",
+      "tel": "032-712-6562~6564, 6566, 6567, 6560, 6543",
+      "source": {
+        "date": "2026-08-31",
+        "title": "부천대장 공공주택지구 이주대책 등 시행 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733665&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "date": "2020-05-27",
+    "notice": "국토교통부 고시 제2020-400호",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=49005",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "부천대장 공공주택",
+    "checked": "2026-12-15"
+  },
+  "investMemo": {
+    "text": "3기 신도시 보상·이주 막바지 — 신규 매수로 보상 차익 보기 어려움",
+    "by": "LK",
+    "source": "수도권 토지보상계획 표(시트)",
+    "checked": "2026-12-15"
+  }
+}

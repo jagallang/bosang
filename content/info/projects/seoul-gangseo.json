@@ -1,0 +1,48 @@
+{
+  "id": "seoul-gangseo",
+  "notices": [],
+  "name": "서울강서 신규택지",
+  "type": "공공주택",
+  "region": {
+    "sido": "서울특별시",
+    "sigungu": "강서구"
+  },
+  "candidate": {
+    "date": "2026-08-13",
+    "title": "8·13 대책 신규택지 후보지 발표",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148974548"
+  },
+  "outlook": {
+    "text": "지구 지정 전. 2030년 내 착공 목표",
+    "steps": [
+      {
+        "month": "2030-06",
+        "label": "착공 목표(2030년 내)"
+      }
+    ]
+  },
+  "dongs": "염창동",
+  "operatorUnknown": {
+    "reason": "후보지 단계라 사업시행자가 아직 정해지지 않음(8·13 발표 원문은 아직 못 읽음)",
+    "checkedAt": "2026-12-15"
+  },
+  "permitZone": {
+    "name": "8·13 대책 신규택지 후보지·영향권 개발제한구역",
+    "notice": "국토교통부 공고 제2026-1079호(2026-08-13 공고)",
+    "asOf": "2026-10-29",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148974548",
+    "confidence": "news",
+    "note": "8·13 때 서울·인접 그린벨트를 묶었다가 10-29 발표로 후보지와 영향권만 남기고 해제(보도). 지정 기간 끝·정확한 범위 미확인",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "서울강서",
+    "checked": "2026-12-15"
+  },
+  "investMemo": {
+    "text": "지구 지정 전 — 토지거래허가 여부 확인",
+    "by": "LK",
+    "source": "수도권 토지보상계획 표(시트)",
+    "checked": "2026-12-15"
+  }
+}

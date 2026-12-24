@@ -1,0 +1,54 @@
+{
+  "id": "p-1oq7c48",
+  "notices": [
+    {
+      "date": "2025-10-01",
+      "stage": "plan",
+      "title": "수원 당수지구 외 도로개설공사 대토보상계획 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728330&seq=1"
+    },
+    {
+      "date": "2025-12-30",
+      "stage": "negotiation",
+      "title": "수원 당수지구 외 도로개설공사 보상협의 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=730201&seq=1"
+    }
+  ],
+  "name": "수원 당수지구 외 도로",
+  "type": "도로",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "수원시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "경기남부지역본부 보상팀",
+      "tel": "031-250-6252, 3987",
+      "source": {
+        "date": "2025-12-30",
+        "title": "수원 당수지구 외 도로개설공사 보상협의 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=730201&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "basis": "국토계획법 제96조제2항: 도시·군계획시설사업 실시계획 고시",
+    "confidence": "unknown",
+    "note": "실시계획(또는 지구 밖 사업 승인) 고시일 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "당수지구",
+    "checked": "2026-12-15"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "p-1b965pu",
+  "notices": [
+    {
+      "date": "2026-10-22",
+      "stage": "plan",
+      "title": "화성어천 행정대집행 계고서 공시송달 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734644&seq=1"
+    }
+  ],
+  "name": "화성어천 행정대집행 계고서",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "화성시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "화성사업본부 보상팀",
+      "tel": "031-228-0127, 0121",
+      "source": {
+        "date": "2026-10-22",
+        "title": "화성어천 행정대집행 계고서 공시송달 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734644&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "unknown",
+    "note": "화성어천 지구 지정 고시일 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "화성어천",
+    "checked": "2026-12-15"
+  }
+}

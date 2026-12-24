@@ -1,0 +1,56 @@
+{
+  "id": "p-kcuvcv",
+  "notices": [
+    {
+      "date": "2026-06-22",
+      "stage": "plan",
+      "title": "고양탄현 공공주택지구 분묘 개장공고(1차)",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732738&seq=1"
+    },
+    {
+      "date": "2026-08-03",
+      "stage": "plan",
+      "title": "고양탄현 공공주택지구 분묘 개장 공고(2차)",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733199&seq=1"
+    }
+  ],
+  "name": "고양탄현 공공주택지구",
+  "type": "공공주택",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "고양시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "고양사업본부 보상팀",
+      "tel": "031-960-9827",
+      "source": {
+        "date": "2026-08-03",
+        "title": "고양탄현 공공주택지구 분묘 개장 공고(2차)",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733199&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "date": "2020-03-06",
+    "notice": "국토교통부 고시 제2020-246호",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=47553",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "고양탄현",
+    "checked": "2026-12-15"
+  }
+}

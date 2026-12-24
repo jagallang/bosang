@@ -1,0 +1,49 @@
+{
+  "id": "pyeongtaek-jije",
+  "notices": [
+    {
+      "date": "2024-12-30",
+      "stage": "designation",
+      "title": "공공주택지구 지정 및 지형도면 등(국토교통부 고시 제2024-867호)",
+      "source": "2026-11-21-gyeonggi.csv",
+      "url": "https://www.eum.go.kr/web/gs/gv/gvGosiList.jsp?pageNo=3506"
+    }
+  ],
+  "name": "평택지제역세권 공공주택지구",
+  "type": "공공주택",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "평택시"
+  },
+  "dongs": "지제·신대·세교·모곡동, 고덕면",
+  "outlook": {
+    "text": "보상 일정 미확인, 토지거래허가구역 2029-06-20까지",
+    "steps": []
+  },
+  "operatorUnknown": {
+    "reason": "근거 링크가 토지이음 고시 목록 쪽이라 원문(국토교통부 고시 제2024-867호)을 특정하지 못함",
+    "checkedAt": "2026-12-15"
+  },
+  "recognition": {
+    "date": "2024-12-30",
+    "notice": "국토교통부 고시 제2024-867호",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiList.jsp?pageNo=3506",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "name": "평택 지제 공공주택지구 및 인근(14.6㎢)",
+    "notice": "국토교통부 공고 제2026-790호",
+    "from": "2026-06-21",
+    "to": "2029-06-20",
+    "url": "https://www.metroseoul.co.kr/article/20260616500381",
+    "confidence": "news",
+    "note": "재지정(보도 기준)",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "평택지제",
+    "checked": "2026-12-15"
+  }
+}

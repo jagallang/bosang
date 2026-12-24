@@ -1,0 +1,51 @@
+{
+  "id": "p-1q4ky7v",
+  "notices": [
+    {
+      "date": "2026-11-16",
+      "stage": "plan",
+      "title": "고양창릉 기업이전단지(고양현천) 이주대책 등 시행공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=735159&seq=1"
+    }
+  ],
+  "name": "고양창릉 기업이전단지",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "고양시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "고양사업본부 보상팀",
+      "tel": "031-930-9714, 9721, 9772",
+      "source": {
+        "date": "2026-11-16",
+        "title": "고양창릉 기업이전단지(고양현천) 이주대책 등 시행공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=735159&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "unknown",
+    "note": "고양창릉 기업이전단지(고양현천): 편입 고시일 미확인 (고양창릉 지구 지정은 2020-03-06 보도 기준)",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "name": "고양현천 기업이전부지",
+    "notice": "경기도 공고 제2025-1557호",
+    "from": "2025-09-07",
+    "to": "2026-09-06",
+    "url": "https://gris.gg.go.kr/gnPlan/selectLandTransactionZone.do",
+    "confidence": "official",
+    "note": "목록상 기간 만료. 재지정 여부 미확인",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "고양창릉",
+    "checked": "2026-12-15"
+  }
+}

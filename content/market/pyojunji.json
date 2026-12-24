@@ -1,0 +1,15 @@
+{
+  "_comment": "표준지공시지가 시·도별 변동률(%, 전년 대비, 매년 1월 1일 기준). 국토교통부 1월 결정·공시 값(12월 열람안 아님). 매년 1월 말 공시 뒤 한 줄을 더한다. 확인되지 않은 칸은 null로 두고 채워 넣지 않는다.",
+  "title": "표준지공시지가 변동률",
+  "source": "국토교통부 표준지공시지가 공시(시·도 발표 보도로 확인)",
+  "checked": "2026-12-20",
+  "years": [
+    { "year": 2024, "rates": { "전국": 1.09, "서울": 1.18, "인천": 0.91, "경기": 1.35 },
+      "urls": ["http://www.ihknews.com/news/articleView.html?idxno=6333"] },
+    { "year": 2025, "rates": { "전국": 2.92, "서울": 3.91, "인천": 1.83, "경기": 2.78 },
+      "urls": ["https://tkjournal.co.kr/news/view.php?no=11055"] },
+    { "year": 2026, "rates": { "전국": 3.36, "서울": 4.89, "인천": 1.33, "경기": 2.71 },
+      "note": "인천 1.33은 국토부 발표를 옮긴 기사(hanleef.com) 기준. 같은 기사는 전국을 3.35로 적음(국토부 원표 미대조)",
+      "urls": ["http://www.enewstoday.co.kr/news/articleView.html?idxno=2385840", "http://www.enewstoday.co.kr/news/articleView.html?idxno=2385870", "https://hanleef.com/%EA%B5%AD%ED%86%A0%EB%B6%80-2026%EB%85%84-%EC%A0%84%EA%B5%AD-%ED%91%9C%EC%A4%80%EC%A7%80-%EA%B3%B5%EC%8B%9C%EA%B0%80%EA%B2%A9-3-4-%ED%91%9C%EC%A4%80%EC%A3%BC%ED%83%9D-%EA%B3%B5%EC%8B%9C%EA%B0%80/"] }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "seoul-daebang",
+  "notices": [
+    {
+      "date": "2023-12-28",
+      "stage": "designation",
+      "title": "지구계획 승인(국토교통부 고시 제2023-855호)",
+      "source": "2026-11-21-initial.csv",
+      "note": "고시 원문 링크 없음. 날짜·번호는 LH 보상계획 공고(2025-11-14) 본문 인용"
+    },
+    {
+      "date": "2024-12-30",
+      "stage": "designation",
+      "title": "지구계획 변경승인(제2024-900호)",
+      "source": "2026-11-21-initial.csv",
+      "note": "고시 원문 링크 없음. 날짜·번호는 LH 보상계획 공고(2025-11-14) 본문 인용"
+    },
+    {
+      "date": "2025-11-14",
+      "stage": "plan",
+      "title": "서울대방 공공주택지구 보상계획 및 열람 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728308&seq=1",
+      "period": {
+        "from": "2025-11-14",
+        "to": "2025-11-28"
+      }
+    }
+  ],
+  "name": "서울대방 공공주택지구",
+  "type": "공공주택",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "서울특별시",
+    "sigungu": "동작구"
+  },
+  "dongs": "대방동",
+  "outlook": {
+    "text": "보상 일정 미확인",
+    "steps": []
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "서울지역본부 보상팀",
+      "tel": "02-2017-4416, 02-3496-4153",
+      "source": {
+        "date": "2025-11-14",
+        "title": "서울대방 공공주택지구 보상계획 및 열람 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728308&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "operatorSource": {
+    "date": "2025-11-14",
+    "title": "서울대방 공공주택지구 보상계획 및 열람 공고(공익사업의 개요: 사업시행자 한국토지주택공사, 국방부 위탁사업)",
+    "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728308&seq=1",
+    "checkedAt": "2026-12-15"
+  },
+  "recognition": {
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "unknown",
+    "note": "지구 지정 고시일 미확인 (2023-12-28 지구계획 승인 제2023-855호와는 다를 수 있음)",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "서울대방",
+    "checked": "2026-12-15",
+    "note": "토지이음 고시제목 검색 결과 없음(2026-12-15)"
+  }
+}

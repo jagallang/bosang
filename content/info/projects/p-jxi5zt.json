@@ -1,0 +1,47 @@
+{
+  "id": "p-jxi5zt",
+  "notices": [
+    {
+      "date": "2025-11-28",
+      "stage": "negotiation",
+      "title": "고양삼송 도시계획시설(소로3-가호선, 공공공지54호)사업 공시송달 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728305&seq=1"
+    }
+  ],
+  "name": "고양삼송 도시계획시설 사업",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "고양시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "고양사업본부 보상팀",
+      "tel": "031-960-9858",
+      "source": {
+        "date": "2025-11-28",
+        "title": "고양삼송 도시계획시설(소로3-가호선, 공공공지54호)사업 공시송달 공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728305&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "basis": "국토계획법 제96조제2항: 도시·군계획시설사업 실시계획 고시",
+    "confidence": "unknown",
+    "note": "실시계획 고시일 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "고양삼송",
+    "checked": "2026-12-15",
+    "note": "고양삼송 택지지구 전체 고시가 함께 나옴"
+  }
+}

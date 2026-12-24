@@ -1,0 +1,46 @@
+{
+  "id": "p-pqrh23",
+  "notices": [
+    {
+      "date": "2025-09-02",
+      "stage": "negotiation",
+      "title": "평택(동부) 도시계획시설 중로2-117호선(광역1B) 손실보상협의 공시송달공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728337&seq=1"
+    }
+  ],
+  "name": "평택 도시계획시설 중로2-117호선",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "평택시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "평택사업본부 보상판매팀",
+      "tel": "031-612-8781",
+      "source": {
+        "date": "2025-09-02",
+        "title": "평택(동부) 도시계획시설 중로2-117호선(광역1B) 손실보상협의 공시송달공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728337&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "basis": "국토계획법 제96조제2항: 도시·군계획시설사업 실시계획 고시",
+    "confidence": "unknown",
+    "note": "실시계획 고시일 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "중로2-117",
+    "checked": "2026-12-15"
+  }
+}

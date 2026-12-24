@@ -1,0 +1,84 @@
+{
+  "id": "p-1mb0be7",
+  "notices": [
+    {
+      "date": "2025-11-14",
+      "stage": "plan",
+      "title": "용인중앙공원 공공지원민간임대주택 공급촉진지구 대토보상계획 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728314&seq=1"
+    },
+    {
+      "date": "2026-02-25",
+      "stage": "plan",
+      "title": "용인중앙공원 보상계획 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=730857&seq=1"
+    },
+    {
+      "date": "2026-05-11",
+      "stage": "negotiation",
+      "title": "용인중앙공원 보상협의 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732248&seq=1"
+    },
+    {
+      "date": "2026-06-08",
+      "stage": "negotiation",
+      "title": "용인중앙공원 공공지원민간임대주택 공급촉진지구 조성사업 보상협의 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=732646&seq=1"
+    },
+    {
+      "date": "2026-07-20",
+      "stage": "negotiation",
+      "title": "용인중앙공원 공공지원민간임대주택 공급촉진지구 보상협의공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733138&seq=1"
+    },
+    {
+      "date": "2026-08-12",
+      "stage": "negotiation",
+      "title": "용인중앙공원 공공지원민간임대주택 공급촉진지구 보상협의공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733438&seq=1"
+    }
+  ],
+  "name": "용인중앙공원",
+  "type": "공원",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "용인시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "용인사업본부 보상팀",
+      "tel": "055-922-6476~8 (공고에 적힌 그대로)",
+      "source": {
+        "date": "2026-08-12",
+        "title": "용인중앙공원 공공지원민간임대주택 공급촉진지구 보상협의공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733438&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "date": "2025-02-04",
+    "url": "https://www.kukinews.com/article/view/kuk202502040149",
+    "basis": "민간임대주택법(공급촉진지구): 촉진지구 지정 고시 — 조문 확인 필요",
+    "confidence": "news",
+    "note": "국토부 촉진지구 승인·고시 보도 기준. 고시번호 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "용인중앙공원",
+    "checked": "2026-12-15"
+  }
+}

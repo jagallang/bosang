@@ -1,0 +1,140 @@
+{
+  "id": "gwangmyeong-siheung",
+  "notices": [
+    {
+      "date": "2022-11-29",
+      "stage": "designation",
+      "title": "공공주택지구 지정(국토교통부 고시 제2022-673호)",
+      "source": "2026-11-21-initial.csv",
+      "url": "https://www.gh.or.kr/gh/reward-announcement.do?mode=view&articleNo=63947&article.offset=0&articleLimit=10"
+    },
+    {
+      "date": "2024-12-30",
+      "stage": "designation",
+      "title": "지구 지정변경(2차) 및 지구계획 승인(제2024-875호)",
+      "source": "2026-11-21-initial.csv",
+      "url": "https://www.gh.or.kr/gh/reward-announcement.do?mode=view&articleNo=63947&article.offset=0&articleLimit=10"
+    },
+    {
+      "date": "2025-08-26",
+      "stage": "plan",
+      "title": "보상계획 공고(경기주택도시공사 게시)",
+      "source": "2026-11-21-initial.csv",
+      "url": "https://www.gh.or.kr/gh/reward-announcement.do?mode=view&articleNo=63947&article.offset=0&articleLimit=10"
+    },
+    {
+      "date": "2025-08-27",
+      "stage": "plan",
+      "title": "광명시흥 공공주택지구 보상계획 및 열람 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=728339&seq=1"
+    },
+    {
+      "date": "2026-07-03",
+      "stage": "plan",
+      "title": "추가 1차 지장물 보상계획 및 열람 공고(GH)",
+      "source": "2026-11-21-gyeonggi.csv",
+      "url": "https://www.gh.or.kr/gh/reward-announcement.do?mode=list&article.offset=0"
+    },
+    {
+      "date": "2026-07-09",
+      "stage": "negotiation",
+      "title": "LH 협의보상 안내문 발송(보상 착수)",
+      "source": "2026-11-21-gyeonggi.csv",
+      "url": "https://www.fnnews.com/news/202607140859105377"
+    },
+    {
+      "date": "2026-07-31",
+      "stage": "plan",
+      "title": "광명시흥 공공주택지구 2차 보상계획 및 열람 공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733307&seq=1"
+    },
+    {
+      "date": "2026-10-28",
+      "stage": "plan",
+      "title": "광명시흥 공공주택지구 보상계획공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734749&seq=1"
+    },
+    {
+      "date": "2026-10-29",
+      "stage": "plan",
+      "title": "광명시흥 공공주택지구 보상계획공고 (정정)",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734829&seq=1"
+    }
+  ],
+  "name": "광명시흥 공공주택지구",
+  "type": "공공주택",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "광명시·시흥시"
+  },
+  "operator": "한국토지주택공사·경기주택도시공사",
+  "dongs": "광명 노온사동, 시흥 과림동 일대",
+  "areaM2": 12710000,
+  "outlook": {
+    "text": "2026-07-31~연말 협의(대상 약 1만3천명), 2027년 말 착공 목표",
+    "steps": [
+      {
+        "month": "2027-12",
+        "label": "조성공사 착공 목표"
+      }
+    ]
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "보상총괄",
+      "tel": "02-6278-6488",
+      "source": {
+        "date": "2026-10-29",
+        "title": "광명시흥 공공주택지구 보상계획공고 (정정)",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734829&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "org": "경기주택도시공사",
+      "dept": "광명시 가학동, 시흥시 무지내동·금이동",
+      "tel": "02-897-0224",
+      "source": {
+        "date": "2026-10-29",
+        "title": "광명시흥 공공주택지구 보상계획공고 (정정)",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=734829&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "date": "2022-11-29",
+    "notice": "국토교통부 고시 제2022-673호",
+    "url": "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=540298",
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "official",
+    "hearing": "2021-02-24",
+    "note": "2024-12-30 지정 변경(2차)으로 새로 편입된 땅은 그 고시일이 기준",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "name": "수도권 주택공급 확대방안 3기 신도시(광명·시흥)",
+    "notice": "국토교통부 공고 제2024-230호",
+    "from": "2024-03-02",
+    "to": "2027-03-01",
+    "url": "https://gris.gg.go.kr/gnPlan/selectLandTransactionZone.do",
+    "confidence": "official",
+    "note": "경기도 부동산포털 목록(2026-04-02 기준)",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "광명시흥 공공주택",
+    "checked": "2026-12-15"
+  },
+  "investMemo": {
+    "text": "감정평가 끝, 보상가 확정 단계 — 보상 예정가보다 싸게 사는 차익만 남음",
+    "by": "LK",
+    "source": "수도권 토지보상계획 표(시트)",
+    "checked": "2026-12-15"
+  }
+}

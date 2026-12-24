@@ -1,0 +1,69 @@
+{
+  "id": "gimpo-geolpo4",
+  "notices": [
+    {
+      "date": "2026-05-26",
+      "stage": "plan",
+      "title": "보상계획공고 및 열람(김포시 게시)",
+      "source": "2026-11-21-initial.csv",
+      "url": "https://www.gimpo.go.kr/portal/selectBbsNttView.do?key=999&bbsNo=292&searchCnd=all&deleteAt=N&pageUnit=10&pageIndex=1&nttNo=975531"
+    }
+  ],
+  "name": "김포 걸포4지구 도시개발사업",
+  "type": "도시개발",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "김포시"
+  },
+  "dongs": "걸포동",
+  "outlook": {
+    "text": "보상계획 열람 뒤 단계 미확인",
+    "steps": []
+  },
+  "operator": "주식회사 걸포4도시개발",
+  "operatorSource": {
+    "date": "2026-05-26",
+    "title": "㈜걸포4도시개발 공고 제2026-1호 김포 걸포4지구 도시개발사업 보상계획공고",
+    "url": "https://www.gimpo.go.kr/portal/selectBbsNttView.do?key=999&bbsNo=292&searchCnd=all&deleteAt=N&pageUnit=10&pageIndex=1&nttNo=975531",
+    "checkedAt": "2026-12-15"
+  },
+  "contacts": [
+    {
+      "org": "주식회사 걸포4도시개발",
+      "dept": "보상사무소",
+      "tel": "031-989-0571~2",
+      "source": {
+        "date": "2026-05-26",
+        "title": "㈜걸포4도시개발 공고 제2026-1호 김포 걸포4지구 도시개발사업 보상계획공고",
+        "url": "https://www.gimpo.go.kr/portal/selectBbsNttView.do?key=999&bbsNo=292&searchCnd=all&deleteAt=N&pageUnit=10&pageIndex=1&nttNo=975531"
+      },
+      "checkedAt": "2026-12-15"
+    },
+    {
+      "org": "김포시",
+      "dept": "미래도시건설과 역세권개발팀",
+      "tel": "031-980-5088",
+      "source": {
+        "date": "2026-05-26",
+        "title": "㈜걸포4도시개발 공고 제2026-1호 김포 걸포4지구 도시개발사업 보상계획공고",
+        "url": "https://www.gimpo.go.kr/portal/selectBbsNttView.do?key=999&bbsNo=292&searchCnd=all&deleteAt=N&pageUnit=10&pageIndex=1&nttNo=975531"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "basis": "도시개발법 제22조제3항: 수용 대상 토지 세부목록을 고시한 때",
+    "confidence": "unknown",
+    "note": "세부목록 고시일 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "걸포4지구",
+    "checked": "2026-12-15"
+  }
+}

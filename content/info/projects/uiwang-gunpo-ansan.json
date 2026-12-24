@@ -1,0 +1,67 @@
+{
+  "id": "uiwang-gunpo-ansan",
+  "notices": [
+    {
+      "date": "2025-12-31",
+      "stage": "designation",
+      "title": "지구계획 승인(국토교통부 고시 제2025-936호)",
+      "source": "2026-11-21-gyeonggi.csv",
+      "url": "https://www.eum.go.kr/web/gs/gv/gvGosiList.jsp?pageNo=1306"
+    },
+    {
+      "date": "2026-07-24",
+      "stage": "survey",
+      "title": "지장물조사 진행(1만300건 중 40.8%)",
+      "source": "2026-12-14-수도권표",
+      "url": "https://m.go.seoul.co.kr/news/2026/07/28/20260728500078"
+    }
+  ],
+  "name": "의왕군포안산 공공주택지구",
+  "type": "공공주택",
+  "operator": "한국토지주택공사·경기주택도시공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "의왕시·군포시·안산시"
+  },
+  "dongs": "의왕 초평·월암·삼동, 군포 도마교·부곡·대야미, 안산 건건·사사",
+  "areaM2": 5860000,
+  "outlook": {
+    "text": "지장물조사 40.8%(2026-07). 2026-12 보상계획 공고 목표 → 감정평가 → 2027 하반기 협의 착수",
+    "steps": [
+      {
+        "month": "2026-12",
+        "label": "보상계획 공고 목표"
+      },
+      {
+        "month": "2027-07",
+        "label": "협의보상 착수(2027 하반기)"
+      }
+    ]
+  },
+  "recognition": {
+    "basis": "공공주택특별법 제27조제2항: 주택지구 지정 고시를 사업인정·사업인정고시로 봄",
+    "confidence": "unknown",
+    "note": "지구 지정 고시일 미확인 (2025-12-31 지구계획 승인 제2025-936호와는 다른 날)",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "name": "3차 신규 공공택지(의왕시 등 7개 시)",
+    "notice": "국토교통부 공고 제2023-1063호",
+    "from": "2023-09-05",
+    "to": "2028-09-04",
+    "url": "https://gris.gg.go.kr/gnPlan/selectLandTransactionZone.do",
+    "confidence": "official",
+    "note": "경기도 부동산포털 허가구역 목록(2026-04-02 기준)의 묶음 지정. 이 지구가 구역 안인지는 공고 도면으로 확인 필요",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "의왕군포안산",
+    "checked": "2026-12-15"
+  },
+  "investMemo": {
+    "text": "보상계획 공고 직전 — 가장 가까운 '보상 전' 대형 지구",
+    "by": "LK",
+    "source": "수도권 토지보상계획 표(시트)",
+    "checked": "2026-12-15"
+  }
+}

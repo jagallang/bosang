@@ -1,0 +1,47 @@
+{
+  "id": "p-1k6wlq9",
+  "notices": [
+    {
+      "date": "2026-08-26",
+      "stage": "plan",
+      "title": "경기 안양 주거재생혁신지구 보상계획공고",
+      "source": "lh-comp",
+      "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733620&seq=1"
+    }
+  ],
+  "name": "경기 안양 주거재생혁신지구",
+  "operator": "한국토지주택공사",
+  "region": {
+    "sido": "경기도",
+    "sigungu": "안양시"
+  },
+  "contacts": [
+    {
+      "org": "한국토지주택공사",
+      "dept": "경기남부지역본부 보상팀",
+      "tel": "031-250-6132, 8125",
+      "source": {
+        "date": "2026-08-26",
+        "title": "경기 안양 주거재생혁신지구 보상계획공고",
+        "url": "https://www.lh.or.kr/boardDownload.es?bid=0060&list_no=733620&seq=1"
+      },
+      "checkedAt": "2026-12-15"
+    }
+  ],
+  "recognition": {
+    "basis": "도시재생법(주거재생혁신지구): 의제 시점 조문 확인 필요",
+    "confidence": "unknown",
+    "note": "고시일 미확인",
+    "checked": "2026-12-15"
+  },
+  "permitZone": {
+    "confidence": "unknown",
+    "note": "허가구역 지정 여부 미조사",
+    "checked": "2026-12-15"
+  },
+  "eum": {
+    "query": "주거재생혁신지구",
+    "checked": "2026-12-15",
+    "note": "다른 시·군 혁신지구도 함께 나옴"
+  }
+}
